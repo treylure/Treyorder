@@ -14,6 +14,8 @@ npm start        # http://localhost:8787
 
 Khi sửa mã: `npm run dev`. Kiểm thử máy chủ: `npm test`.
 
+`npm run build:demo` tạo bản xem thử trong `dist-demo/`, đặt lên chỗ chứa web tĩnh nào cũng chạy. Mã máy chủ chạy ngay trong trình duyệt với dữ liệu mẫu, tải lại trang là về như cũ. Bản này không phát được livestream thật và không dùng để bán hàng.
+
 Lần chạy đầu tự tạo dữ liệu mẫu (shop, khách và đánh giá đều hư cấu). Mật khẩu chung là `treyorder`:
 
 | Vai | Số điện thoại |
@@ -46,3 +48,7 @@ Chép `.env.example` thành `.env` rồi điền `LLM_API_KEY`. Mặc định d�
 - Cổng thanh toán và hãng vận chuyển: hiện chỉ có trả tiền khi nhận, hoặc chuyển khoản do shop tự gọi báo.
 - Livestream đông người: hình đi thẳng từ điện thoại của shop tới từng người xem, tối đa 30 người. Chạy thật cần HTTPS và máy chủ TURN (`ICE_SERVERS`); đông hơn cần máy chủ phát (SFU).
 - Xác minh số điện thoại, quên mật khẩu, trang quản trị sàn.
+
+## Nguồn ảnh
+
+Ảnh mẫu theo giấy phép CC BY 2.0, tác giả ghi trong `web/src/credits.json` và trang `/nguon-anh`.

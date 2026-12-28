@@ -212,7 +212,7 @@ function viaRules(id: string, raw: string, x: Ctx): string {
     const [main, note] = (() => { const m = raw.match(/[,;]\s*(.+)$/) ?? raw.match(/\s((?:ít|không|nhiều|thêm|bỏ|it|khong)\s+(?:hành|cay|đường|đá|rau|ớt|hanh|duong|da|ot).*)$/i); return m ? [raw.slice(0, m.index), m[1].trim()] : [raw, ''] })()
     const found = T('search_products', { query: main, max_price: max })
     if (!c.words(main).length && !max) { x.out.products = []; return help }
-    if (!found.length) return 'Mình chưa thấy món nào khớp. Bạn thử tên khác, ví dụ "phở", "áo thun" hay "nước mắm".'
+    if (!found.length) return 'Mình chưa thấy món nào khớp. Bạn thử tên khác, ví dụ "phở", "váy" hay "nước mắm".'
     if (buy) {
       const p = x.out.products[0], v = pickVariant(p, norm(raw))
       if (!v) { x.out.products = [p]; return `${p.name} có ${p.variants.filter((v: Row) => v.stock).map((v: Row) => v.name).join('; ')}. Bạn lấy loại nào?` }
@@ -260,7 +260,7 @@ function viaRules(id: string, raw: string, x: Ctx): string {
   if (has(/don (moi|cho|nao)|co don/)) { const o = T('shop_orders', { status: 'new' }); return o.length ? `${o.length} đơn đang chờ:\n` + o.map((d: Row) => `#${d.ma_don}: ${d.mon.join(', ')}. ${vnd(d.tong)}`).join('\n') : 'Không có đơn nào đang chờ.' }
   if (has(/(nhap|them|cap nhat|doi|sua).*(kho|ton|\d)|\bgia\b.*\d/)) {
     const p = match()
-    if (!p) return 'Bạn nói rõ tên món giúp mình, ví dụ: nhập thêm 20 áo thun size M.'
+    if (!p) return 'Bạn nói rõ tên món giúp mình, ví dụ: nhập thêm 20 váy ca rô size M.'
     const v = p.variants.length === 1 ? p.variants[0] : pickVariant({ ...p, shop_kind: '' }, q)
     if (!v) return `${p.name} có ${p.variants.map((v: Row) => v.name).join('; ')}. Bạn muốn đổi loại nào?`
     const m = money(q)

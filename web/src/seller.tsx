@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router'
 import { ImagePlus, Trash2 } from 'lucide-react'
-import { api, date, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
-import { DEMO_GOODS, Empty, Err, Field, Load, Pic, ShopFront, SignFields, StarRow, Stars, uploadImage, useAct, useTitle } from './ui.tsx'
+import { api, coverOf, date, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
+import { Empty, Err, Field, Load, Pic, ShopFront, SignFields, StarRow, Stars, Sure, uploadImage, useAct, useTitle } from './ui.tsx'
 
 const TABS = [['', 'Hôm nay'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['bien-hieu', 'Biển hiệu, cài đặt']]
 export function Seller() {
@@ -14,9 +14,11 @@ export function Seller() {
 }
 function Head({ t, children }: { t: string; children?: ReactNode }) { useTitle(t); return <header className="seller-head"><h1>{t}</h1>{children}</header> }
 
-const BLANK = { name: '', kind: 'food', sign_bg: '#c8281c', sign_fg: '#FFE98A', sign_font: 'pacifico', slogan: '', address: '', hours: '', ship_fee: 15000, free_ship_min: 0 }
-function ShopFields({ v, set }: { v: Row; set: (p: Row) => void }) {
+const BLANK = { name: '', kind: 'food', sign_bg: '#c8281c', sign_fg: '#FFE98A', sign_font: 'pacifico', slogan: '', address: '', hours: '', ship_fee: 15000, free_ship_min: 0, cover: '' }
+function ShopFields({ v, set, canUpload }: { v: Row; set: (p: Row) => void; canUpload?: boolean }) {
+  const { busy, error, act } = useAct()
   return <><SignFields v={v} set={set} />
+    {canUpload && <><label className="upload cover"><img src={coverOf(v)} alt="" /><span>{busy ? 'Đang tải ảnh…' : 'Đổi ảnh mặt tiền'}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) act(async () => set({ cover: await uploadImage(f) })) }} /></label><Err>{error}</Err></>}
     <Field label="Câu giới thiệu"><input maxLength={90} value={v.slogan} onChange={(e) => set({ slogan: e.target.value })} placeholder="Shop bán gì, ngon hay bền ở chỗ nào" /></Field>
     <Field label="Địa chỉ"><input maxLength={160} value={v.address} onChange={(e) => set({ address: e.target.value })} /></Field>
     <Field label="Giờ mở cửa"><input maxLength={40} value={v.hours} onChange={(e) => set({ hours: e.target.value })} placeholder="7:00 đến 21:00" /></Field>
@@ -25,7 +27,7 @@ function ShopFields({ v, set }: { v: Row; set: (p: Row) => void }) {
 function OpenShop() {
   useTitle('Mở shop')
   const [v, setV] = useState<Row>(() => { try { return { ...BLANK, ...JSON.parse(sessionStorage.getItem('sign') ?? '{}') } } catch { return BLANK } }), { reload } = useApp(), { busy, error, act } = useAct(), nav = useNavigate()
-  return <main className="wrap page open-shop"><div><h1>Mở shop</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', v); sessionStorage.removeItem('sign'); await reload(); nav('/ban-hang/hang/moi') }) }}><ShopFields v={v} set={(p) => setV({ ...v, ...p })} /><Err>{error}</Err><button className="btn" disabled={busy}>Mở shop</button></form></div><div className="stage"><ShopFront plain s={v} goods={DEMO_GOODS[v.kind].map((art) => ({ art }))} /></div></main>
+  return <main className="wrap page open-shop"><div><h1>Mở shop</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', v); sessionStorage.removeItem('sign'); await reload(); nav('/ban-hang/hang/moi') }) }}><ShopFields v={v} set={(p) => setV({ ...v, ...p })} /><Err>{error}</Err><button className="btn" disabled={busy}>Mở shop</button></form></div><div className="stage"><ShopFront plain s={v} /></div></main>
 }
 
 function Today() {
@@ -44,7 +46,7 @@ function ShopOrders() {
   const q = useData('/shop/orders'), { busy, error, act } = useAct(), [f, setF] = useState('')
   const FILTER = [['', 'Tất cả'], ['new', 'Chờ xác nhận'], ['confirmed', 'Đang chuẩn bị'], ['shipping', 'Đang giao'], ['done', 'Đã nhận'], ['cancelled', 'Đã huỷ']]
   return <><Head t="Đơn hàng" /><div className="chips" role="group" aria-label="Lọc đơn">{FILTER.map(([k, n]) => <button key={k} aria-pressed={f === k} onClick={() => setF(k)}>{n}{q.data && k && ` ${q.data.filter((o: Row) => o.status === k).length}`}</button>)}</div><Err>{error}</Err>
-    <Load q={q}>{(all) => { const l = all.filter((o: Row) => !f || o.status === f); return l.length ? <ul className="orders">{l.map((o: Row) => <li key={o.id}><header><b>#{o.id}, {o.name}</b><span className={`status s-${o.status}`}>{o.status_text}</span></header><p className="muted">{when(o.created_at)}. <a href={`tel:${o.phone}`}>{o.phone}</a>. {o.address}{o.live_id && '. Chốt trong live'}</p><ul className="lines">{o.items.map((i: Row) => <li key={i.id}><div><span><b>{i.qty}</b> {i.product_name}, {i.variant_name}</span>{i.note && <span className="note">Dặn: {i.note}</span>}</div><span className="num">{vnd(i.price * i.qty)}</span></li>)}</ul><footer><span>{o.pay === 'cod' ? 'Thu khi giao' : 'Chuyển khoản'} <b className="num">{vnd(o.total)}</b></span><span className="row">{(NEXT[o.status] ?? []).map(([to, n], k) => <button key={to} className={`btn ${k ? 'quiet' : ''}`} data-page-agent-not-interactive={k ? true : undefined} disabled={busy} onClick={() => (to !== 'cancelled' || confirm(`${n} #${o.id}?`)) && act(async () => { await api('/shop/orders/' + o.id, { status: to }); refreshAll() })}>{n}</button>)}</span></footer></li>)}</ul> : <Empty title={f ? 'Không có đơn ở mục này' : 'Chưa có đơn nào'}>{!f && <p>Gửi đường dẫn shop cho khách quen để có đơn đầu tiên.</p>}</Empty> }}</Load></>
+    <Load q={q}>{(all) => { const l = all.filter((o: Row) => !f || o.status === f); return l.length ? <ul className="orders">{l.map((o: Row) => <li key={o.id}><header><b>#{o.id}, {o.name}</b><span className={`status s-${o.status}`}>{o.status_text}</span></header><p className="muted">{when(o.created_at)}. <a href={`tel:${o.phone}`}>{o.phone}</a>. {o.address}{o.live_id && '. Chốt trong live'}</p><ul className="lines">{o.items.map((i: Row) => <li key={i.id}><div><span><b>{i.qty}</b> {i.product_name}, {i.variant_name}</span>{i.note && <span className="note">Dặn: {i.note}</span>}</div><span className="num">{vnd(i.price * i.qty)}</span></li>)}</ul><footer><span>{o.pay === 'cod' ? 'Thu khi giao' : 'Chuyển khoản'} <b className="num">{vnd(o.total)}</b></span><span className="row">{(NEXT[o.status] ?? []).map(([to, n]) => { const go = () => act(async () => { await api('/shop/orders/' + o.id, { status: to }); refreshAll() }); return to === 'cancelled' ? <Sure key={to} className="btn quiet" disabled={busy} onSure={go}>{n}</Sure> : <button key={to} className="btn" disabled={busy} onClick={go}>{n}</button> })}</span></footer></li>)}</ul> : <Empty title={f ? 'Không có đơn ở mục này' : 'Chưa có đơn nào'}>{!f && <p>Gửi đường dẫn shop cho khách quen để có đơn đầu tiên.</p>}</Empty> }}</Load></>
 }
 
 function Goods() {
@@ -60,7 +62,7 @@ function GoodForm({ p }: { p: Row }) {
   const [v, setV] = useState<Row>(p), { busy, error, act } = useAct(), nav = useNavigate(), { toast } = useApp()
   const set = (x: Row) => setV((o) => ({ ...o, ...x })), vs = v.variants as Row[], setVar = (i: number, x: Row) => set({ variants: vs.map((o, k) => (k === i ? { ...o, ...x } : o)) })
   return <><Head t={p.id ? 'Sửa sản phẩm' : 'Thêm sản phẩm'} /><form className="good-form" onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop/products' + (p.id ? '/' + p.id : ''), { ...v, active: !!v.active }, p.id ? 'PUT' : 'POST'); toast('Đã lưu sản phẩm'); nav('/ban-hang/hang') }) }}>
-    <label className="upload">{v.image || v.art ? <Pic p={v} /> : <span><ImagePlus />Thêm ảnh</span>}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) act(async () => set({ image: await uploadImage(f) })) }} /><span className="sr">Chọn ảnh sản phẩm</span></label>
+    <label className="upload">{v.image ? <Pic p={v} /> : <span><ImagePlus />Thêm ảnh</span>}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) act(async () => set({ image: await uploadImage(f) })) }} /><span className="sr">Chọn ảnh sản phẩm</span></label>
     <div><Field label="Tên sản phẩm"><input required maxLength={80} value={v.name} onChange={(e) => set({ name: e.target.value })} /></Field><Field label="Nhóm hàng" hint="Khách thấy hàng xếp theo nhóm này"><input required maxLength={40} value={v.category} onChange={(e) => set({ category: e.target.value })} placeholder="Chè, Áo, Gia vị" /></Field><Field label="Mô tả"><textarea rows={4} maxLength={1500} value={v.description} onChange={(e) => set({ description: e.target.value })} /></Field>
       <fieldset className="variant-edit"><legend>Phân loại, giá và tồn kho</legend>{vs.map((x, i) => <div key={i}><Field label="Tên"><input maxLength={40} value={x.name} onChange={(e) => setVar(i, { name: e.target.value })} placeholder={vs.length > 1 ? 'Size M, đỏ' : 'Mặc định'} /></Field><Field label="Giá (đồng)"><input required type="number" min={1000} value={x.price} onChange={(e) => setVar(i, { price: e.target.value })} /></Field><Field label="Tồn kho"><input required type="number" min={0} value={x.stock} onChange={(e) => setVar(i, { stock: e.target.value })} /></Field><button type="button" className="icon" aria-label={`Bỏ phân loại ${x.name || i + 1}`} disabled={vs.length === 1} onClick={() => set({ variants: vs.filter((_, k) => k !== i) })}><Trash2 size={18} /></button></div>)}<button type="button" className="btn quiet" onClick={() => set({ variants: [...vs, { name: '', price: vs.at(-1)?.price ?? '', stock: '' }] })}>Thêm phân loại</button></fieldset>
       {p.id && <label className="check"><input type="checkbox" checked={!!v.active} onChange={(e) => set({ active: e.target.checked })} />Đang bày bán</label>}<Err>{error}</Err><button className="btn" disabled={busy}>Lưu sản phẩm</button></div></form></>
@@ -90,6 +92,6 @@ function ShopLives() {
 }
 
 function Settings() {
-  const { me, reload, toast } = useApp(), [v, setV] = useState<Row>({ ...me.shop }), { busy, error, act } = useAct(), goods = useData('/shop/products')
-  return <><Head t="Biển hiệu, cài đặt" /><div className="settings"><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', v, 'PUT'); await reload(); toast('Đã lưu cài đặt shop') }) }}><ShopFields v={v} set={(p) => setV({ ...v, ...p })} /><label className="check"><input type="checkbox" checked={!!v.is_open} onChange={(e) => setV({ ...v, is_open: e.target.checked ? 1 : 0 })} />Đang mở cửa nhận đơn</label><Err>{error}</Err><button className="btn" disabled={busy}>Lưu</button></form><div className="stage"><ShopFront key={v.is_open} plain s={v} goods={goods.data?.length ? goods.data : DEMO_GOODS[v.kind].map((art) => ({ art }))} /></div></div></>
+  const { me, reload, toast } = useApp(), [v, setV] = useState<Row>({ ...me.shop }), { busy, error, act } = useAct()
+  return <><Head t="Biển hiệu, cài đặt" /><div className="settings"><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', v, 'PUT'); await reload(); toast('Đã lưu cài đặt shop') }) }}><ShopFields canUpload v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><label className="check"><input type="checkbox" checked={!!v.is_open} onChange={(e) => setV({ ...v, is_open: e.target.checked ? 1 : 0 })} />Đang mở cửa nhận đơn</label><Err>{error}</Err><button className="btn" disabled={busy}>Lưu</button></form><div className="stage"><ShopFront plain s={v} /></div></div></>
 }

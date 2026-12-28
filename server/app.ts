@@ -25,7 +25,8 @@ function limit(key: string, max: number, ms: number) {
   if (l.length >= max) throw new Fail('Bạn thao tác hơi nhanh, chờ một chút rồi thử lại', 429)
   hits.set(key, [...l, now])
 }
-setInterval(() => { for (const [k, l] of hits) if ((l.at(-1) ?? 0) < Date.now() - 36e5) hits.delete(k); agents.cleanActions() }, 36e5).unref()
+const sweep = setInterval(() => { for (const [k, l] of hits) if ((l.at(-1) ?? 0) < Date.now() - 36e5) hits.delete(k); agents.cleanActions() }, 36e5)
+sweep.unref?.()
 
 const findUser = (sid: string) =>
   get('SELECT u.id,u.name,u.phone,u.address FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.created_at>?', sid, Date.now() - MONTH) ?? null

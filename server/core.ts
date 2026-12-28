@@ -75,12 +75,18 @@ export const shops = () => all(`${SHOP_SELECT} ORDER BY live_id IS NULL, s.is_op
 export const shopBySlug = (slug: string) => get(`${SHOP_SELECT} WHERE s.slug=?`, slug)
 export const shopOf = (userId: number | null) => (userId ? get(`${SHOP_SELECT} WHERE s.owner_id=?`, userId) : undefined)
 
+/** Ảnh shop tải lên, hoặc ảnh mẫu đi kèm mã nguồn */
+function imageOf(v: unknown) {
+  const s = String(v ?? '')
+  if (s && !/^\/(uploads\/[a-f0-9]{32}\.(png|jpg|webp)|photos\/[a-z-]+\.webp)$/.test(s)) throw new Fail('Ảnh không hợp lệ')
+  return s
+}
 function shopFields(b: Row) {
   return [
     str(b.name, 'tên shop', 40), oneOf(b.kind, 'Ngành hàng', KINDS), str(b.slogan ?? '', 'câu giới thiệu', 90, 0),
     str(b.address ?? '', 'địa chỉ', 160, 0), str(b.hours ?? '', 'giờ mở cửa', 40, 0),
     color(b.sign_bg), color(b.sign_fg), oneOf(b.sign_font, 'Kiểu chữ', FONTS),
-    int(b.ship_fee ?? 15000, 'Phí giao hàng', 0, 1_000_000), int(b.free_ship_min ?? 0, 'Mức miễn phí giao', 0, 100_000_000),
+    int(b.ship_fee ?? 15000, 'Phí giao hàng', 0, 1_000_000), int(b.free_ship_min ?? 0, 'Mức miễn phí giao', 0, 100_000_000), imageOf(b.cover),
   ]
 }
 export function openShop(userId: number, b: Row) {
@@ -89,12 +95,12 @@ export function openShop(userId: number, b: Row) {
   const base = norm(String(f[0])).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'shop'
   let slug = base
   for (let i = 2; get('SELECT 1 FROM shops WHERE slug=?', slug); i++) slug = `${base}-${i}`
-  run(`INSERT INTO shops (name,kind,slogan,address,hours,sign_bg,sign_fg,sign_font,ship_fee,free_ship_min,owner_id,slug,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...f, userId, slug, Date.now())
+  run(`INSERT INTO shops (name,kind,slogan,address,hours,sign_bg,sign_fg,sign_font,ship_fee,free_ship_min,cover,owner_id,slug,created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...f, userId, slug, Date.now())
   return shopOf(userId)!
 }
 export function updateShop(shopId: number, b: Row) {
-  run(`UPDATE shops SET name=?,kind=?,slogan=?,address=?,hours=?,sign_bg=?,sign_fg=?,sign_font=?,ship_fee=?,free_ship_min=?,is_open=? WHERE id=?`,
+  run(`UPDATE shops SET name=?,kind=?,slogan=?,address=?,hours=?,sign_bg=?,sign_fg=?,sign_font=?,ship_fee=?,free_ship_min=?,cover=?,is_open=? WHERE id=?`,
     ...shopFields(b), b.is_open ? 1 : 0, shopId)
 }
 
@@ -144,8 +150,7 @@ export function search(o: { q?: string; kind?: string; max?: number; sort?: stri
 export function saveProduct(shopId: number, b: Row, id?: number): number {
   const name = str(b.name, 'tên sản phẩm', 80), category = str(b.category, 'nhóm hàng', 40)
   const description = str(b.description ?? '', 'mô tả', 1500, 0)
-  const image = String(b.image ?? '')
-  if (image && !/^\/uploads\/[a-f0-9]{32}\.(png|jpg|webp)$/.test(image)) throw new Fail('Ảnh không hợp lệ')
+  const image = imageOf(b.image)
   if (!Array.isArray(b.variants) || !b.variants.length) throw new Fail('Cần ít nhất một phân loại có giá')
   if (b.variants.length > 30) throw new Fail('Tối đa 30 phân loại')
   const vs = b.variants.map((v: Row) => ({
@@ -371,10 +376,10 @@ export const lowStock = (shopId: number) =>
 
 /* ---------- livestream ---------- */
 export const lives = () =>
-  all(`SELECT l.*, s.name AS shop_name, s.slug AS shop_slug, s.sign_bg, s.sign_fg, s.sign_font, s.kind FROM lives l JOIN shops s ON s.id=l.shop_id
+  all(`SELECT l.*, s.name AS shop_name, s.slug AS shop_slug, s.sign_bg, s.sign_fg, s.sign_font, s.kind, s.cover FROM lives l JOIN shops s ON s.id=l.shop_id
     WHERE l.status='live' OR (l.status='scheduled' AND l.starts_at>?) ORDER BY l.status!='live', l.starts_at`, Date.now() - 36e5)
 export function live(id: number) {
-  const l = get('SELECT l.*, s.name AS shop_name, s.slug AS shop_slug, s.owner_id, s.sign_bg, s.sign_fg, s.sign_font FROM lives l JOIN shops s ON s.id=l.shop_id WHERE l.id=?', id)
+  const l = get('SELECT l.*, s.name AS shop_name, s.slug AS shop_slug, s.owner_id, s.sign_bg, s.sign_fg, s.sign_font, s.kind, s.cover FROM lives l JOIN shops s ON s.id=l.shop_id WHERE l.id=?', id)
   if (!l) throw new Fail('Không tìm thấy phiên live này', 404)
   return l
 }

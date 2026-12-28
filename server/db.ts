@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS shops (
   name TEXT NOT NULL, kind TEXT NOT NULL, slogan TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '',
   hours TEXT NOT NULL DEFAULT '', sign_bg TEXT NOT NULL, sign_fg TEXT NOT NULL, sign_font TEXT NOT NULL,
   ship_fee INTEGER NOT NULL DEFAULT 15000, free_ship_min INTEGER NOT NULL DEFAULT 0,
-  is_open INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL
+  is_open INTEGER NOT NULL DEFAULT 1, cover TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS products (
   id INTEGER PRIMARY KEY, shop_id INTEGER NOT NULL REFERENCES shops(id), name TEXT NOT NULL,
@@ -72,6 +72,9 @@ CREATE INDEX IF NOT EXISTS i_orders_shop ON orders(shop_id, created_at);
 CREATE INDEX IF NOT EXISTS i_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS i_reviews_product ON reviews(product_id);
 `)
+
+// Cơ sở dữ liệu tạo từ bản trước chưa có cột ảnh bìa
+if (!(raw.prepare('PRAGMA table_info(shops)').all() as { name: string }[]).some((c) => c.name === 'cover')) raw.exec("ALTER TABLE shops ADD COLUMN cover TEXT NOT NULL DEFAULT ''")
 
 export type Row = Record<string, any>
 export const all = (sql: string, ...p: SQLInputValue[]) => raw.prepare(sql).all(...p) as Row[]

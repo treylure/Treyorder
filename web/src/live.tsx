@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 import { Heart, Mic, MicOff, Pin, Send, Volume2, Video, VideoOff, X } from 'lucide-react'
-import { useApp, useData, vnd, when, type Row } from './lib.ts'
-import { Err, Load, Pic, Sign, Ticket, useTitle } from './ui.tsx'
+import { coverOf, DEMO, useApp, useData, vnd, when, type Row } from './lib.ts'
+import { Err, Load, Pic, Sign, Sure, Ticket, useTitle } from './ui.tsx'
 import { BuyBox } from './buyer.tsx'
 
 export function Live() {
@@ -47,8 +47,9 @@ function Room({ d }: { d: Row }) {
       send({ t: 'signal', to: k, data: { sdp: pc.localDescription } })
     }
     const queue = (f: () => Promise<void>) => { chain = chain.then(f).catch((e) => console.warn('live', e)) }
-    const connect = () => {
-      const s = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/live/${l.id}`)
+    const connect = async () => {
+      const s: WebSocket = DEMO ? await (await import('./demo/server.ts')).openLive(l.id) : new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/live/${l.id}`)
+      if (stop) return s.close()
       ws.current = s
       s.onmessage = (e) => {
         const m = JSON.parse(e.data)
@@ -81,6 +82,7 @@ function Room({ d }: { d: Row }) {
 
   const openCam = async () => {
     setErr('')
+    if (DEMO) return setErr('Bản xem trên web không mở được camera. Cài bản đầy đủ theo README để phát live thật; bình luận, thả tim và ghim món ở đây vẫn dùng được.')
     if (!navigator.mediaDevices) return setErr('Trình duyệt chỉ cho mở camera trên địa chỉ https hoặc localhost')
     try { stream.current = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: 'environment', width: { ideal: 720 }, height: { ideal: 1280 } } }); video.current!.srcObject = stream.current; setCam(true); if (status === 'live') send({ t: 'start' }) }
     catch { setErr('Chưa mở được camera. Cho phép trang này dùng camera và micro rồi bấm lại') }
@@ -92,11 +94,11 @@ function Room({ d }: { d: Row }) {
   return <main className="live-room">
     <div className="screen">
       <video ref={video} autoPlay playsInline muted={mine || muted} className={showing ? '' : 'off'} />
-      {!showing && <div className="wait"><Sign s={{ ...l, name: l.shop_name }} /><p>{status === 'ended' ? 'Phiên live đã kết thúc. Hàng vẫn đặt được ở bên cạnh.' : status === 'live' ? (mine ? 'Bật lại camera để phát tiếp.' : 'Đang chờ hình từ shop…') : mine ? 'Bật camera, xem thử, rồi bấm phát.' : `Shop lên sóng ${when(l.starts_at)}`}</p>{mine && status !== 'ended' && <button className="btn sun" onClick={openCam}>Bật camera</button>}</div>}
+      {!showing && <div className="wait"><img src={coverOf(l)} alt="" /><Sign s={{ ...l, name: l.shop_name }} /><p>{status === 'ended' ? 'Phiên live đã kết thúc. Hàng vẫn đặt được ở bên cạnh.' : status === 'live' ? (mine ? 'Bật lại camera để phát tiếp.' : 'Đang chờ hình từ shop…') : mine ? 'Bật camera, xem thử, rồi bấm phát.' : `Shop lên sóng ${when(l.starts_at)}`}</p>{mine && status !== 'ended' && <button className="btn sun" onClick={openCam}>Bật camera</button>}</div>}
       <div className="screen-top"><span className={status === 'live' ? 'live-tag' : 'live-tag idle'}>{status === 'live' ? 'Đang live' : status === 'ended' ? 'Đã tắt' : 'Chưa phát'}</span><span>{viewers} người xem</span></div>
       {!mine && watching && muted && <button className="unmute" onClick={() => setMuted(false)}><Volume2 size={20} />Bật tiếng</button>}
       {pin && <div className="pinned"><span className="thumb"><Pic p={pin} /></span><span><b>{pin.name}</b><span>{vnd(pin.price)}</span></span>{!mine && <button className="btn sun" onClick={() => setBuying(pin.id)}>Chốt</button>}</div>}
-      {mine && cam && <div className="host-bar"><button className="icon" aria-pressed={on.mic} aria-label="Micro" onClick={() => toggle('mic')}>{on.mic ? <Mic /> : <MicOff />}</button><button className="icon" aria-pressed={on.video} aria-label="Camera" onClick={() => toggle('video')}>{on.video ? <Video /> : <VideoOff />}</button>{status === 'live' ? <button className="btn danger" data-page-agent-not-interactive onClick={() => confirm('Tắt phiên live này? Tắt rồi không phát lại được.') && send({ t: 'end' })}>Tắt live</button> : <button className="btn sun" onClick={() => send({ t: 'start' })}>Bắt đầu phát</button>}</div>}
+      {mine && cam && <div className="host-bar"><button className="icon" aria-pressed={on.mic} aria-label="Micro" onClick={() => toggle('mic')}>{on.mic ? <Mic /> : <MicOff />}</button><button className="icon" aria-pressed={on.video} aria-label="Camera" onClick={() => toggle('video')}>{on.video ? <Video /> : <VideoOff />}</button>{status === 'live' ? <Sure className="btn danger" onSure={() => send({ t: 'end' })}>Tắt live</Sure> : <button className="btn sun" onClick={() => send({ t: 'start' })}>Bắt đầu phát</button>}</div>}
       <div className="pops" aria-hidden="true">{pops.map((p) => <Heart key={p} style={{ '--x': `${(p * 37) % 50}px` } as any} />)}</div>
     </div>
     <section className="live-chat" aria-label="Bình luận"><header><h1>{l.title}</h1><p>{l.shop_name}</p></header><Err>{err}</Err>

@@ -1,10 +1,9 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Star } from 'lucide-react'
-import { Art } from './art.tsx'
-import { api, FONTS, KINDS, useApp, vnd, type Row } from './lib.ts'
+import { Package, Star } from 'lucide-react'
+import { api, coverOf, FONTS, img, KINDS, useApp, vnd, type Row } from './lib.ts'
 
-export const Pic = ({ p, bare }: { p: Row; bare?: boolean }) => (p.image ? <img className="art" src={p.image} alt="" loading="lazy" /> : <Art name={p.art} bare={bare} />)
+export const Pic = ({ p }: { p: Row }) => (p.image ? <img src={img(p.image)} alt="" /> : <span className="no-pic"><Package aria-hidden="true" /></span>)
 
 export function Stars({ n, count }: { n: number | null; count?: number }) {
   if (n == null) return <span className="muted">Chưa có đánh giá</span>
@@ -20,17 +19,12 @@ export function StarInput({ value, onChange }: { value: number; onChange: (n: nu
 
 export const Sign = ({ s }: { s: Row }) => <span className={`sign f-${s.sign_font}`} style={{ background: s.sign_bg, color: s.sign_fg }}><span style={{ '--n': Math.max(8, String(s.name).length) } as any}>{s.name || 'Tên shop'}</span></span>
 
-/** Mặt tiền shop: biển hiệu, mái hiên, quầy hàng sau cửa cuốn */
-export function ShopFront({ s, goods, i = 0, plain }: { s: Row; goods: Row[]; i?: number; plain?: boolean }) {
-  const stripe = s.sign_bg.toLowerCase() === '#ffffff' ? s.sign_fg : s.sign_bg
+/** Mặt tiền shop: ảnh chụp thật, biển hiệu của shop treo phía trên */
+export function ShopFront({ s, plain }: { s: Row; plain?: boolean }) {
   const front = <>
+    <img src={coverOf(s)} alt="" />
     <Sign s={s} />
-    <span className="awning" style={{ '--s': stripe } as any} />
-    <span className="bay" style={{ '--s': stripe, '--i': i } as any}>
-      <span className="shelf">{goods.slice(0, 3).map((g, k) => <Pic key={k} p={g} bare />)}</span>
-      <span className={`shutter ${s.is_open === 0 ? 'down' : ''}`}>{s.is_open === 0 && <b>Đóng cửa</b>}</span>
-      {s.live_id && <span className="live-tag">Đang live</span>}
-    </span>
+    {s.live_id ? <span className="live-tag">Đang live</span> : s.is_open === 0 && <span className="live-tag idle">Đóng cửa</span>}
   </>
   if (plain) return <div className="front">{front}</div>
   return <Link className="front" to={s.live_id ? `/live/${s.live_id}` : `/s/${s.slug}`} aria-label={s.live_id ? `${s.name}, đang live` : s.name}>{front}</Link>
@@ -87,5 +81,10 @@ export function SignFields({ v, set }: { v: Row; set: (p: Row) => void }) {
     <Field label="Ngành hàng"><select value={v.kind} onChange={(e) => set({ kind: e.target.value })}>{Object.entries(KINDS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
   </>
 }
-export const DEMO_GOODS: Record<string, string[]> = { food: ['pho', 'banh-mi', 'ca-phe'], fashion: ['ao-thun', 'vay', 'so-mi'], grocery: ['nuoc-mam', 'gao', 'non-la'], craft: ['am-tra', 'binh-hoa', 'to-gom'] }
+/** Việc khó quay lại thì phải bấm hai lần, lần hai trong vòng 4 giây */
+export function Sure({ children, onSure, ...rest }: { children: string; onSure: () => void } & Omit<React.ComponentProps<'button'>, 'onClick' | 'children'>) {
+  const [armed, arm] = useState(false)
+  useEffect(() => { if (!armed) return; const t = setTimeout(() => arm(false), 4000); return () => clearTimeout(t) }, [armed])
+  return <button {...rest} type="button" data-page-agent-not-interactive onClick={() => { if (armed) onSure(); arm(!armed) }}>{armed ? `Bấm lần nữa để ${children.toLowerCase()}` : children}</button>
+}
 export const uploadImage = async (f: File) => (await api('/shop/upload', f)).url as string

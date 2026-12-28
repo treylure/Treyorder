@@ -4,9 +4,9 @@
 Treyorder là sàn quầy online cho hộ kinh doanh và shop nhỏ: voucher, đánh giá sao, livestream chốt đơn, trợ lý AI cho khách và cho shop. Đọc `PRODUCT.md` (sản phẩm) và `DESIGN.md` (giao diện) trước khi sửa màn hình.
 
 - Stack: React 19, Vite, TypeScript; Node 22.18+ với Hono, `node:sqlite`, `ws`. Node chạy thẳng file `.ts`, nên không dùng `enum`, `namespace` hay parameter property.
-- Lệnh: `npm run dev`, `npm run build` (có kiểm kiểu), `npm start` (cổng 8787), `npm test`.
+- Lệnh: `npm run dev`, `npm run build` (có kiểm kiểu), `npm start` (cổng 8787), `npm test`, `npm run build:demo` (bản xem trên web, không cần máy chủ).
 - `server/core.ts`: nghiệp vụ giỏ, đơn, voucher, đánh giá. `agents.ts`: trợ lý. `live.ts`: phòng live. `app.ts`: API. `db.ts`: bảng dữ liệu. `seed.ts`: dữ liệu mẫu.
-- `web/src/`: `buyer.tsx` khách, `seller.tsx` shop, `live.tsx` livestream, `agent.tsx` khung trợ lý và Page Agent, `ui.tsx` dùng chung, `styles.css` toàn bộ CSS.
+- `web/src/`: `buyer.tsx` khách, `seller.tsx` shop, `live.tsx` livestream, `agent.tsx` khung trợ lý và Page Agent, `ui.tsx` dùng chung, `router.tsx` chuyển trang mượt, `styles.css` toàn bộ CSS, `demo/` thay Node bằng mã chạy trong trình duyệt cho bản xem trên web. Mã trong `server/` dùng thêm hàm nào của Node thì bổ sung vào `demo/node.ts`.
 - Trợ lý không tự làm việc có hậu quả (đặt đơn, đổi giá, tạo voucher, trả lời đánh giá): công cụ `propose_*` tạo đề xuất, người dùng xác nhận. Nút đặt hàng, huỷ, tắt live phải có `data-page-agent-not-interactive`.
 
 ## Skill đã cài (`.claude/skills/`)

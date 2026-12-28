@@ -1,33 +1,35 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowUp, Minus, Plus, Trash2 } from 'lucide-react'
-import { api, date, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
-import { DEMO_GOODS, Empty, Err, Field, Load, Pic, ProductCard, ShopFront, Sign, SignFields, StarInput, StarRow, Stars, Ticket, useAct, useTitle } from './ui.tsx'
+import { ArrowLeft, ArrowRight, ArrowUp, Minus, Plus, Trash2 } from 'lucide-react'
+import { api, coverOf, date, img, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
+import { Empty, Err, Field, Load, Pic, ProductCard, ShopFront, Sign, SignFields, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
+import CREDITS from './credits.json'
 
 export function Home() {
   useTitle('')
   const q = useData('/home'), { ask, me } = useApp(), nav = useNavigate(), [text, setText] = useState('')
   const [sign, setSign] = useState<Row>({ name: 'Chè Bà Tám', kind: 'food', sign_bg: '#ffd021', sign_fg: '#1b1b1b', sign_font: 'pacifico' })
-  const d = q.data
+  const d = q.data, row = useRef<HTMLDivElement>(null), slide = (n: number) => row.current?.scrollBy({ left: n * row.current.clientWidth * 0.8, behavior: 'smooth' })
   return <main className="home">
-    <section className="street">
-      <div className="wrap street-head">
-        <h1>Mở quầy online cho shop nhỏ nhà mình</h1>
-        <div><p>Mỗi shop một biển hiệu, một quầy riêng. Có voucher, đánh giá sao, livestream chốt đơn và trợ lý AI đỡ việc.</p>
-          <p className="row"><Link className="btn" to="/ban-hang">{me.shop ? 'Vào shop của tôi' : 'Mở shop'}</Link><a className="btn quiet" href="#dang-ban">Đi mua hàng</a></p></div>
-      </div>
+    <section className="hero"><img src={img('/photos/den-long.webp')} alt="Tiệm đèn lồng ở Hội An lúc lên đèn" fetchPriority="high" />
+      <div className="wrap"><h1>Mở quầy online cho shop nhỏ nhà mình</h1>
+        <p>Mỗi shop một biển hiệu, một quầy riêng. Có voucher, đánh giá sao, livestream chốt đơn và trợ lý AI đỡ việc.</p>
+        <p className="row"><Link className="btn sun" to="/ban-hang">{me.shop ? 'Vào shop của tôi' : 'Mở shop'}</Link><a className="btn clear" href="#dang-ban">Đi mua hàng</a></p></div>
+    </section>
+
+    <section className="street"><header className="wrap block-head"><h2>Ghé shop trên phố</h2><p className="arrows"><button className="icon" aria-label="Shop trước" onClick={() => slide(-1)}><ArrowLeft /></button><button className="icon" aria-label="Shop sau" onClick={() => slide(1)}><ArrowRight /></button></p></header>
       {q.error && <div className="wrap"><Err>{q.error}</Err></div>}
-      <div className="row-of-shops" tabIndex={0} role="group" aria-label="Các shop trên phố">
-        {(d?.shops ?? []).map((s: Row, i: number) => <article key={s.id}><ShopFront s={s} goods={s.goods} i={i} /><div className="kerb"><Stars n={s.rating} count={s.rating_count} /><span>{s.slogan}</span></div></article>)}
+      <div className="row-of-shops" ref={row} tabIndex={0} role="group" aria-label="Các shop trên phố">
+        {(d?.shops ?? []).map((s: Row) => <article key={s.id}><ShopFront s={s} /><p><Stars n={s.rating} count={s.rating_count} /><span>{s.slogan}</span></p></article>)}
       </div>
     </section>
 
     <section className="wrap block" id="dang-ban">
-      <header className="block-head"><h2>Đang bán trên phố</h2><nav aria-label="Ngành hàng">{Object.entries(KINDS).map(([k, n]) => <Link key={k} to={`/tim?kind=${k}`}>{n}</Link>)}</nav></header>
+      <header className="block-head"><h2>Đang bán</h2><nav aria-label="Ngành hàng">{Object.entries(KINDS).map(([k, n]) => <Link key={k} to={`/tim?kind=${k}`}>{n}</Link>)}</nav></header>
       <div className="products">{(d?.products ?? []).map((p: Row) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
 
-    <section className="order-by-talk"><div className="wrap">
+    <section className="order-by-talk"><img src={img('/photos/pho.webp')} alt="" loading="lazy" /><div>
       <h2>Nhắn một câu, trợ lý bỏ giỏ giúp</h2>
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) { ask(text.trim(), 'shopping'); setText('') } }}>
         <input aria-label="Nhắn cho trợ lý" value={text} onChange={(e) => setText(e.target.value)} placeholder="Cho 2 tô phở bò tái, ít hành" /><button aria-label="Gửi cho trợ lý"><ArrowUp /></button>
@@ -43,14 +45,14 @@ export function Home() {
     <section className="try-sign"><div className="wrap">
       <div><h2>Thử làm biển hiệu của bạn</h2><p>Gõ tên shop, chọn màu và chữ. Ưng thì mở shop luôn với biển này.</p>
         <form onSubmit={(e) => { e.preventDefault(); sessionStorage.setItem('sign', JSON.stringify(sign)); nav('/ban-hang') }}><SignFields v={sign} set={(p) => setSign({ ...sign, ...p })} /><button className="btn">Mở shop với biển này</button></form></div>
-      <div className="stage"><ShopFront plain s={sign} goods={DEMO_GOODS[sign.kind].map((art) => ({ art }))} /></div>
+      <div className="stage"><ShopFront plain s={sign} /></div>
     </div></section>
   </main>
 }
 
 export function LiveList({ list }: { list: Row[] }) {
   if (!list.length) return <p className="muted">Chưa shop nào lên lịch. Bạn bán hàng thì vào mục Livestream trong shop để mở phiên đầu tiên.</p>
-  return <ul className="lives">{list.map((l) => <li key={l.id}><Link to={`/live/${l.id}`}><Sign s={{ ...l, name: l.shop_name }} /><span><b>{l.title}</b><span className={l.status === 'live' ? 'now' : 'muted'}>{l.status === 'live' ? 'Đang live, vào xem' : when(l.starts_at)}</span></span></Link></li>)}</ul>
+  return <ul className="lives">{list.map((l) => <li key={l.id}><Link to={`/live/${l.id}`}><span className="front"><img src={coverOf(l)} alt="" loading="lazy" /><Sign s={{ ...l, name: l.shop_name }} /></span><span><b>{l.title}</b><span className={l.status === 'live' ? 'now' : 'muted'}>{l.status === 'live' ? 'Đang live, vào xem' : when(l.starts_at)}</span></span></Link></li>)}</ul>
 }
 export function Lives() { useTitle('Livestream'); const q = useData('/lives'); return <main className="wrap page"><h1>Livestream</h1><Load q={q}>{(l) => <LiveList list={l} />}</Load></main> }
 export function Vouchers() { useTitle('Voucher'); const q = useData('/vouchers'); return <main className="wrap page"><h1>Voucher</h1><p className="lead">Vào giỏ hàng, mỗi shop có ô chọn voucher riêng. Mỗi mã dùng một lần cho mỗi người.</p><Load q={q}>{(l) => <div className="tickets">{l.map((v: Row) => <Ticket key={v.id} v={v} />)}</div>}</Load></main> }
@@ -76,7 +78,7 @@ export function Shop() {
     // Shop ít hàng thì bày chung một kệ, nhiều hàng mới chia nhóm
     const groups = products.length > 8 ? ([...new Set(products.map((p: Row) => p.category))] as string[]) : ['']
     return <main className="shop-page">
-      <div className="shop-top" style={{ background: s.sign_bg, color: s.sign_fg }}><div className="wrap"><h1 className={`f-${s.sign_font}`}>{s.name}</h1><p>{s.slogan}</p></div><span className="awning" style={{ '--s': s.sign_bg.toLowerCase() === '#ffffff' ? s.sign_fg : s.sign_bg } as any} /></div>
+      <div className="shop-top"><img src={coverOf(s)} alt="" /><div className="wrap"><h1><Sign s={s} /></h1><p>{s.slogan}</p></div></div>
       <div className="wrap page">
         <dl className="facts"><div><dt>Đánh giá</dt><dd><Stars n={s.rating} count={s.rating_count} /></dd></div>{s.hours && <div><dt>{s.is_open ? 'Đang mở' : 'Đang đóng cửa'}</dt><dd>{s.hours}</dd></div>}{s.address && <div><dt>Địa chỉ</dt><dd>{s.address}</dd></div>}<div><dt>Phí giao</dt><dd>{vnd(s.ship_fee)}{s.free_ship_min ? `, miễn phí từ ${vnd(s.free_ship_min)}` : ''}</dd></div></dl>
         {!!lives.length && <LiveList list={lives} />}
@@ -174,7 +176,7 @@ export function Orders() {
   return <main className="wrap page narrow"><h1>Đơn của tôi</h1><Err>{error}</Err><Load q={q}>{(l) => !l.length ? <Empty title="Chưa có đơn nào"><Link className="btn" to="/tim">Xem hàng</Link></Empty> : <ul className="orders">{l.map((o: Row) => <li key={o.id}>
     <header><b><Link to={`/s/${o.shop_slug}`}>{o.shop_name}</Link></b><span className={`status s-${o.status}`}>{o.status_text}</span></header><p className="muted">Đơn #{o.id}, đặt {when(o.created_at)}</p>
     <ul className="lines">{o.items.map((i: Row) => <li key={i.id}><span className="thumb"><Pic p={i} /></span><div><span>{i.qty} {i.product_name}</span><span className="muted">{i.variant_name}{i.note && `. Dặn: ${i.note}`}</span>{o.status === 'done' && (i.stars ? <StarRow n={i.stars} /> : <ReviewForm item={i} />)}</div><span className="num">{vnd(i.price * i.qty)}</span></li>)}</ul>
-    <footer><span>Tổng <b className="num">{vnd(o.total)}</b>{o.discount > 0 && <span className="muted"> (đã giảm {vnd(o.discount)})</span>}</span>{o.status === 'new' && <button className="btn quiet" data-page-agent-not-interactive disabled={busy} onClick={() => move(o.id, 'cancelled')}>Huỷ đơn</button>}{o.status === 'shipping' && <button className="btn" disabled={busy} onClick={() => move(o.id, 'done')}>Đã nhận hàng</button>}</footer></li>)}</ul>}</Load></main>
+    <footer><span>Tổng <b className="num">{vnd(o.total)}</b>{o.discount > 0 && <span className="muted"> (đã giảm {vnd(o.discount)})</span>}</span>{o.status === 'new' && <Sure className="btn quiet" disabled={busy} onSure={() => move(o.id, 'cancelled')}>Huỷ đơn</Sure>}{o.status === 'shipping' && <button className="btn" disabled={busy} onClick={() => move(o.id, 'done')}>Đã nhận hàng</button>}</footer></li>)}</ul>}</Load></main>
 }
 function ReviewForm({ item }: { item: Row }) {
   const [open, setOpen] = useState(false), [stars, setStars] = useState(5), [body, setBody] = useState(''), { busy, error, act } = useAct(), { toast } = useApp()
@@ -196,4 +198,10 @@ export function Login() {
     <button className="link" onClick={() => { setNew(!isNew); setError('') }}>{isNew ? 'Đã có tài khoản, đăng nhập' : 'Chưa có tài khoản, tạo mới'}</button>
     {me.demo && !isNew && <section className="demo"><h2>Vào thử bằng tài khoản mẫu</h2><p className="row"><button className="btn quiet" onClick={() => go({ phone: '0911000001', password: 'treyorder' })}>Khách mua</button><button className="btn quiet" onClick={() => go({ phone: '0900000001', password: 'treyorder' })}>Chủ quán ăn</button><button className="btn quiet" onClick={() => go({ phone: '0900000002', password: 'treyorder' })}>Chủ shop quần áo</button></p></section>}
   </main>
+}
+
+export function Credits() {
+  useTitle('Nguồn ảnh')
+  return <main className="wrap page narrow credits"><h1>Nguồn ảnh</h1><p className="lead">Ảnh mẫu trên Treyorder là ảnh chụp thật, chia sẻ theo giấy phép <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Một số ảnh đã được cắt cúp. Người chụp không liên quan tới các shop mẫu.</p>
+    <ul>{CREDITS.map((c) => <li key={c.file}><img src={img(`/photos/${c.file}.webp`)} alt="" loading="lazy" /><span><a href={c.url} target="_blank" rel="noreferrer">{c.title}</a><span className="muted">{c.author}</span></span></li>)}</ul></main>
 }

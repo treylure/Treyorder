@@ -126,10 +126,10 @@ test('trợ lý khách (bộ luật): bỏ giỏ, soạn đơn, chỉ đặt sau
 })
 test('trợ lý khách (bộ luật): hỏi lại size, lọc giá, tư vấn size', async () => {
   const c = await newbie()
-  const ask = await c.say('shopping', 'mua áo thun')
+  const ask = await c.say('shopping', 'mua váy ca rô')
   assert.equal(ask.cart, false); assert.match(ask.text, /loại nào/)
-  const m = await c.say('shopping', 'mua áo thun size M')
-  assert.ok(m.cart, m.text); assert.match(m.text, /M, đỏ gạch/)
+  const m = await c.say('shopping', 'mua váy ca rô size M')
+  assert.ok(m.cart, m.text); assert.match(m.text, /M, xanh trắng/)
   assert.ok((await c.say('shopping', 'áo sơ mi dưới 300k')).products.every((p: any) => p.price <= 300000))
   assert.match((await c.say('stylist', 'Mình cao 1m62, nặng 52kg')).text, /size M/)
   assert.match((await c.say('stylist', 'cao 170cm nặng 80kg')).text, /size XXL/)
