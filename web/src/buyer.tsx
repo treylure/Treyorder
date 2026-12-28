@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, ArrowRight, ArrowUp, Gift, Landmark, MapPin, Minus, Newspaper, Play, Plus, Radio, Shirt, Store, TicketPercent, Trash2, Utensils } from 'lucide-react'
 import { api, coverOf, date, DEMO, img, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
-import { Clip } from './video.tsx'
+import { Clip, playable } from './video.tsx'
 import { Empty, Err, Field, Load, Pic, ProductCard, Mark, ShopFront, Sign, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
 import { HomeSights, HotNews } from './trip.tsx'
 import { Agree, Report } from './legal.tsx'
@@ -14,7 +14,7 @@ export function Home() {
   useTitle('')
   const q = useData('/home'), clips = useData('/videos'), { ask, me } = useApp(), [text, setText] = useState('')
   const d = q.data, row = useRef<HTMLDivElement>(null), slide = (n: number) => row.current?.scrollBy({ left: n * row.current.clientWidth * 0.8, behavior: 'smooth' })
-  const all: Row[] = clips.data ?? [], top = [...all.filter((v) => v.poster), ...all.filter((v) => !v.poster)].slice(0, 8)
+  const all = playable(clips.data), top = [...all.filter((v) => v.poster), ...all.filter((v) => !v.poster)].slice(0, 8)
   return <main className="home">
     <section className="hero"><div className="wrap">
       <div><h1>Lướt video, ưng món nào mua món đó</h1><p>Đồ ăn, quần áo, đồ thủ công của hộ kinh doanh và shop nhỏ khắp Việt Nam.</p><p className="row"><Link className="btn sun" to="/video"><Play size={18} aria-hidden="true" /> Xem video</Link><Link className="btn clear" to="/ban-hang">{me.shop ? 'Vào shop của tôi' : 'Mở shop'}</Link></p></div>

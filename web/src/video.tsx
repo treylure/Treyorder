@@ -16,8 +16,10 @@ const player = (v: Row) => ({
 const KEY = 'trey:nhung'
 const saved = () => { try { return localStorage.getItem(KEY) === '1' } catch { return false } }
 
-/** Bản xem thử chặn trình phát của trang ngoài, nên xếp video phát được tại chỗ lên trước */
-export const playable = (l?: Row[]) => DEMO ? [...l ?? []].sort((a, b) => Number(!!SITE[a.source]) - Number(!!SITE[b.source])) : l ?? []
+/** Link xem thử trên claude.ai chặn trình phát của trang ngoài; đặt ở nơi chứa web khác thì phát bình thường */
+const BLOCKED = DEMO && ('claude' in globalThis || self !== top)
+/** Chỉ liệt kê video phát được ngay tại chỗ, cộng với video chính mình vừa đăng */
+export const playable = (l?: Row[]) => (l ?? []).filter((v) => !BLOCKED || !SITE[v.source] || v.mine)
 /** Video lấy từ nền tảng nào thì ghi tên nền tảng đó */
 const from = (v: Row) => SITE[v.source] ?? 'Wikimedia Commons'
 /** Ô video nhỏ ở trang chủ */
@@ -56,10 +58,10 @@ function One({ v, on, near, ok, allow, sound, setSound, reload }: { v: Row; on: 
   const act = async () => { try { await api('/videos/' + v.id, undefined, 'DELETE'); toast('Đã gỡ video'); reload() } catch (e) { toast((e as Error).message) } }
   return <article className="vid"><div className={`vid-screen t-${v.topic}`}><span className={`vid-from is-${v.source}`}>{from(v)}</span>
     {!out ? near && <video ref={film} src={img(v.ref)} poster={img(v.poster)} loop playsInline muted={!sound} preload={on ? 'auto' : 'metadata'} onClick={() => setStop(!stop)} />
-      : on && ok && !DEMO ? <iframe src={player(v)} title={v.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation" />
-        : <div className="vid-ask"><h2>{v.title}</h2><p>{v.author === out ? out : `${v.author} trên ${out}`}</p>{DEMO ? <p className="small">Bản xem thử này chưa phát được video {out}. Bản chính thức phát ngay tại đây.</p> : <><button className="btn sun" onClick={allow}><Play size={18} aria-hidden="true" /> Phát ở đây</button><p className="small">Video chạy bằng trình phát của {out}. Khi phát, {out} nhận địa chỉ mạng của bạn và có thể đặt cookie. Bấm một lần, các video sau tự phát.</p></>}</div>}
+      : on && ok && !BLOCKED ? <iframe src={player(v)} title={v.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation" />
+        : <div className="vid-ask"><h2>{v.title}</h2><p>{v.author === out ? out : `${v.author} trên ${out}`}</p>{BLOCKED ? <p className="small">Bản xem thử này chưa phát được video {out}. Bản chính thức phát ngay tại đây.</p> : <><button className="btn sun" onClick={allow}><Play size={18} aria-hidden="true" /> Phát ở đây</button><p className="small">Video chạy bằng trình phát của {out}. Khi phát, {out} nhận địa chỉ mạng của bạn và có thể đặt cookie. Bấm một lần, các video sau tự phát.</p></>}</div>}
     {!out && stop && <button className="vid-play" aria-label="Phát" onClick={() => setStop(false)}><Play size={34} /></button>}
-    {(!out || (ok && !DEMO)) && <div className="vid-text"><b>{v.title}</b><span>{out ? <>{v.author !== out && v.author + ', '}<a href={v.url} target="_blank" rel="noreferrer">{out}</a></> : <>Quay bởi {v.author}, <a href={v.url} target="_blank" rel="noreferrer">{v.license}</a>, đã cắt ngắn</>}</span></div>}
+    {(!out || (ok && !BLOCKED)) && <div className="vid-text"><b>{v.title}</b><span>{out ? <>{v.author !== out && v.author + ', '}<a href={v.url} target="_blank" rel="noreferrer">{out}</a></> : <>Quay bởi {v.author}, <a href={v.url} target="_blank" rel="noreferrer">{v.license}</a>, đã cắt ngắn</>}</span></div>}
     {v.product_id && <Link className="vid-buy" to={`/p/${v.product_id}`}><span className="thumb"><Pic p={{ image: v.product_image }} /></span><span><b>{v.product_name}</b><span>{vnd(v.price)}</span></span><span className="btn">Mua</span></Link>}
     {v.status === 'wait' && <p className="vid-wait">Đang chờ duyệt, chỉ bạn thấy</p>}
   </div>
