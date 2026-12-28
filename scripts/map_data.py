@@ -16,7 +16,9 @@ from shapely.ops import linemerge, unary_union
 RELEASE = sys.argv[1] if len(sys.argv) > 1 else '2026-12-16.0'
 CACHE = os.environ.get('MAP_CACHE')
 OUT = os.path.join(os.path.dirname(__file__), '../web/public/map')
-AREAS = {'hcm': (106.64, 10.74, 106.72, 10.81), 'hn': (105.80, 20.995, 105.872, 21.06), 'dn': (108.185, 16.03, 108.255, 16.095), 'ha': (108.29, 15.862, 108.36, 15.915), 'dl': (108.42, 11.92, 108.475, 11.97)}
+AREAS = {'hcm': (106.64, 10.74, 106.72, 10.81), 'hn': (105.80, 20.995, 105.872, 21.06), 'dn': (108.185, 16.03, 108.255, 16.095), 'ha': (108.29, 15.862, 108.36, 15.915), 'dl': (108.42, 11.92, 108.475, 11.97),
+         'hue': (107.55, 16.445, 107.615, 16.495), 'nt': (109.17, 12.22, 109.215, 12.285), 'ct': (105.755, 10.01, 105.8, 10.06), 'hp': (106.665, 20.835, 106.72, 20.875), 'vt': (107.065, 10.325, 107.115, 10.385)}
+ONLY = os.environ.get('MAP_ONLY', ' '.join(AREAS)).split()
 CAP = 4500
 
 def fetch(area, theme, typ, cols, tag=''):
@@ -29,7 +31,9 @@ def fetch(area, theme, typ, cols, tag=''):
     s3 = fs.S3FileSystem(anonymous=True, region='us-west-2', **opt)
     x0, y0, x1, y1 = AREAS[area]; b = lambda k: pc.field('bbox', k)
     d = ds.dataset(f'overturemaps-us-west-2/release/{RELEASE}/theme={theme}/type={typ}/', filesystem=s3, format='parquet')
-    return d.to_table(columns=cols, filter=(b('xmin') < x1) & (b('xmax') > x0) & (b('ymin') < y1) & (b('ymax') > y0)).to_pylist()
+    t = d.to_table(columns=cols, filter=(b('xmin') < x1) & (b('xmax') > x0) & (b('ymin') < y1) & (b('ymax') > y0))
+    if cached: pq.write_table(t, cached)
+    return t.to_pylist()
 
 # (đoạn trong cây phân loại, nhóm, tên hiển thị); dòng nào khớp trước thì dùng
 KIND = [
@@ -120,4 +124,4 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(2) as p:
-        for r in p.map(build, AREAS): print(*r, flush=True)
+        for r in p.map(build, ONLY): print(*r, flush=True)

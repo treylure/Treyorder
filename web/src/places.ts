@@ -9,6 +9,8 @@ const area = (name: string, x0: number, y0: number, x1: number, y1: number, at: 
 export const AREAS: Record<string, Area> = {
   hcm: area('TP.HCM', 106.64, 10.74, 106.72, 10.81, [106.695, 10.774]), hn: area('Hà Nội', 105.8, 20.995, 105.872, 21.06, [105.851, 21.031]),
   dn: area('Đà Nẵng', 108.185, 16.03, 108.255, 16.095, [108.221, 16.067]), ha: area('Hội An', 108.29, 15.862, 108.36, 15.915, [108.328, 15.878], 15.2), dl: area('Đà Lạt', 108.42, 11.92, 108.475, 11.97, [108.438, 11.942]),
+  hue: area('Huế', 107.55, 16.445, 107.615, 16.495, [107.594, 16.469]), nt: area('Nha Trang', 109.17, 12.22, 109.215, 12.285, [109.194, 12.246]), ct: area('Cần Thơ', 105.755, 10.01, 105.8, 10.06, [105.786, 10.033]),
+  hp: area('Hải Phòng', 106.665, 20.835, 106.72, 20.875, [106.684, 20.858]), vt: area('Vũng Tàu', 107.065, 10.325, 107.115, 10.385, [107.078, 10.346]),
 }
 export const GROUPS: Record<string, { name: string; color: string }> = { food: { name: 'Món ăn', color: '#b5231b' }, cafe: { name: 'Cà phê, bánh', color: '#7d4a1c' }, fashion: { name: 'Thời trang', color: '#1d3f8f' }, shop: { name: 'Tạp hoá, đồ dùng', color: '#17606b' } }
 export const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()

@@ -9,7 +9,7 @@ import CREDITS from './credits.json'
 export function Home() {
   useTitle('')
   const q = useData('/home'), { ask, me } = useApp(), nav = useNavigate(), [text, setText] = useState('')
-  const [sign, setSign] = useState<Row>({ name: 'Chè Bà Tám', kind: 'food', sign_bg: '#ffd021', sign_fg: '#1b1b1b', sign_font: 'pacifico' })
+  const [sign, setSign] = useState<Row>({ name: 'Chè Bà Tám', kind: 'food', sign_bg: '#ffd021', sign_fg: '#1b1b1b', sign_font: 'pacifico', logo: '' })
   const d = q.data, row = useRef<HTMLDivElement>(null), slide = (n: number) => row.current?.scrollBy({ left: n * row.current.clientWidth * 0.8, behavior: 'smooth' })
   return <main className="home">
     <section className="hero"><img src={img('/photos/den-long.webp')} alt="Tiệm đèn lồng ở Hội An lúc lên đèn" fetchPriority="high" />
@@ -25,15 +25,15 @@ export function Home() {
       </div>
     </section>
 
+    <HotNews />
     <section className="wrap block" id="dang-ban">
       <header className="block-head"><h2>Đang bán</h2><nav aria-label="Ngành hàng">{Object.entries(KINDS).map(([k, n]) => <Link key={k} to={`/tim?kind=${k}`}>{n}</Link>)}</nav></header>
       <div className="products">{(d?.products ?? []).map((p: Row) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
 
     <HomeSights />
-    <HotNews />
 
-    <section className="to-map"><img src={img('/photos/ban-do.webp')} alt="" loading="lazy" /><div className="wrap"><h2>Sắp đi đâu? Xem quán quanh đó</h2><p>Hơn 11.000 quán thật ở TP.HCM, Hà Nội, Đà Nẵng, Hội An và Đà Lạt. Tìm nơi muốn đến, xem quán nào được chấm tốt, rồi gọi hoặc mua ngay ở quầy của họ.</p><p><Link className="btn" to="/ban-do">Mở bản đồ</Link></p></div></section>
+    <section className="to-map"><img src={img('/photos/ban-do.webp')} alt="" loading="lazy" /><div className="wrap"><h2>Sắp đi đâu? Xem quán quanh đó</h2><p>Hơn 14.000 quán thật ở mười thành phố, từ Hà Nội, Huế, Đà Nẵng tới TP.HCM, Cần Thơ. Tìm nơi muốn đến, xem quán nào được chấm tốt, rồi gọi hoặc mua ngay ở quầy của họ.</p><p><Link className="btn" to="/ban-do">Mở bản đồ</Link></p></div></section>
 
     <section className="order-by-talk"><img src={img('/photos/pho.webp')} alt="" loading="lazy" /><div>
       <h2>Nhắn một câu, trợ lý bỏ giỏ giúp</h2>
@@ -50,7 +50,7 @@ export function Home() {
 
     <section className="try-sign"><div className="wrap">
       <div><h2>Thử làm biển hiệu của bạn</h2><p>Gõ tên shop, chọn màu và chữ. Ưng thì mở shop luôn với biển này.</p>
-        <form onSubmit={(e) => { e.preventDefault(); sessionStorage.setItem('sign', JSON.stringify(sign)); nav('/ban-hang') }}><SignFields v={sign} set={(p) => setSign({ ...sign, ...p })} /><button className="btn">Mở shop với biển này</button></form></div>
+        <form onSubmit={(e) => { e.preventDefault(); try { sessionStorage.setItem('sign', JSON.stringify(sign)) } catch { sessionStorage.setItem('sign', JSON.stringify({ ...sign, logo: '' })) } nav('/ban-hang') }}><SignFields v={sign} set={(p) => setSign((o) => ({ ...o, ...p }))} /><button className="btn">Mở shop với biển này</button></form></div>
       <div className="stage"><ShopFront plain s={sign} /></div>
     </div></section>
   </main>

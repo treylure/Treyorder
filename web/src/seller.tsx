@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-rout
 import { ImagePlus, Trash2 } from 'lucide-react'
 import { api, coverOf, date, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
 import { Empty, Err, Field, Load, Pic, ShopFront, SignFields, StarRow, Stars, Sure, uploadImage, useAct, useTitle } from './ui.tsx'
+import { saveLogo } from './logo.tsx'
 import { ShopPin } from './map.tsx'
 
 const TABS = [['', 'Hôm nay'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['ban-do', 'Vị trí bản đồ'], ['bien-hieu', 'Biển hiệu, cài đặt']]
@@ -15,7 +16,7 @@ export function Seller() {
 }
 function Head({ t, children }: { t: string; children?: ReactNode }) { useTitle(t); return <header className="seller-head"><h1>{t}</h1>{children}</header> }
 
-const BLANK = { name: '', kind: 'food', sign_bg: '#c8281c', sign_fg: '#FFE98A', sign_font: 'pacifico', slogan: '', address: '', hours: '', ship_fee: 15000, free_ship_min: 0, cover: '' }
+const BLANK = { name: '', kind: 'food', sign_bg: '#c8281c', sign_fg: '#FFE98A', sign_font: 'pacifico', slogan: '', address: '', hours: '', ship_fee: 15000, free_ship_min: 0, cover: '', logo: '' }
 function ShopFields({ v, set, canUpload }: { v: Row; set: (p: Row) => void; canUpload?: boolean }) {
   const { busy, error, act } = useAct()
   return <><SignFields v={v} set={set} />
@@ -28,7 +29,7 @@ function ShopFields({ v, set, canUpload }: { v: Row; set: (p: Row) => void; canU
 function OpenShop() {
   useTitle('Mở shop')
   const [v, setV] = useState<Row>(() => { try { return { ...BLANK, ...JSON.parse(sessionStorage.getItem('sign') ?? '{}') } } catch { return BLANK } }), { reload } = useApp(), { busy, error, act } = useAct(), nav = useNavigate()
-  return <main className="wrap page open-shop"><div><h1>Mở shop</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', v); sessionStorage.removeItem('sign'); await reload(); nav('/ban-hang/hang/moi') }) }}><ShopFields v={v} set={(p) => setV({ ...v, ...p })} /><Err>{error}</Err><button className="btn" disabled={busy}>Mở shop</button></form></div><div className="stage"><ShopFront plain s={v} /></div></main>
+  return <main className="wrap page open-shop"><div><h1>Mở shop</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', await saveLogo(v)); sessionStorage.removeItem('sign'); await reload(); nav('/ban-hang/hang/moi') }) }}><ShopFields v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><Err>{error}</Err><button className="btn" disabled={busy}>Mở shop</button></form></div><div className="stage"><ShopFront plain s={v} /></div></main>
 }
 
 function Today() {
@@ -94,5 +95,5 @@ function ShopLives() {
 
 function Settings() {
   const { me, reload, toast } = useApp(), [v, setV] = useState<Row>({ ...me.shop }), { busy, error, act } = useAct()
-  return <><Head t="Biển hiệu, cài đặt" /><div className="settings"><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', v, 'PUT'); await reload(); toast('Đã lưu cài đặt shop') }) }}><ShopFields canUpload v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><label className="check"><input type="checkbox" checked={!!v.is_open} onChange={(e) => setV({ ...v, is_open: e.target.checked ? 1 : 0 })} />Đang mở cửa nhận đơn</label><Err>{error}</Err><button className="btn" disabled={busy}>Lưu</button></form><div className="stage"><ShopFront plain s={v} /></div></div></>
+  return <><Head t="Biển hiệu, cài đặt" /><div className="settings"><form onSubmit={(e) => { e.preventDefault(); act(async () => { const l = await saveLogo(v); setV(l); await api('/shop', l, 'PUT'); await reload(); toast('Đã lưu cài đặt shop') }) }}><ShopFields canUpload v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><label className="check"><input type="checkbox" checked={!!v.is_open} onChange={(e) => setV({ ...v, is_open: e.target.checked ? 1 : 0 })} />Đang mở cửa nhận đơn</label><Err>{error}</Err><button className="btn" disabled={busy}>Lưu</button></form><div className="stage"><ShopFront plain s={v} /></div></div></>
 }

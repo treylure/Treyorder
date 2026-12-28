@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Package, Star } from 'lucide-react'
+import { LogoField, logoSrc } from './logo.tsx'
 import { api, coverOf, FONTS, img, KINDS, useApp, vnd, type Row } from './lib.ts'
 
 export const Pic = ({ p }: { p: Row }) => (p.image ? <img src={img(p.image)} alt="" /> : <span className="no-pic"><Package aria-hidden="true" /></span>)
@@ -17,7 +18,7 @@ export function StarInput({ value, onChange }: { value: number; onChange: (n: nu
   return <fieldset className="star-input"><legend>Bạn chấm mấy sao?</legend>{[1, 2, 3, 4, 5].map((i) => <label key={i}><input type="radio" name={id} checked={value === i} onChange={() => onChange(i)} /><Star size={28} className={i <= value ? 'on' : ''} aria-hidden="true" /><span className="sr">{i} sao</span></label>)}</fieldset>
 }
 
-export const Sign = ({ s }: { s: Row }) => <span className={`sign f-${s.sign_font}`} style={{ background: s.sign_bg, color: s.sign_fg }}><span style={{ '--n': Math.max(8, String(s.name).length) } as any}>{s.name || 'Tên shop'}</span></span>
+export const Sign = ({ s }: { s: Row }) => <span className={`sign f-${s.sign_font}${s.logo ? ' with-logo' : ''}`} style={{ background: s.sign_bg, color: s.sign_fg }}>{s.logo && <img className="sign-logo" src={logoSrc(s.logo)} alt="" />}<span style={{ '--n': Math.max(8, String(s.name).length) } as any}>{s.name || 'Tên shop'}</span></span>
 
 /** Mặt tiền shop: ảnh chụp thật, biển hiệu của shop treo phía trên */
 export function ShopFront({ s, plain }: { s: Row; plain?: boolean }) {
@@ -79,6 +80,7 @@ export function SignFields({ v, set }: { v: Row; set: (p: Row) => void }) {
     <fieldset className="swatches"><legend>Màu biển</legend>{PALETTES.map(([bg, fg], i) => <label key={bg}><input type="radio" name={id + 'c'} checked={v.sign_bg === bg} onChange={() => set({ sign_bg: bg, sign_fg: fg })} /><span style={{ background: bg, color: fg }} aria-hidden="true">Aa</span><span className="sr">Màu {i + 1}</span></label>)}</fieldset>
     <fieldset className="fonts"><legend>Kiểu chữ</legend>{Object.entries(FONTS).map(([k, n]) => <label key={k}><input type="radio" name={id + 'f'} checked={v.sign_font === k} onChange={() => set({ sign_font: k })} /><span className={`f-${k}`}>{n}</span></label>)}</fieldset>
     <Field label="Ngành hàng"><select value={v.kind} onChange={(e) => set({ kind: e.target.value })}>{Object.entries(KINDS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
+    <LogoField v={v} set={set} />
   </>
 }
 /** Việc khó quay lại thì phải bấm hai lần, lần hai trong vòng 4 giây */

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { all, get, run, tx, type Row } from './db.ts'
 import { Fail, imageOf, int, oneOf, shops, str } from './core.ts'
 
-export const AREAS = ['hcm', 'hn', 'dn', 'ha', 'dl'] as const
+export const AREAS = ['hcm', 'hn', 'dn', 'ha', 'dl', 'hue', 'nt', 'ct', 'hp', 'vt'] as const
 type Area = (typeof AREAS)[number]
 export const areaOf = (v: unknown) => oneOf(v, 'Khu vực', AREAS)
 

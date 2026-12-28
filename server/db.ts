@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS shops (
   name TEXT NOT NULL, kind TEXT NOT NULL, slogan TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '',
   hours TEXT NOT NULL DEFAULT '', sign_bg TEXT NOT NULL, sign_fg TEXT NOT NULL, sign_font TEXT NOT NULL,
   ship_fee INTEGER NOT NULL DEFAULT 15000, free_ship_min INTEGER NOT NULL DEFAULT 0,
-  is_open INTEGER NOT NULL DEFAULT 1, cover TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
+  is_open INTEGER NOT NULL DEFAULT 1, cover TEXT NOT NULL DEFAULT '', logo TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS products (
   id INTEGER PRIMARY KEY, shop_id INTEGER NOT NULL REFERENCES shops(id), name TEXT NOT NULL,
@@ -83,7 +83,7 @@ CREATE INDEX IF NOT EXISTS i_reviews_product ON reviews(product_id);
 
 // Cơ sở dữ liệu tạo từ bản trước chưa có các cột này
 const has = new Set((raw.prepare('PRAGMA table_info(shops)').all() as { name: string }[]).map((c) => c.name))
-for (const [c, type] of [['cover', "TEXT NOT NULL DEFAULT ''"], ['area', 'TEXT'], ['lat', 'REAL'], ['lng', 'REAL'], ['place_id', 'TEXT']]) if (!has.has(c)) raw.exec(`ALTER TABLE shops ADD COLUMN ${c} ${type}`)
+for (const [c, type] of [['logo', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT ''"], ['area', 'TEXT'], ['lat', 'REAL'], ['lng', 'REAL'], ['place_id', 'TEXT']]) if (!has.has(c)) raw.exec(`ALTER TABLE shops ADD COLUMN ${c} ${type}`)
 if (!(raw.prepare('PRAGMA table_info(place_reviews)').all() as { name: string }[]).some((c) => c.name === 'image')) raw.exec("ALTER TABLE place_reviews ADD COLUMN image TEXT NOT NULL DEFAULT ''")
 raw.exec('CREATE UNIQUE INDEX IF NOT EXISTS i_shops_place ON shops(place_id)')
 

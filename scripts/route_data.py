@@ -9,7 +9,7 @@ import json, math
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from shapely import from_wkb
-from map_data import AREAS, OUT, fetch, name
+from map_data import ONLY, OUT, fetch, name
 
 # Hạng: 0 đường lớn, 1 đường thường, 2 hẻm và đường nội bộ, 3 chỉ đi bộ
 CLASS = {'motorway': 0, 'trunk': 0, 'primary': 0, 'secondary': 0, 'tertiary': 0, 'residential': 1, 'unclassified': 1, 'living_street': 2, 'service': 2, 'track': 2, 'unknown': 2, 'pedestrian': 3, 'footway': 3, 'path': 3, 'steps': 3}
@@ -65,4 +65,4 @@ def build(a):
 
 if __name__ == '__main__':
     with ProcessPoolExecutor(2) as p:
-        for r in p.map(build, AREAS): print(*r, flush=True)
+        for r in p.map(build, ONLY): print(*r, flush=True)

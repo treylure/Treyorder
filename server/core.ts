@@ -86,7 +86,7 @@ function shopFields(b: Row) {
     str(b.name, 'tên shop', 40), oneOf(b.kind, 'Ngành hàng', KINDS), str(b.slogan ?? '', 'câu giới thiệu', 90, 0),
     str(b.address ?? '', 'địa chỉ', 160, 0), str(b.hours ?? '', 'giờ mở cửa', 40, 0),
     color(b.sign_bg), color(b.sign_fg), oneOf(b.sign_font, 'Kiểu chữ', FONTS),
-    int(b.ship_fee ?? 15000, 'Phí giao hàng', 0, 1_000_000), int(b.free_ship_min ?? 0, 'Mức miễn phí giao', 0, 100_000_000), imageOf(b.cover),
+    int(b.ship_fee ?? 15000, 'Phí giao hàng', 0, 1_000_000), int(b.free_ship_min ?? 0, 'Mức miễn phí giao', 0, 100_000_000), imageOf(b.cover), imageOf(b.logo),
   ]
 }
 export function openShop(userId: number, b: Row) {
@@ -95,12 +95,12 @@ export function openShop(userId: number, b: Row) {
   const base = norm(String(f[0])).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'shop'
   let slug = base
   for (let i = 2; get('SELECT 1 FROM shops WHERE slug=?', slug); i++) slug = `${base}-${i}`
-  run(`INSERT INTO shops (name,kind,slogan,address,hours,sign_bg,sign_fg,sign_font,ship_fee,free_ship_min,cover,owner_id,slug,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...f, userId, slug, Date.now())
+  run(`INSERT INTO shops (name,kind,slogan,address,hours,sign_bg,sign_fg,sign_font,ship_fee,free_ship_min,cover,logo,owner_id,slug,created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...f, userId, slug, Date.now())
   return shopOf(userId)!
 }
 export function updateShop(shopId: number, b: Row) {
-  run(`UPDATE shops SET name=?,kind=?,slogan=?,address=?,hours=?,sign_bg=?,sign_fg=?,sign_font=?,ship_fee=?,free_ship_min=?,cover=?,is_open=? WHERE id=?`,
+  run(`UPDATE shops SET name=?,kind=?,slogan=?,address=?,hours=?,sign_bg=?,sign_fg=?,sign_font=?,ship_fee=?,free_ship_min=?,cover=?,logo=?,is_open=? WHERE id=?`,
     ...shopFields(b), b.is_open ? 1 : 0, shopId)
 }
 
@@ -376,10 +376,10 @@ export const lowStock = (shopId: number) =>
 
 /* ---------- livestream ---------- */
 export const lives = () =>
-  all(`SELECT l.*, s.name AS shop_name, s.slug AS shop_slug, s.sign_bg, s.sign_fg, s.sign_font, s.kind, s.cover FROM lives l JOIN shops s ON s.id=l.shop_id
+  all(`SELECT l.*, s.name AS shop_name, s.slug AS shop_slug, s.sign_bg, s.sign_fg, s.sign_font, s.kind, s.cover, s.logo FROM lives l JOIN shops s ON s.id=l.shop_id
     WHERE l.status='live' OR (l.status='scheduled' AND l.starts_at>?) ORDER BY l.status!='live', l.starts_at`, Date.now() - 36e5)
 export function live(id: number) {
-  const l = get('SELECT l.*, s.name AS shop_name, s.slug AS shop_slug, s.owner_id, s.sign_bg, s.sign_fg, s.sign_font, s.kind, s.cover FROM lives l JOIN shops s ON s.id=l.shop_id WHERE l.id=?', id)
+  const l = get('SELECT l.*, s.name AS shop_name, s.slug AS shop_slug, s.owner_id, s.sign_bg, s.sign_fg, s.sign_font, s.kind, s.cover, s.logo FROM lives l JOIN shops s ON s.id=l.shop_id WHERE l.id=?', id)
   if (!l) throw new Fail('Không tìm thấy phiên live này', 404)
   return l
 }

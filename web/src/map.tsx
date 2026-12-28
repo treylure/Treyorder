@@ -59,8 +59,8 @@ export function Explore() {
   return <main className="explore">
     <section ref={side} className="map-side" aria-label="Quán">
       <div className="map-find"><h1>Bạn muốn đến đâu?</h1>
-        <p className="map-area"><select aria-label="Thành phố" value={area} onChange={(e) => { setDest(null); setBox(null); put({ khu: e.target.value, quan: '', shop: '', noi: '' }) }}>{Object.entries(AREAS).map(([k, a]) => <option key={k} value={k}>{a.name}</option>)}</select>
-          <Finder key={area} go={q.data?.go ?? []} places={q.data?.places ?? []} dest={dest} onGo={go} onPlace={(p) => put({ quan: p.id, shop: '' })} /></p>
+        <div className="map-cities" role="group" aria-label="Thành phố">{Object.entries(AREAS).map(([k, a]) => <button key={k} aria-pressed={k === area} onClick={() => { setDest(null); setBox(null); put({ khu: k, quan: '', shop: '', noi: '' }) }}>{a.name}</button>)}</div>
+        <Finder key={area} go={q.data?.go ?? []} places={q.data?.places ?? []} dest={dest} onGo={go} onPlace={(p) => put({ quan: p.id, shop: '' })} />
         {!DEMO && <button className="link" onClick={here}><Crosshair size={16} aria-hidden="true" /> Quanh chỗ tôi đứng</button>}
       </div>
       {picked || pickedShop ? <Detail key={picked?.id ?? shop} area={area} p={picked} s={pickedShop} dest={dest} photo={picked && over.data?.photos[picked.id]} back={() => put({ quan: '', shop: '' })} way={{ area, go: q.data?.go ?? [], places: q.data?.places ?? [], path, setPath, setAsking }} /> : <>

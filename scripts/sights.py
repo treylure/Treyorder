@@ -19,8 +19,9 @@ LIST = [
     ('ha', 'Hội An', 'Văn hoá', ['Phố cổ Hội An', 'Chùa Cầu', 'Hội quán Phúc Kiến (Hội An)|Hội quán Phúc Kiến', 'Rừng dừa Bảy Mẫu', 'Làng gốm Thanh Hà']),
     ('ha', 'Hội An', 'Di sản', ['Thánh địa Mỹ Sơn']),
     ('dl', 'Đà Lạt', 'Văn hoá', ['Hồ Xuân Hương', 'Ga Đà Lạt', 'Nhà thờ chính tòa Đà Lạt|Nhà thờ Con Gà Đà Lạt', 'Biệt thự Hằng Nga', 'Dinh Bảo Đại (Đà Lạt)|Dinh Bảo Đại', 'Chùa Linh Phước', 'Thiền viện Trúc Lâm Đà Lạt|Thiền viện Trúc Lâm', 'Nhà thờ Domaine de Marie']),
-    ('', 'Huế', 'Di sản', ['Hoàng thành Huế', 'Chùa Thiên Mụ', 'Lăng Khải Định', 'Lăng Tự Đức', 'Lăng Minh Mạng']),
-    ('', 'Nơi khác', 'Di sản', ['Vịnh Hạ Long', 'Quần thể danh thắng Tràng An', 'Thành nhà Hồ', 'Vườn quốc gia Phong Nha – Kẻ Bàng', 'Chùa Bái Đính', 'Tháp Bà Ponagar', 'Địa đạo Vịnh Mốc', 'Núi Bà Đen', 'Đền Hùng', 'Chùa Hương']),
+    ('hue', 'Huế', 'Di sản', ['Hoàng thành Huế', 'Chùa Thiên Mụ', 'Lăng Khải Định', 'Lăng Tự Đức', 'Lăng Minh Mạng']),
+    ('nt', 'Nha Trang', 'Di sản', ['Tháp Po Nagar|Tháp Bà Ponagar']),
+    ('', 'Nơi khác', 'Di sản', ['Vịnh Hạ Long', 'Quần thể danh thắng Tràng An', 'Thành nhà Hồ', 'Vườn quốc gia Phong Nha – Kẻ Bàng', 'Chùa Bái Đính', 'Địa đạo Vịnh Mốc', 'Núi Bà Đen', 'Đền Hùng', 'Chùa Hương']),
 ]
 # Ảnh chọn tay thay cho ảnh đầu bài: tên -> địa chỉ upload.wikimedia.org
 PICK = {}
@@ -87,12 +88,13 @@ if __name__ == '__main__':
         pic = info(urllib.parse.unquote(file))
         if not pic: print('BỎ, giấy phép chưa rõ:', title, file, flush=True); continue
         base = src.split('?')[0].replace('/thumb/', '/'); base = base.rsplit('/', 1)[0] if '/thumb/' in src else base
+        if not urllib.parse.unquote(file).lower().endswith(('jpg', 'jpeg', 'png', 'webp')) or file.lower().endswith('.svg.png'): print('BỎ, không phải ảnh chụp:', title, file, flush=True); continue
         f = slug(name); c = p.get('coordinates') or place(p.get('wikibase_item')); text = prose(p['extract']) or p['extract']
         if not os.path.exists(f'{PIC}/{f}.webp'):
             n = urllib.parse.unquote(base.rsplit('/', 1)[1]); wide = f"{base.replace('upload.wikimedia.org', 'thumb.wikimedia.org').replace('/commons/', '/commons/thumb/')}/1280px-{Q(n)}"
             try: save(wide, f'{PIC}/{f}.webp', 1080, 1.5)
-            except urllib.error.HTTPError as e: print('ảnh gốc', e.code, name, flush=True); save(base, f'{PIC}/{f}.webp', 1080, 1.5)
+            except (urllib.error.HTTPError, OSError) as e: print('ảnh gốc', repr(e)[:80], name, flush=True); save(base, f'{PIC}/{f}.webp', 1080, 1.5)
         if not c or len(text) < 120: print('XEM LẠI:', name, c, len(text), flush=True)
         good.append({'slug': f, 'name': name, 'area': area, 'city': city, 'kind': kind, 'lng': c and round(c['lon'], 5), 'lat': c and round(c['lat'], 5), 'text': text, 'wiki': p['content_urls']['desktop']['page'], 'by': pic['by'], 'lic': pic['lic'], 'licUrl': pic['licUrl'], 'photo': pic['page']})
-        json.dump(good, open(f'{ROOT}/web/src/sights.json', 'w'), ensure_ascii=False, indent=0)
+    json.dump(good, open(f'{ROOT}/web/src/sights.json', 'w'), ensure_ascii=False, indent=0)
     print(len(good), 'nơi')
