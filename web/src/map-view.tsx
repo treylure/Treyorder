@@ -19,18 +19,18 @@ const style = (area: string): StyleSpecification => ({
     quan: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' },
   },
   layers: [
-    { id: 'dat', type: 'background', paint: { 'background-color': '#f4ece6' } },
-    { id: 'cay', type: 'fill', source: 'nen', filter: is('cay'), paint: { 'fill-color': '#d3e2c4' } },
-    { id: 'nuoc', type: 'fill', source: 'nen', filter: is('nuoc'), paint: { 'fill-color': '#a9cfdc' } },
-    { id: 'kenh', type: 'line', source: 'nen', filter: is('kenh'), paint: { 'line-color': '#a9cfdc', 'line-width': 2 } },
-    { id: 'vien', type: 'line', source: 'nen', filter: is('duong'), layout: { 'line-cap': 'round', 'line-join': 'round' }, minzoom: 13.5, paint: { 'line-color': '#d9c8c0', 'line-width': width(2.2, 19) } },
-    { id: 'duong', type: 'line', source: 'nen', filter: is('duong'), layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['-', 0, ['get', 'r']] }, paint: { 'line-color': ['match', ['get', 'r'], 0, '#ffdc8c', 1, '#ffe9b3', '#ffffff'], 'line-width': width(1.7, 16) } },
+    { id: 'dat', type: 'background', paint: { 'background-color': '#f3f4f7' } },
+    { id: 'cay', type: 'fill', source: 'nen', filter: is('cay'), paint: { 'fill-color': '#d5ebd3' } },
+    { id: 'nuoc', type: 'fill', source: 'nen', filter: is('nuoc'), paint: { 'fill-color': '#b5dcf5' } },
+    { id: 'kenh', type: 'line', source: 'nen', filter: is('kenh'), paint: { 'line-color': '#b5dcf5', 'line-width': 2 } },
+    { id: 'vien', type: 'line', source: 'nen', filter: is('duong'), layout: { 'line-cap': 'round', 'line-join': 'round' }, minzoom: 13.5, paint: { 'line-color': '#d5d8e2', 'line-width': width(2.2, 19) } },
+    { id: 'duong', type: 'line', source: 'nen', filter: is('duong'), layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['-', 0, ['get', 'r']] }, paint: { 'line-color': ['match', ['get', 'r'], 0, '#ffe3a3', 1, '#fff1cf', '#ffffff'], 'line-width': width(1.7, 16) } },
     { id: 'cham', type: 'circle', source: 'quan', paint: { 'circle-color': ['get', 'c'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 1.8, 14, 3.2, 16, 6, 18, 9], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 13, 0.4, 16, 1.6] } },
     { id: 'ten-duong', type: 'symbol', source: 'nen', filter: ['all', is('duong'), ['has', 'n'], ['<', ['get', 'r'], 4]], minzoom: 13.5, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': 12, 'symbol-spacing': 320 }, paint: { 'text-color': '#75605e', 'text-halo-color': '#fff', 'text-halo-width': 1.4 } },
     { id: 'ten-hem', type: 'symbol', source: 'nen', filter: ['all', is('duong'), ['has', 'n'], ['>=', ['get', 'r'], 4]], minzoom: 16, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': '#8b7572', 'text-halo-color': '#fff', 'text-halo-width': 1.2 } },
-    { id: 'ten-khu', type: 'symbol', source: 'nen', filter: is('khu'), maxzoom: 15, layout: { 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 7 }, paint: { 'text-color': '#4d0b12', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } },
+    { id: 'ten-khu', type: 'symbol', source: 'nen', filter: is('khu'), maxzoom: 15, layout: { 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 7 }, paint: { 'text-color': '#14151c', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } },
     { id: 'ten-quan', type: 'symbol', source: 'quan', minzoom: 15.2, layout: { 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': 12.5, 'text-max-width': 9, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'symbol-sort-key': ['get', 's'] }, paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#fff', 'text-halo-width': 1.6 } },
-    { id: 'chon', type: 'circle', source: 'quan', filter: ['==', ['get', 'id'], ''], paint: { 'circle-color': ['get', 'c'], 'circle-radius': 12, 'circle-stroke-color': '#ffd166', 'circle-stroke-width': 5 } },
+    { id: 'chon', type: 'circle', source: 'quan', filter: ['==', ['get', 'id'], ''], paint: { 'circle-color': ['get', 'c'], 'circle-radius': 12, 'circle-stroke-color': '#2637f5', 'circle-stroke-width': 5 } },
   ],
 })
 /** Vòng tròn bán kính quanh điểm đến */
@@ -73,12 +73,12 @@ export default function MapView(p: Props) {
     map.current!.getSource<GeoJSONSource>('quan')!.setData({ type: 'FeatureCollection', features: p.places.map((x, i) => ({ type: 'Feature', properties: { id: x.id, n: x.name, c: GROUPS[x.group].color, s: x.rate ? -1 : i }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } })) })
   }, [ready, p.places])
 
-  // Shop đã mở quầy treo biển hiệu ngay trên bản đồ
+  // Shop đã mở quầy hiện tên ngay trên bản đồ
   useEffect(() => {
     if (!ready) return
     const l = p.shops.map((s) => {
       const b = document.createElement('button')
-      b.type = 'button'; b.className = `map-sign f-${s.sign_font}`; b.textContent = s.name; b.style.background = s.sign_bg; b.style.color = s.sign_fg
+      b.type = 'button'; b.className = 'map-sign'; b.textContent = s.name; b.style.background = s.sign_bg; b.style.color = s.sign_fg
       b.onclick = (e) => { e.stopPropagation(); now.current.onShop(s) }
       return new Marker({ element: b, anchor: 'bottom', offset: [0, -7] }).setLngLat([s.lng, s.lat]).addTo(map.current!)
     })
@@ -114,8 +114,8 @@ export default function MapView(p: Props) {
     d.className = 'map-dest'; d.textContent = p.dest.name
     const mark = new Marker({ element: d, anchor: 'bottom' }).setLngLat([p.dest.lng, p.dest.lat]).addTo(m)
     m.addSource('vong', { type: 'geojson', data: ring(p.dest, p.radius) })
-    m.addLayer({ id: 'vong', type: 'fill', source: 'vong', paint: { 'fill-color': '#a31621', 'fill-opacity': 0.07 } }, 'vien')
-    m.addLayer({ id: 'vong-vien', type: 'line', source: 'vong', paint: { 'line-color': '#a31621', 'line-width': 2, 'line-dasharray': [2, 2] } }, 'cham')
+    m.addLayer({ id: 'vong', type: 'fill', source: 'vong', paint: { 'fill-color': '#2637f5', 'fill-opacity': 0.07 } }, 'vien')
+    m.addLayer({ id: 'vong-vien', type: 'line', source: 'vong', paint: { 'line-color': '#2637f5', 'line-width': 2, 'line-dasharray': [2, 2] } }, 'cham')
     const dx = p.radius / (111320 * Math.cos((p.dest.lat * Math.PI) / 180)), dy = p.radius / 110540
     m.fitBounds([[p.dest.lng - dx, p.dest.lat - dy], [p.dest.lng + dx, p.dest.lat + dy]], { padding: 24, duration: calm.matches ? 0 : 1100 })
     return () => { mark.remove(); if (map.current === m) { m.removeLayer('vong'); m.removeLayer('vong-vien'); m.removeSource('vong') } }
@@ -130,7 +130,7 @@ export default function MapView(p: Props) {
 
   useEffect(() => {
     if (!ready || !p.pin) return
-    const mark = new Marker({ color: '#a31621' }).setLngLat([p.pin.lng, p.pin.lat]).addTo(map.current!)
+    const mark = new Marker({ color: '#2637f5' }).setLngLat([p.pin.lng, p.pin.lat]).addTo(map.current!)
     return () => void mark.remove()
   }, [ready, p.pin])
 

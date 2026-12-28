@@ -16,7 +16,7 @@ export const pendingGoods = () => all(`SELECT p.id,p.name,p.category,p.descripti
 export const decideGood = (id: number, ok: boolean) => { if (!run('UPDATE products SET review=? WHERE id=?', ok ? 'ok' : 'no', id).changes) throw new Fail('Không tìm thấy sản phẩm', 404) }
 
 /* ---------- phản ánh, khiếu nại ---------- */
-export const KINDS = ['product', 'shop', 'review', 'place', 'photo', 'live', 'order', 'data', 'other'] as const
+export const KINDS = ['product', 'shop', 'review', 'place', 'photo', 'live', 'video', 'order', 'data', 'other'] as const
 export const REASONS = ['hang-cam', 'nhan-hieu', 'sai-su-that', 'doi-tra', 'du-lieu', 'noi-dung', 'khac'] as const
 export function report(user: Row | null, b: Row) {
   const kind = oneOf(b.kind, 'Loại phản ánh', KINDS), reason = oneOf(b.reason, 'Lý do', REASONS), target = str(b.target ?? '', 'đối tượng', 120, 0)
@@ -38,6 +38,7 @@ function takeDown(r: Row): boolean {
   if (r.kind === 'review') return !!run('UPDATE reviews SET body=? WHERE id=?', GONE, id).changes
   if (r.kind === 'shop') return !!run("UPDATE shops SET logo='', cover='' WHERE id=?", id).changes
   if (r.kind === 'live') { if (!get('SELECT 1 FROM lives WHERE id=?', id)) return false; endLive(id); return true }
+  if (r.kind === 'video') return !!run("UPDATE videos SET status='no' WHERE id=?", id).changes
   if (r.kind === 'photo') return !!run("UPDATE place_reviews SET image='', body=? WHERE rowid=?", GONE, id).changes
   if (r.kind === 'place') { run('INSERT OR IGNORE INTO hidden_places (place_id) VALUES (?)', r.target); return true }
   return false
@@ -56,7 +57,7 @@ export function exportMe(id: number) {
   return {
     tao_luc: new Date().toISOString(), tai_khoan: get('SELECT name,phone,address,created_at,agreed_at FROM users WHERE id=?', id), don_hang: ordersOfUser(id),
     danh_gia: all('SELECT product_id,stars,body,reply,created_at FROM reviews WHERE user_id=?', id), danh_gia_quan: all('SELECT place_id,area,stars,body,image,created_at FROM place_reviews WHERE user_id=?', id),
-    phan_anh: myReports(id), shop: shop && exportShop(shop.id),
+    video: all('SELECT url,title,topic,status,created_at FROM videos WHERE user_id=?', id), phan_anh: myReports(id), shop: shop && exportShop(shop.id),
   }
 }
 export const exportShop = (id: number) => ({ tao_luc: new Date().toISOString(), shop: get('SELECT name,kind,slogan,address,hours,legal_name,legal_address,tax_code,created_at FROM shops WHERE id=?', id), hang_hoa: productsOfShop(id, true), don_hang: ordersOfShop(id, '', 1e6) })
@@ -74,7 +75,7 @@ export function deleteMe(id: number, password: unknown) {
       run("UPDATE shops SET is_open=0, closed=1, logo='', cover='', address='', legal_address='', tax_code='', legal_name='', place_id=NULL, area=NULL, lat=NULL, lng=NULL WHERE id=?", shop.id)
     }
     run("UPDATE orders SET name=?, phone='', address='' WHERE user_id=?", gone, id)
-    run('DELETE FROM place_reviews WHERE user_id=?', id); run('DELETE FROM agent_actions WHERE user_id=?', id)
+    run('DELETE FROM videos WHERE user_id=?', id); run('DELETE FROM place_reviews WHERE user_id=?', id); run('DELETE FROM agent_actions WHERE user_id=?', id)
     run("UPDATE reviews SET body='' WHERE user_id=?", id); run("UPDATE reports SET contact='', body='' WHERE user_id=?", id)
     run('DELETE FROM cart WHERE sid IN (SELECT id FROM sessions WHERE user_id=?)', id); run('DELETE FROM sessions WHERE user_id=?', id)
     run("UPDATE users SET name=?, phone=?, address='', pass=? WHERE id=?", gone, `xoa-${id}-${randomBytes(4).toString('hex')}`, hash(randomBytes(24).toString('hex')), id)

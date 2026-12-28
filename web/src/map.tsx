@@ -1,3 +1,5 @@
+import LOGOS from './logos.json'
+import { AdminVideos } from './video.tsx'
 import { ArrowLeft, Crosshair, MapPin, Navigation, Phone, Search as Glass, X } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -76,7 +78,7 @@ export function Explore() {
           <span className="map-tags">{i.rate ? <Stars n={i.rate.avg} count={i.rate.n} /> : <span className="muted">Chưa ai chấm</span>}{i.s && <span className="has-shop">Có quầy online</span>}</span></span></button></li>)}</ul>}
         {slow.length > limit && <button className="btn quiet more" onClick={() => setLimit(limit + 60)}>Xem thêm quán</button>}
         {!slow.length && q.data && <Empty title="Không có quán nào ở đây"><p>{dest ? 'Tăng khoảng cách hoặc bỏ bớt bộ lọc.' : 'Kéo bản đồ sang chỗ khác hoặc thu nhỏ lại.'}</p></Empty>}
-        <p className="map-note muted">Tên, địa chỉ và số điện thoại lấy từ dữ liệu mở Overture Maps, tháng 12/2026. Quán có thể đã đổi giờ hoặc chuyển chỗ, nên gọi trước khi đi. Ảnh mờ trong danh sách là ảnh minh hoạ theo loại quán, tới khi có người gửi ảnh thật.</p>
+        <p className="map-note muted">Tên, địa chỉ và số điện thoại lấy từ dữ liệu mở Overture Maps, tháng 12/2026. Quán có thể đã đổi giờ hoặc chuyển chỗ, nên gọi trước khi đi. Quán thuộc chuỗi hiện logo của chuỗi. Ảnh mờ là ảnh minh hoạ theo loại quán, tới khi có người gửi ảnh thật hoặc chủ quán nhận quán.</p>
       </>}
     </section>
     <Suspense fallback={<div className="map-box"><p className="map-wait">Đang vẽ bản đồ…</p></div>}><MapView area={area} places={places} shops={signs} picked={picked ?? pickedShop} dest={dest} radius={radius} onPick={(p) => put({ quan: p.id, shop: '' })} onShop={(s) => put(s.place_id ? { quan: s.place_id, shop: '' } : { shop: s.slug, quan: '' })} onMove={setBox} sights={sights} onSight={(s) => put({ noi: s.slug, quan: '', shop: '' })} path={path} onPin={asking} /></Suspense>
@@ -129,12 +131,19 @@ function Detail({ area, p, s, dest, back, photo, way }: { area: string; p: Place
 
 const inside = (area: string, p: { lng: number; lat: number }) => { const [w, s, e, n] = AREAS[area].max; return p.lng > w && p.lng < e && p.lat > s && p.lat < n }
 function Thumb({ i, photo }: { i: Item; photo?: string }) {
-  const real = photo || i.s?.cover
+  const real = photo || i.s?.cover, b = i.p && brandOf(i.p.id)
+  if (!real && b) return <img className="map-thumb brand" src={img(`/logos/${b.file}.webp`)} alt="" loading="lazy" />
   return <img className={real ? 'map-thumb' : 'map-thumb sample'} src={img(real || sample(i.p ?? { name: i.name, group: 'food', kind: '' }))} alt="" loading="lazy" />
 }
+type Brand = { name: string; file: string; by: string; lic: string; page: string }
+// Logo thật của chuỗi, chỉ gắn cho quán thuộc đúng chuỗi đó (scripts/logos.py)
+const BRAND = new Map(Object.entries(LOGOS.ids as Record<string, string[]>).flatMap(([k, l]) => l.map((id) => [id, k] as const)))
+const brandOf = (id: string) => (LOGOS.brands as Brand[]).find((b) => b.file === BRAND.get(id))
 function Gallery({ p, photos, first }: { p: Place; photos: string[]; first?: string | null }) {
   const l = photos.length ? photos : first ? [first] : []
   if (l.length) return <div className="gallery" tabIndex={0} role="group" aria-label={`Ảnh ${p.name}`}>{l.map((x) => <img key={x} src={img(x)} alt="" />)}</div>
+  const b = brandOf(p.id)
+  if (b) return <figure className="gallery-brand"><img src={img(`/logos/${b.file}.webp`)} alt={'Logo ' + b.name} /><figcaption>Logo của {b.name}, chỉ để nhận ra quán. <a href={b.page} target="_blank" rel="noreferrer">Nguồn</a>. <a href={onGoogle(`${p.name} ${p.street} ${p.ward}`)} target="_blank" rel="noreferrer">Xem ảnh quán trên Google Maps</a></figcaption></figure>
   return <figure className="gallery-sample"><img src={img(sample(p))} alt="" /><figcaption>Ảnh minh hoạ. Chưa ai gửi ảnh thật của quán này. <a href={onGoogle(`${p.name} ${p.street} ${p.ward}`)} target="_blank" rel="noreferrer">Xem ảnh trên Google Maps</a></figcaption></figure>
 }
 
@@ -175,7 +184,7 @@ function Claim({ area, p, claim }: { area: string; p: Place; claim?: Row | null 
   const { me } = useApp(), { busy, error, act } = useAct(), back = encodeURIComponent(`/ban-do?khu=${area}&quan=${p.id}`)
   if (claim?.status === 'pending') return <div className="claim"><h3>Đang chờ xác nhận chủ quán</h3><p>Treyorder sẽ gọi tới {telText(p.tel)}, số đang ghi của quán. Bạn đọc mã <b className="code">{claim.code}</b> cho người gọi.</p></div>
   return <div className="claim"><p>Quán chưa mở quầy trên Treyorder. Muốn mua gì, bạn gọi hoặc nhắn thẳng cho quán.</p>
-    <h3>Bạn là chủ quán này?</h3><p>Nhận quán để biển hiệu và hàng của bạn hiện ngay trên bản đồ.</p>{claim?.status === 'rejected' && <p>Lần trước chưa xác nhận được. Bạn có thể gửi lại.</p>}<Err>{error}</Err>
+    <h3>Bạn là chủ quán này?</h3><p>Nhận quán để logo và hàng của bạn hiện ngay trên bản đồ.</p>{claim?.status === 'rejected' && <p>Lần trước chưa xác nhận được. Bạn có thể gửi lại.</p>}<Err>{error}</Err>
     {!me.user ? <Link className="btn quiet" to={`/dang-nhap?ve=${back}`}>Đăng nhập để nhận quán</Link> : !me.shop ? <Link className="btn quiet" to="/ban-hang">Mở shop trước, rồi nhận quán</Link>
       : me.shop.place_id ? <p className="muted">Shop của bạn đã gắn với một quán khác.</p> : <button className="btn quiet" disabled={busy} onClick={() => act(async () => { await api(`/places/${area}/${p.id}/claim`, {}); refreshAll() })}>Nhận quán cho {me.shop.name}</button>}</div>
 }
@@ -200,7 +209,7 @@ export function Approve() {
   useTitle('Quản trị sàn')
   const { me } = useApp(), [tab, setTab] = useState('hang')
   if (!me.admin) return <main className="wrap page"><Empty title="Trang này dành cho quản trị sàn"><Link className="btn" to="/">Về trang chủ</Link></Empty></main>
-  return <main className="wrap page narrow"><h1>Quản trị sàn</h1><p className="chips" role="group" aria-label="Việc cần làm">{[['hang', 'Hàng chờ duyệt'], ['quan', 'Nhận quán'], ['phan-anh', 'Phản ánh']].map(([k, n]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</p>{tab === 'hang' ? <Goods /> : tab === 'quan' ? <Claims /> : <AdminReports />}</main>
+  return <main className="wrap page narrow"><h1>Quản trị sàn</h1><p className="chips" role="group" aria-label="Việc cần làm">{[['hang', 'Hàng chờ duyệt'], ['video', 'Video'], ['quan', 'Nhận quán'], ['phan-anh', 'Phản ánh']].map(([k, n]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</p>{tab === 'hang' ? <Goods /> : tab === 'video' ? <AdminVideos /> : tab === 'quan' ? <Claims /> : <AdminReports />}</main>
 }
 function Goods() {
   const q = useData('/admin/goods'), { toast } = useApp(), { busy, error, act } = useAct()

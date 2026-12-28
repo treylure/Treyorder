@@ -14,12 +14,8 @@
     "build:demo": "tsc --noEmit && vite build --mode demo"
   },
   "dependencies": {
+    "@fontsource-variable/lexend": "^6.0.1",
     "@fontsource/be-vietnam-pro": "^6.0.1",
-    "@fontsource/bungee": "^6.0.1",
-    "@fontsource/lobster": "^6.0.1",
-    "@fontsource/pacifico": "^6.0.1",
-    "@fontsource/paytone-one": "^6.0.1",
-    "@fontsource/phudu": "^6.0.1",
     "@hono/node-server": "^2.2.0",
     "@page-agent/page-controller": "^1.12.4",
     "hono": "^5.0.6",

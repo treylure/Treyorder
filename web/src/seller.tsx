@@ -7,21 +7,21 @@ import { saveLogo } from './logo.tsx'
 import { saveFile } from './legal.tsx'
 import { ShopPin } from './map.tsx'
 
-const TABS = [['', 'Hôm nay'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['ban-do', 'Vị trí bản đồ'], ['bien-hieu', 'Biển hiệu, cài đặt']]
+const TABS = [['', 'Hôm nay'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['ban-do', 'Vị trí bản đồ'], ['bien-hieu', 'Cài đặt shop']]
 export function Seller() {
   const { me } = useApp()
-  if (!me.user) return <main className="wrap page"><Empty title="Đăng nhập để bán hàng"><p>Tạo tài khoản bằng số điện thoại, đặt tên biển hiệu là có quầy.</p><p className="row"><Link className="btn" to="/dang-nhap?moi&ve=/ban-hang">Tạo tài khoản</Link><Link className="btn quiet" to="/dang-nhap?ve=/ban-hang">Đăng nhập</Link></p></Empty></main>
+  if (!me.user) return <main className="wrap page"><Empty title="Đăng nhập để bán hàng"><p>Tạo tài khoản bằng số điện thoại, đặt tên shop là có quầy.</p><p className="row"><Link className="btn" to="/dang-nhap?moi&ve=/ban-hang">Tạo tài khoản</Link><Link className="btn quiet" to="/dang-nhap?ve=/ban-hang">Đăng nhập</Link></p></Empty></main>
   if (!me.shop) return <OpenShop />
   return <div className="seller"><nav aria-label="Quản lý shop"><Link className="to-shop" to={`/s/${me.shop.slug}`}>{me.shop.name}<span>Xem như khách</span></Link>{TABS.map(([p, n]) => <NavLink key={p} end={!p} to={`/ban-hang/${p}`}>{n}</NavLink>)}</nav>
     <main><Routes><Route index element={<Today />} /><Route path="don" element={<ShopOrders />} /><Route path="hang" element={<Goods />} /><Route path="hang/:id" element={<EditGood />} /><Route path="voucher" element={<ShopVouchers />} /><Route path="danh-gia" element={<ShopReviews />} /><Route path="live" element={<ShopLives />} /><Route path="ban-do" element={<ShopPin />} /><Route path="bien-hieu" element={<Settings />} /></Routes></main></div>
 }
 function Head({ t, children }: { t: string; children?: ReactNode }) { useTitle(t); return <header className="seller-head"><h1>{t}</h1>{children}</header> }
 
-const BLANK = { name: '', kind: 'food', sign_bg: '#c8281c', sign_fg: '#FFE98A', sign_font: 'pacifico', slogan: '', address: '', hours: '', ship_fee: 15000, free_ship_min: 0, cover: '', logo: '' }
+const BLANK = { name: '', kind: 'food', sign_bg: '#2637f5', sign_fg: '#ffffff', sign_font: 'bungee', slogan: '', address: '', hours: '', ship_fee: 15000, free_ship_min: 0, cover: '', logo: '' }
 function ShopFields({ v, set, canUpload }: { v: Row; set: (p: Row) => void; canUpload?: boolean }) {
   const { busy, error, act } = useAct()
   return <><SignFields v={v} set={set} />
-    {canUpload && <><label className="upload cover"><img src={coverOf(v)} alt="" /><span>{busy ? 'Đang tải ảnh…' : 'Đổi ảnh mặt tiền'}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) act(async () => set({ cover: await uploadImage(f) })) }} /></label><Err>{error}</Err></>}
+    {canUpload && <><label className="upload cover"><img src={coverOf(v)} alt="" /><span>{busy ? 'Đang tải ảnh…' : 'Đổi ảnh bìa'}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) act(async () => set({ cover: await uploadImage(f) })) }} /></label><Err>{error}</Err></>}
     <Field label="Câu giới thiệu"><input maxLength={90} value={v.slogan} onChange={(e) => set({ slogan: e.target.value })} placeholder="Shop bán gì, ngon hay bền ở chỗ nào" /></Field>
     <Field label="Địa chỉ"><input maxLength={160} value={v.address} onChange={(e) => set({ address: e.target.value })} /></Field>
     <Field label="Giờ mở cửa"><input maxLength={40} value={v.hours} onChange={(e) => set({ hours: e.target.value })} placeholder="7:00 đến 21:00" /></Field>
@@ -31,8 +31,8 @@ function ShopFields({ v, set, canUpload }: { v: Row; set: (p: Row) => void; canU
 }
 function OpenShop() {
   useTitle('Mở shop')
-  const [v, setV] = useState<Row>(() => { try { return { ...BLANK, ...JSON.parse(sessionStorage.getItem('sign') ?? '{}') } } catch { return BLANK } }), { reload } = useApp(), { busy, error, act } = useAct(), nav = useNavigate()
-  return <main className="wrap page open-shop"><div><h1>Mở shop</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', await saveLogo(v)); sessionStorage.removeItem('sign'); await reload(); nav('/ban-hang/hang/moi') }) }}><ShopFields v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><Err>{error}</Err><button className="btn" disabled={busy}>Mở shop</button></form></div><div className="stage"><ShopFront plain s={v} /></div></main>
+  const [v, setV] = useState<Row>(BLANK), { reload } = useApp(), { busy, error, act } = useAct(), nav = useNavigate()
+  return <main className="wrap page open-shop"><div><h1>Mở shop</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', await saveLogo(v)); await reload(); nav('/ban-hang/hang/moi') }) }}><ShopFields v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><Err>{error}</Err><button className="btn" disabled={busy}>Mở shop</button></form></div><div className="stage"><ShopFront plain s={v} /></div></main>
 }
 
 function Today() {
@@ -98,5 +98,5 @@ function ShopLives() {
 
 function Settings() {
   const { me, reload, toast } = useApp(), [v, setV] = useState<Row>({ ...me.shop }), { busy, error, act } = useAct()
-  return <><Head t="Biển hiệu, cài đặt" /><div className="settings"><form onSubmit={(e) => { e.preventDefault(); act(async () => { const l = await saveLogo(v); setV(l); await api('/shop', l, 'PUT'); await reload(); toast('Đã lưu cài đặt shop') }) }}><ShopFields canUpload v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><label className="check"><input type="checkbox" checked={!!v.is_open} onChange={(e) => setV({ ...v, is_open: e.target.checked ? 1 : 0 })} />Đang mở cửa nhận đơn</label><Err>{error}</Err><p className="row"><button className="btn" disabled={busy}>Lưu</button><button type="button" className="btn quiet" onClick={() => act(() => saveFile('/shop/data', 'treyorder-shop.json'))}>Tải dữ liệu shop</button></p></form><div className="stage"><ShopFront plain s={v} /></div></div></>
+  return <><Head t="Cài đặt shop" /><div className="settings"><form onSubmit={(e) => { e.preventDefault(); act(async () => { const l = await saveLogo(v); setV(l); await api('/shop', l, 'PUT'); await reload(); toast('Đã lưu cài đặt shop') }) }}><ShopFields canUpload v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><label className="check"><input type="checkbox" checked={!!v.is_open} onChange={(e) => setV({ ...v, is_open: e.target.checked ? 1 : 0 })} />Đang mở cửa nhận đơn</label><Err>{error}</Err><p className="row"><button className="btn" disabled={busy}>Lưu</button><button type="button" className="btn quiet" onClick={() => act(() => saveFile('/shop/data', 'treyorder-shop.json'))}>Tải dữ liệu shop</button></p></form><div className="stage"><ShopFront plain s={v} /></div></div></>
 }

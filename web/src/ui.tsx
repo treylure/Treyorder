@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Package, Star } from 'lucide-react'
 import { LogoField, logoSrc } from './logo.tsx'
-import { api, coverOf, FONTS, img, KINDS, useApp, vnd, type Row } from './lib.ts'
+import { api, coverOf, img, KINDS, useApp, vnd, type Row } from './lib.ts'
 
 export const Pic = ({ p }: { p: Row }) => (p.image ? <img src={img(p.image)} alt="" /> : <span className="no-pic"><Package aria-hidden="true" /></span>)
 
@@ -18,15 +18,16 @@ export function StarInput({ value, onChange }: { value: number; onChange: (n: nu
   return <fieldset className="star-input"><legend>Bạn chấm mấy sao?</legend>{[1, 2, 3, 4, 5].map((i) => <label key={i}><input type="radio" name={id} checked={value === i} onChange={() => onChange(i)} /><Star size={28} className={i <= value ? 'on' : ''} aria-hidden="true" /><span className="sr">{i} sao</span></label>)}</fieldset>
 }
 
-export const Sign = ({ s }: { s: Row }) => <span className={`sign f-${s.sign_font}${s.logo ? ' with-logo' : ''}`} style={{ background: s.sign_bg, color: s.sign_fg }}>{s.logo && <img className="sign-logo" src={logoSrc(s.logo)} alt="" />}<span style={{ '--n': Math.max(8, String(s.name).length) } as any}>{s.name || 'Tên shop'}</span></span>
+/** Dấu hiệu của sàn: túi mua hàng có nút phát video */
+export const Logo = () => <span className="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path className="brand-bag" d="M6.2 10.5h19.6a1.6 1.6 0 0 1 1.6 1.45l1.35 14.2A3.5 3.5 0 0 1 25.27 30H6.73a3.5 3.5 0 0 1-3.48-3.85l1.35-14.2a1.6 1.6 0 0 1 1.6-1.45Z" /><path className="brand-handle" d="M10.8 10.5V8a5.2 5.2 0 0 1 10.4 0v2.5" /><path className="brand-play" d="M13.2 15.9a.9.9 0 0 1 1.36-.78l6.5 3.86a.9.9 0 0 1 0 1.55l-6.5 3.86a.9.9 0 0 1-1.36-.78Z" /></svg><span>treyorder</span></span>
 
-/** Mặt tiền shop: ảnh chụp thật, biển hiệu của shop treo phía trên */
+/** Ảnh đại diện của shop: logo thật nếu có, chưa có thì hai chữ cái đầu trên màu shop chọn */
+export const Mark = ({ s }: { s: Row }) => <span className={s.logo ? 'mark has-logo' : 'mark'} style={s.logo ? undefined : { background: s.sign_bg, color: s.sign_fg }} aria-hidden="true">{s.logo ? <img src={logoSrc(s.logo)} alt="" /> : String(s.name || 'Tên shop').trim().split(/\s+/).slice(-2).map((x) => x[0]).join('').toUpperCase()}</span>
+export const Sign = ({ s }: { s: Row }) => <span className="sign"><Mark s={s} /><span>{s.name || 'Tên shop'}</span></span>
+
+/** Thẻ shop: ảnh, ảnh đại diện và tên */
 export function ShopFront({ s, plain }: { s: Row; plain?: boolean }) {
-  const front = <>
-    <img src={coverOf(s)} alt="" />
-    <Sign s={s} />
-    {s.live_id ? <span className="live-tag">Đang live</span> : s.is_open === 0 && <span className="live-tag idle">Đóng cửa</span>}
-  </>
+  const front = <><span className="front-pic"><img src={coverOf(s)} alt="" loading="lazy" />{s.live_id ? <span className="live-tag">Đang live</span> : s.is_open === 0 && <span className="live-tag idle">Đóng cửa</span>}</span><Sign s={s} /></>
   if (plain) return <div className="front">{front}</div>
   return <Link className="front" to={s.live_id ? `/live/${s.live_id}` : `/s/${s.slug}`} aria-label={s.live_id ? `${s.name}, đang live` : s.name}>{front}</Link>
 }
@@ -72,13 +73,12 @@ export function useAct() {
   return { busy, error, act, setError }
 }
 
-export const PALETTES = [['#c8281c', '#FFE98A'], ['#1d3f8f', '#ffffff'], ['#ffffff', '#c8281c'], ['#17606b', '#f7f1d5'], ['#ffd021', '#1b1b1b'], ['#1f7a4d', '#fff27a'], ['#8c2f5e', '#ffe3c9'], ['#20242b', '#ffc62b']]
+export const PALETTES = [['#2637f5', '#ffffff'], ['#14151c', '#ffffff'], ['#d9381e', '#ffffff'], ['#0b7a5b', '#ffffff'], ['#8a2be2', '#ffffff'], ['#c2186a', '#ffffff'], ['#ffd021', '#14151c'], ['#0f6f8f', '#ffffff']]
 export function SignFields({ v, set }: { v: Row; set: (p: Row) => void }) {
   const id = useId()
   return <>
-    <Field label="Tên trên biển"><input value={v.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} placeholder="Ví dụ: Chè Bà Tám" required /></Field>
-    <fieldset className="swatches"><legend>Màu biển</legend>{PALETTES.map(([bg, fg], i) => <label key={bg}><input type="radio" name={id + 'c'} checked={v.sign_bg === bg} onChange={() => set({ sign_bg: bg, sign_fg: fg })} /><span style={{ background: bg, color: fg }} aria-hidden="true">Aa</span><span className="sr">Màu {i + 1}</span></label>)}</fieldset>
-    <fieldset className="fonts"><legend>Kiểu chữ</legend>{Object.entries(FONTS).map(([k, n]) => <label key={k}><input type="radio" name={id + 'f'} checked={v.sign_font === k} onChange={() => set({ sign_font: k })} /><span className={`f-${k}`}>{n}</span></label>)}</fieldset>
+    <Field label="Tên shop"><input value={v.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} placeholder="Ví dụ: Chè Bà Tám" required /></Field>
+    <fieldset className="swatches"><legend>Màu đại diện, dùng khi chưa có logo</legend>{PALETTES.map(([bg, fg], i) => <label key={bg}><input type="radio" name={id + 'c'} checked={v.sign_bg === bg} onChange={() => set({ sign_bg: bg, sign_fg: fg })} /><span style={{ background: bg, color: fg }} aria-hidden="true">Aa</span><span className="sr">Màu {i + 1}</span></label>)}</fieldset>
     <Field label="Ngành hàng"><select value={v.kind} onChange={(e) => set({ kind: e.target.value })}>{Object.entries(KINDS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
     <LogoField v={v} set={set} />
   </>

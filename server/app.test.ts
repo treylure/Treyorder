@@ -206,6 +206,10 @@ test('tin tức: đọc RSS, bỏ đường dẫn lạ, tin nhiều báo cùng �
   assert.deepEqual(a.map((x) => [x.title, x.at]), [['Bão số 9 đổ bộ Quảng Trị & Huế', Date.parse('2026-12-28T10:00:00Z')]])
   const b = parse(item('Giá vàng tăng', 'https://thanhnien.vn/v.htm', 'Mon, 28 Dec 26 18:50:00 +0700') + item('Bão số 9 đổ bộ Quảng Trị, nhiều nhà tốc mái', 'https://thanhnien.vn/b.htm', 'Mon, 28 Dec 26 16:00:00 +0700') + item('Tin cũ', 'https://thanhnien.vn/c.htm', 'Mon, 21 Dec 26 16:00:00 +0700'), 'Thanh Niên', 'https://thanhnien.vn/rss/home.rss')
   const l = rank([...a, ...b], now)
+  const at = now - 36e5, two = rank([{ title: 'BenThanh Tourist bổ nhiệm nữ tổng giám đốc mới', sum: 'Bà Như Quỳnh được bổ nhiệm từ ngày 1-1-2027, hiện là phó chủ tịch hội đồng quản trị doanh nghiệp này.', url: 'a', source: 'X', at }, { title: 'SACOMBANK có Tổng giám đốc mới', sum: 'Ngân hàng Nhà nước có công văn chấp thuận chức danh của Ngân hàng TMCP Sài Gòn Tài Lộc đối với bà Kiều Anh.', url: 'b', source: 'Y', at }], now)
+  assert.equal(two.length, 2)
+  assert.equal(l[0].more[0].url.startsWith('https://'), true)
+  assert.equal(parse('<item><title>A</title><link>https://tuoitre.vn/b.htm</link><description><![CDATA[<a href="x"><img src="y"/></a>Tóm tắt <b>ngắn</b>]]></description><pubDate>12/28/2026 5:00:00 PM</pubDate></item>', 'Tuổi Trẻ', 'https://tuoitre.vn/home.rss')[0].sum, 'Tóm tắt ngắn')
   assert.deepEqual(l.map((x) => [x.source, x.also]), [['Tuổi Trẻ', ['Thanh Niên']], ['Thanh Niên', []]])
 })
 
@@ -258,3 +262,27 @@ test('pháp lý: xem, tải và xoá dữ liệu cá nhân', async () => {
   assert.deepEqual({ ...db.get('SELECT name,phone,address FROM orders WHERE id=?', id) }, { name: 'Người dùng đã xoá', phone: '', address: '' })
 })
 test('tin tức tắt khi chưa có giấy phép', async () => { assert.equal((await new Client().get('/news')).body.off, true) })
+
+test('video ngắn: chỉ nhận đường dẫn của nền tảng, chờ duyệt, gắn hàng của mình', async () => {
+  const { parse } = await import('./videos.ts')
+  assert.deepEqual(parse('https://www.tiktok.com/@quan.an/video/7505721301793934638?lang=vi'), { source: 'tiktok', ref: '7505721301793934638', url: 'https://www.tiktok.com/@quan.an/video/7505721301793934638' })
+  assert.equal(parse('https://youtu.be/7ErObuJWOtQ').ref, '7ErObuJWOtQ')
+  assert.equal(parse('https://www.facebook.com/reel/123456789').source, 'facebook')
+  assert.equal(parse('https://www.instagram.com/reel/Cabc_123/').ref, 'Cabc_123')
+  for (const x of ['https://tiktok.com.evil.vn/@a/video/7505721301793934638', 'javascript:alert(1)', 'https://www.youtube.com/watch?v=<script>', 'https://vt.tiktok.com/abc']) assert.throws(() => parse(x))
+  const c = await new Client().login('0900000001'), shown = (await c.get('/videos')).body
+  assert.ok(shown.length > 10 && shown.every((v: any) => v.status === 'ok'))
+  const good = (await c.get('/shop/products')).body[0].id, other = (await new Client().login('0900000002').then((x) => x.get('/shop/products'))).body[0].id
+  const b = { url: 'https://www.tiktok.com/@bep/video/7000000000000000001', title: 'Nấu phở sáng nay', topic: 'food' }
+  assert.equal((await new Client().post('/videos', b)).status, 401)
+  assert.equal((await c.post('/videos', { ...b, product_id: other })).status, 403)
+  const r = await c.post('/videos', { ...b, product_id: good })
+  assert.equal(r.body.status, 'wait')
+  assert.equal((await c.post('/videos', b)).status, 409)
+  const has = async (x: Client) => (await x.get('/videos?topic=food')).body.some((v: any) => v.id === r.body.id)
+  assert.ok(await has(c) && !(await has(new Client())))
+  const admin = await new Client().login('0900000009')
+  assert.equal((await c.post('/admin/videos/' + r.body.id, { ok: true })).status, 403)
+  await admin.post('/admin/videos/' + r.body.id, { ok: true })
+  assert.ok(await has(new Client()))
+})

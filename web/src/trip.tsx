@@ -38,7 +38,8 @@ function useNews() {
   useEffect(() => { const t = setInterval(q.reload, 6e5); return () => clearInterval(t) }, [q.reload])
   return q
 }
-const Item = ({ x }: { x: Row }) => <li><a href={x.url} target="_blank" rel="noreferrer">{x.title}</a><span className="muted">{x.source}, {ago(x.at)}{x.also.length > 0 && <span className="hot">Cả {x.also.join(', ')} cũng đăng</span>}</span></li>
+const newsId = (x: Row) => x.url.match(/(\d+)\.\w+$/)?.[1] ?? encodeURIComponent(x.url)
+const Item = ({ x }: { x: Row }) => <li><Link to={'/tin-tuc/' + newsId(x)}>{x.title}</Link><span className="muted">{x.source}, {ago(x.at)}{x.also.length > 0 && <span className="hot">Cả {x.also.join(', ')} cũng đăng</span>}</span></li>
 export function HotNews() {
   const l: Row[] = useNews().data?.items ?? []
   return l.length ? <section className="wrap block"><header className="block-head"><h2>Tin nóng trong ngày</h2><Link to="/tin-tuc">Xem tất cả</Link></header><ul className="news">{l.slice(0, 6).map((x) => <Item key={x.url} x={x} />)}</ul></section> : null
@@ -47,6 +48,17 @@ export function News() {
   useTitle('Tin nóng trong ngày')
   const q = useNews(), [trip, setTrip] = useState(false)
   return <main className="wrap page narrow"><h1>Tin nóng trong ngày</h1><p className="chips" role="group" aria-label="Loại tin"><button aria-pressed={!trip} onClick={() => setTrip(false)}>Tất cả</button><button aria-pressed={trip} onClick={() => setTrip(true)}>Du lịch, văn hoá</button></p>
-    <Load q={q}>{(d) => { const l = d.items.filter((x: Row) => !trip || x.trip); return l.length ? <><p className="muted">Cập nhật {ago(d.at)}. Tin nhiều báo cùng đăng đứng trước. Bấm để đọc ở báo gốc.</p><ul className="news one">{l.map((x: Row) => <Item key={x.url} x={x} />)}</ul></> : <Empty title="Chưa có tin nào"><p>Không lấy được tin lúc này. Thử lại sau ít phút.</p></Empty> }}</Load></main>
+    <Load q={q}>{(d) => { const l = d.items.filter((x: Row) => !trip || x.trip); return l.length ? <><p className="muted">Cập nhật {ago(d.at)}. Tin nhiều báo cùng đăng đứng trước.</p><ul className="news one">{l.map((x: Row) => <Item key={x.url} x={x} />)}</ul></> : <Empty title="Chưa có tin nào"><p>Không lấy được tin lúc này. Thử lại sau ít phút.</p></Empty> }}</Load></main>
 }
-export const HomeSights = () => SIGHTS.length ? <section className="wrap block"><header className="block-head"><h2>Đi đâu chơi</h2><Link to="/du-lich">Tất cả {SIGHTS.length} nơi</Link></header><div className="sights">{['pho-co-hoi-an', 'hoang-thanh-hue', 'van-mieu-quoc-tu-giam', 'thanh-dia-my-son'].flatMap((x) => SIGHTS.filter((s) => s.slug === x)).map((s) => <Card key={s.slug} s={s} />)}</div></section> : null
+/** Đọc tin ngay trên trang: tóm tắt do báo phát qua RSS. Toàn văn thuộc bản quyền của báo nên chỉ dẫn đường */
+export function NewsPage() {
+  const { id } = useParams(), q = useNews(), all: Row[] = q.data?.items ?? [], at = all.findIndex((y) => newsId(y) === id), x = all[at]
+  useTitle(x?.title ?? 'Tin trong ngày')
+  return <main className="wrap page narrow"><p><Link to="/tin-tuc">Tin nóng trong ngày</Link></p><Load q={q}>{() => x ? <article className="story"><h1>{x.title}</h1><p className="muted">{x.source}, {ago(x.at)}</p>
+    {x.sum && <p className="story-sum">{x.sum}</p>}
+    {x.more?.map((m: Row) => <section key={m.url}><h2>{m.source} đưa tin</h2><p><b>{m.title}</b></p>{m.sum && <p>{m.sum}</p>}<p className="muted">Nguồn: <a href={m.url} target="_blank" rel="noreferrer">{m.source}</a>, {ago(m.at)}</p></section>)}
+    <p className="muted">Tóm tắt do {x.source} phát hành. Toàn văn: <a href={x.url} target="_blank" rel="noreferrer">{x.source}</a></p>
+    <h2>Đọc tiếp</h2><ul className="news one">{[...all.slice(at + 1), ...all.slice(0, at)].slice(0, 5).map((y) => <Item key={y.url} x={y} />)}</ul></article>
+    : <Empty title="Tin này không còn trong danh sách"><Link className="btn" to="/tin-tuc">Xem tin mới</Link></Empty>}</Load></main>
+}
+export const HomeSights = () => SIGHTS.length ? <section className="wrap block"><header className="block-head"><h2>Đi đâu chơi</h2><Link to="/du-lich">Tất cả {SIGHTS.length} nơi</Link></header><div className="sights">{['Huế', 'Hà Nội', 'Hội An', 'Đà Nẵng', 'Hạ Long', 'Ninh Bình', 'Sa Pa', 'TP.HCM'].flatMap((c) => SIGHTS.find((s) => s.city === c) ?? []).map((s) => <Card key={s.slug} s={s} />)}</div></section> : null

@@ -57,11 +57,10 @@ export function pageData(path: string, search: string): string | null {
   if (m) return { p: '/products/', s: '/shops/', live: '/lives/' }[m[1]] + m[2]
   if (path === '/ban-do') return '/places/' + (new URLSearchParams(search).get('khu') ?? 'hcm')
   if (path === '/tim') return '/search?' + new URLSearchParams(search)
-  return ({ '/': '/home', '/tin-tuc': '/news', '/phan-anh': '/legal', '/duyet-quan': '/admin/claims', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
+  return ({ '/': '/home', '/tin-tuc': '/news', '/video': '/videos', '/phan-anh': '/legal', '/duyet-quan': '/admin/claims', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
 }
 
 export const vnd = (n: number) => Number(n).toLocaleString('vi-VN') + 'đ'
 export const when = (t: number) => new Date(t).toLocaleString('vi-VN', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
 export const date = (t: number) => new Date(t).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' })
 export const KINDS: Record<string, string> = { food: 'Đồ ăn, thức uống', fashion: 'Quần áo', grocery: 'Tạp hoá', craft: 'Gốm, đồ thủ công' }
-export const FONTS: Record<string, string> = { bungee: 'Chữ khối', pacifico: 'Chữ cọ mềm', paytone: 'Chữ tròn', lobster: 'Chữ nghiêng' }

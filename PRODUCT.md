@@ -19,19 +19,20 @@ delegated: React + Vite (giao diện), Node 22 + Hono + SQLite có sẵn trong N
 Cho hộ kinh doanh một cửa hàng online riêng kiểu Shopify, kèm công cụ bán hàng quen thuộc của Shopee và TikTok Shop: voucher, đánh giá sao, livestream chốt đơn. AI agent làm bớt việc cho cả chủ shop lẫn khách.
 
 ## Positioning
-Mỗi shop giữ được biển hiệu và quầy riêng, khách và chủ shop có thể ra lệnh bằng tiếng Việt thường ngày để agent thao tác thật trên cửa hàng.
+Mỗi shop giữ được logo và quầy riêng, khách và chủ shop có thể ra lệnh bằng tiếng Việt thường ngày để agent thao tác thật trên cửa hàng.
 
 ## Capabilities and Constraints
-- Cửa hàng riêng theo từng shop, tuỳ chỉnh biển hiệu.
+- Cửa hàng riêng theo từng shop, tải logo và ảnh bìa của mình.
 - Sản phẩm có phân loại (size, màu, cỡ tô), tồn kho, ghi chú cho người bán.
 - Voucher của shop và của sàn; voucher chỉ dùng trong live.
 - Đánh giá 1 đến 5 sao, chỉ người đã nhận hàng được đánh giá; shop trả lời được.
+- Video ngắn từ TikTok, YouTube, Facebook, Instagram, gắn được món đang bán.
 - Livestream từ trình duyệt, ghim sản phẩm, bình luận, chốt đơn ngay trong live.
 - Agent cho khách (tìm, tư vấn, bỏ giỏ, đặt đơn) và agent cho shop (số liệu, kho, voucher, nội dung, trả lời đánh giá), cùng Page Agent thao tác trực tiếp trên trang.
 - Chưa quyết định: cổng thanh toán, đơn vị vận chuyển, phí nền tảng, máy chủ livestream quy mô lớn.
 
 ## Brand Commitments
-Tên: Treyorder. Ngôn ngữ giao diện: tiếng Việt.
+Tên: Treyorder. Chủ dự án chê bản đèn lồng, sơn mài là quá truyền thống: giao diện phải hiện đại, hợp bán hàng. Ngôn ngữ giao diện: tiếng Việt.
 
 ## Evidence on Hand
 Chưa có shop, đánh giá hay số liệu thật. Dữ liệu trong bản chạy thử là dữ liệu mẫu và phải ghi rõ như vậy. Không bịa lời khen, số người dùng hay giá gói.

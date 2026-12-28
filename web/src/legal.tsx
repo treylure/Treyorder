@@ -28,6 +28,7 @@ export const POLICIES: Record<string, Page> = {
     <H>Vị trí</H><p>Khi bạn bấm nút tìm quanh chỗ đang đứng, trình duyệt sẽ hỏi trước. Vị trí được dùng ngay trên máy bạn để tìm quán và đường đi, không gửi về máy chủ. Mở Google Maps từ trang này thì Google nhận điểm đi và điểm đến.</p>
     <H>Trợ lý AI</H><p>{o.llm ? <>Tin nhắn cho trợ lý, thông tin giỏ hàng và shop cần để trả lời được gửi tới nhà cung cấp mô hình {o.llm}, máy chủ của họ có thể ở nước ngoài. Đừng nhắn mật khẩu hay số thẻ cho trợ lý.</> : 'Trợ lý đang chạy bằng câu lệnh có sẵn. Tin nhắn không gửi cho bên nào khác.'}</p>
     <H>Cookie</H><p>Một cookie giữ đăng nhập và giỏ hàng, hết hạn sau 30 ngày. Không có cookie theo dõi. Chặn cookie này thì không đăng nhập được.</p>
+    <H>Video từ nền tảng khác</H><p>Video TikTok, YouTube, Facebook, Instagram chạy bằng trình phát của họ và chỉ nạp sau khi bạn bấm phát. Từ lúc đó họ nhận địa chỉ mạng của bạn và có thể đặt cookie theo chính sách của họ. Trình duyệt nhớ lựa chọn này; xoá dữ liệu trang để đặt lại.</p>
     <H>Bảo vệ dữ liệu</H><p>Mật khẩu lưu ở dạng băm có muối. Cookie đăng nhập mã trên trang không đọc được. Lộ dữ liệu có thể gây hại cho bạn thì Treyorder báo cơ quan chuyên trách trong 72 giờ và báo cho bạn.</p>
     <H>Quyền của bạn</H><p>Xem, sửa, tải về, xoá dữ liệu ngay ở trang <Link to="/tai-khoan">Tài khoản</Link>. Muốn rút lại đồng ý, hạn chế hoặc phản đối việc dùng dữ liệu, <Link to="/phan-anh?loai=data">gửi yêu cầu tại đây</Link>. Treyorder trả lời trong 72 giờ. Bạn cũng có quyền khiếu nại tới Bộ Công an.</p></> },
   'khieu-nai': { name: 'Phản ánh, khiếu nại', body: (o) => <>
@@ -59,6 +60,7 @@ export const POLICIES: Record<string, Page> = {
   'ban-quyen': { name: 'Logo, ảnh, bản quyền', body: () => <>
     <p>Logo và tên quán thuộc về chủ của chúng, hiện ở đây chỉ để bạn nhận ra quán. Có tên trên bản đồ không có nghĩa là quán hợp tác với Treyorder.</p>
     <p>Danh sách quán lấy từ nguồn dữ liệu mở. Bạn là chủ quán và muốn sửa hoặc gỡ, mở quán trên bản đồ rồi bấm "Báo sai, yêu cầu gỡ".</p>
+    <p>Video của nền tảng khác thuộc về người đăng, Treyorder chỉ dẫn đường và phát bằng trình phát chính thức. Người đăng xoá hoặc tắt nhúng ở nền tảng gốc thì ở đây cũng không xem được nữa. Muốn gỡ khỏi Treyorder, bấm hình lá cờ cạnh video.</p>
     <p>Thấy ảnh, logo, bài viết của mình bị dùng khi chưa cho phép, <Link to="/phan-anh?loai=other&ly-do=nhan-hieu">báo tại đây</Link>. Nguồn ảnh và giấy phép ghi ở trang <Link to="/nguon-anh">Nguồn ảnh</Link>.</p></> },
 }
 export function Policy() {
@@ -72,7 +74,7 @@ export function Policy() {
 export const Agree = ({ on, set, children }: { on: boolean; set: (v: boolean) => void; children: ReactNode }) => <label className="check agree"><input type="checkbox" required checked={on} onChange={(e) => set(e.target.checked)} /><span>{children}</span></label>
 
 /* ---------- phản ánh ---------- */
-const KIND: Record<string, string> = { product: 'Sản phẩm', shop: 'Shop, logo, biển hiệu', review: 'Đánh giá', place: 'Quán trên bản đồ', photo: 'Ảnh hoặc nhận xét ở quán', live: 'Phiên livestream', order: 'Đơn hàng', data: 'Dữ liệu cá nhân của tôi', other: 'Việc khác' }
+const KIND: Record<string, string> = { product: 'Sản phẩm', shop: 'Shop, logo', review: 'Đánh giá', place: 'Quán trên bản đồ', photo: 'Ảnh hoặc nhận xét ở quán', video: 'Video ngắn', live: 'Phiên livestream', order: 'Đơn hàng', data: 'Dữ liệu cá nhân của tôi', other: 'Việc khác' }
 const REASON: Record<string, string> = { 'hang-cam': 'Hàng cấm, hàng giả', 'nhan-hieu': 'Dùng logo, ảnh, nhãn hiệu trái phép', 'sai-su-that': 'Thông tin sai', 'doi-tra': 'Đổi trả, hoàn tiền', 'du-lieu': 'Lộ hoặc dùng sai dữ liệu cá nhân', 'noi-dung': 'Nội dung phản cảm, xúc phạm', khac: 'Lý do khác' }
 const FIRST: Record<string, string> = { order: 'doi-tra', data: 'du-lieu', place: 'sai-su-that', review: 'noi-dung', photo: 'noi-dung' }
 export function ReportForm({ kind: k0, target = '', label = '', reason: r0, done }: { kind?: string; target?: string; label?: string; reason?: string; done?: () => void }) {
@@ -111,6 +113,7 @@ export function Account() {
   const { me, reload, toast } = useApp(), nav = useNavigate(), { busy, error, act } = useAct(), del = useAct(), [f, setF] = useState({ name: me.user?.name ?? '', address: me.user?.address ?? '' }), [password, setPassword] = useState(''), [open, setOpen] = useState(false)
   if (!me.user) return <main className="wrap page"><Empty title="Đăng nhập để xem tài khoản"><Link className="btn" to="/dang-nhap?ve=/tai-khoan">Đăng nhập</Link></Empty></main>
   return <main className="wrap page narrow account"><h1>Tài khoản</h1>
+    <p className="row account-links"><Link className="btn quiet" to="/don">Đơn của tôi</Link><Link className="btn quiet" to="/ban-hang">{me.shop ? 'Shop của tôi' : 'Mở shop'}</Link><button className="btn quiet" onClick={async () => { await api('/logout', {}); await reload(); nav('/') }}>Đăng xuất</button></p>
     <form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/account', f, 'PUT'); await reload(); toast('Đã lưu') }) }}><Field label="Tên của bạn"><input required maxLength={60} autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field><Field label="Địa chỉ nhận hàng"><textarea rows={2} maxLength={200} autoComplete="street-address" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field><p className="muted">Số điện thoại đăng nhập: {me.user.phone}</p><Err>{error}</Err><button className="btn" disabled={busy}>Lưu</button></form>
     <section><h2>Dữ liệu của tôi</h2><p>Gồm thông tin tài khoản, đơn hàng, đánh giá, phản ánh và shop nếu có.</p><p className="row"><button className="btn quiet" onClick={() => act(() => saveFile('/account/data', 'treyorder-du-lieu-cua-toi.json'))}><Download size={18} aria-hidden="true" /> Tải dữ liệu về máy</button><Link to="/quy-che/bao-mat">Chính sách bảo mật</Link></p></section>
     <section><h2>Xoá tài khoản</h2><p>Tên, số điện thoại, địa chỉ, nhận xét và ảnh bạn gửi bị xoá hẳn. Shop của bạn đóng lại. Đơn cũ còn được giữ 3 năm theo luật nhưng không còn thông tin nhận ra bạn.</p>
@@ -123,7 +126,7 @@ export function AdminReports() {
   return <Load q={q}>{(l) => l.length ? <ul className="orders">{l.map((r: Row) => <AdminReport key={r.id} r={r} />)}</ul> : <Empty title="Chưa có phản ánh nào" />}</Load>
 }
 const WHERE: Record<string, (t: string) => string> = { product: (t) => '/p/' + t, live: (t) => '/live/' + t }
-const REMOVE: Record<string, string> = { product: 'Gỡ sản phẩm', shop: 'Gỡ logo và ảnh bìa', review: 'Gỡ lời nhận xét', place: 'Gỡ quán khỏi bản đồ', photo: 'Gỡ ảnh và nhận xét', live: 'Tắt phiên live' }
+const REMOVE: Record<string, string> = { product: 'Gỡ sản phẩm', shop: 'Gỡ logo và ảnh bìa', review: 'Gỡ lời nhận xét', place: 'Gỡ quán khỏi bản đồ', photo: 'Gỡ ảnh và nhận xét', video: 'Gỡ video', live: 'Tắt phiên live' }
 function AdminReport({ r }: { r: Row }) {
   const [reply, setReply] = useState(''), [remove, setRemove] = useState(false), { busy, error, act } = useAct()
   return <li><header><b>{KIND[r.kind]}{r.label && ': ' + r.label}</b><span className={`status s-${r.status === 'done' ? 'done' : 'new'}`}>{r.status === 'done' ? 'Đã trả lời' : 'Chờ xử lý'}</span></header>

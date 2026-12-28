@@ -159,7 +159,7 @@ export function checkGoods(text: string) {
   if (bad) throw new Fail(`Mặt hàng này có từ "${bad}", thuộc nhóm hàng cấm, hàng giả hoặc cần giấy phép riêng nên không đăng được. Nếu bị chặn nhầm, gửi phản ánh cho sàn`)
 }
 /** Có quản trị thì hàng mới phải được duyệt rồi mới hiện */
-const PREVIEW = !!process.env.ADMIN_PHONES
+export const PREVIEW = !!process.env.ADMIN_PHONES
 export function saveProduct(shopId: number, b: Row, id?: number): number {
   const name = str(b.name, 'tên sản phẩm', 80), category = str(b.category, 'nhóm hàng', 40)
   const description = str(b.description ?? '', 'mô tả', 1500, 0)

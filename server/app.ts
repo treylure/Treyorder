@@ -12,6 +12,7 @@ import { all, DATA_DIR, get, run, type Row } from './db.ts'
 import * as c from './core.ts'
 import * as places from './places.ts'
 import { news, newsOn } from './news.ts'
+import * as videos from './videos.ts'
 import * as law from './legal.ts'
 import * as agents from './agents.ts'
 import { announceOrder, endLive } from './live.ts'
@@ -97,6 +98,11 @@ api.get('/orders', (ctx) => ctx.json(c.ordersOfUser(need(ctx).id)))
 api.post('/orders/:id', async (ctx) => { c.moveOrder(idOf(ctx), String((await json(ctx)).status), { userId: need(ctx).id }); return ctx.json(ok) })
 api.post('/reviews', async (ctx) => { c.review(need(ctx).id, await json(ctx)); return ctx.json(ok) })
 
+api.get('/videos', async (ctx) => ctx.json(await videos.list(ctx.req.query('topic') ?? '', ctx.get('user'))))
+api.post('/videos', async (ctx) => { const u = need(ctx); limit('video:' + u.id, 20, 36e5); return ctx.json(await videos.add(u, await json(ctx))) })
+api.delete('/videos/:id', (ctx) => { videos.drop(need(ctx).id, idOf(ctx)); return ctx.json(ok) })
+api.get('/admin/videos', (ctx) => { admin(ctx); return ctx.json(videos.pending()) })
+api.post('/admin/videos/:id', async (ctx) => { admin(ctx); videos.decide(idOf(ctx), (await json(ctx)).ok === true); return ctx.json(ok) })
 api.get('/news', async (ctx) => ctx.json(await news()))
 
 /* ---------- pháp lý ---------- */

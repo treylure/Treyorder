@@ -1,65 +1,65 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, ArrowRight, ArrowUp, Minus, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, Gift, Landmark, MapPin, Minus, Newspaper, Play, Plus, Radio, Shirt, Store, TicketPercent, Trash2, Utensils } from 'lucide-react'
 import { api, coverOf, date, DEMO, img, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
-import { Empty, Err, Field, Load, Pic, ProductCard, ShopFront, Sign, SignFields, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
+import { Clip } from './video.tsx'
+import { Empty, Err, Field, Load, Pic, ProductCard, Mark, ShopFront, Sign, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
 import { HomeSights, HotNews } from './trip.tsx'
 import { Agree, Report } from './legal.tsx'
 import CREDITS from './credits.json'
 
+const GO: [string, string, typeof Play][] = [['/video', 'Video', Play], ['/tim?kind=food', 'Đồ ăn', Utensils], ['/tim?kind=fashion', 'Thời trang', Shirt], ['/tim?kind=grocery', 'Tạp hoá', Store], ['/tim?kind=craft', 'Thủ công', Gift], ['/voucher', 'Voucher', TicketPercent], ['/live', 'Live', Radio], ['/ban-do', 'Bản đồ', MapPin], ['/du-lich', 'Du lịch', Landmark], ['/tin-tuc', 'Tin nóng', Newspaper]]
+
 export function Home() {
   useTitle('')
-  const q = useData('/home'), { ask, me } = useApp(), nav = useNavigate(), [text, setText] = useState('')
-  const [sign, setSign] = useState<Row>({ name: 'Chè Bà Tám', kind: 'food', sign_bg: '#ffd021', sign_fg: '#1b1b1b', sign_font: 'pacifico', logo: '' })
+  const q = useData('/home'), clips = useData('/videos'), { ask, me } = useApp(), [text, setText] = useState('')
   const d = q.data, row = useRef<HTMLDivElement>(null), slide = (n: number) => row.current?.scrollBy({ left: n * row.current.clientWidth * 0.8, behavior: 'smooth' })
+  const all: Row[] = clips.data ?? [], top = [...all.filter((v) => v.poster), ...all.filter((v) => !v.poster)].slice(0, 8)
   return <main className="home">
-    <section className="hero"><img src={img('/photos/den-long.webp')} alt="Tiệm đèn lồng ở Hội An lúc lên đèn" fetchPriority="high" />
-      <div className="wrap"><h1>Mở quầy online cho shop nhỏ nhà mình</h1>
-        <p>Mỗi shop một biển hiệu, một quầy riêng. Có voucher, đánh giá sao, livestream chốt đơn và trợ lý AI đỡ việc.</p>
-        <p className="row"><Link className="btn sun" to="/ban-hang">{me.shop ? 'Vào shop của tôi' : 'Mở shop'}</Link><a className="btn clear" href="#dang-ban">Đi mua hàng</a></p></div>
+    <section className="hero"><div className="wrap">
+      <div><h1>Lướt video, ưng món nào mua món đó</h1><p>Đồ ăn, quần áo, đồ thủ công của hộ kinh doanh và shop nhỏ khắp Việt Nam.</p><p className="row"><Link className="btn sun" to="/video"><Play size={18} aria-hidden="true" /> Xem video</Link><Link className="btn clear" to="/ban-hang">{me.shop ? 'Vào shop của tôi' : 'Mở shop'}</Link></p></div>
+      <div className="hero-clips">{top.slice(0, 3).map((v) => <Clip key={v.id} v={v} />)}</div></div>
     </section>
 
-    <section className="street"><header className="wrap block-head"><h2>Ghé shop trên phố</h2><p className="arrows"><button className="icon" aria-label="Shop trước" onClick={() => slide(-1)}><ArrowLeft /></button><button className="icon" aria-label="Shop sau" onClick={() => slide(1)}><ArrowRight /></button></p></header>
-      {q.error && <div className="wrap"><Err>{q.error}</Err></div>}
-      <div className="row-of-shops" ref={row} tabIndex={0} role="group" aria-label="Các shop trên phố">
-        {(d?.shops ?? []).map((s: Row) => <article key={s.id}><ShopFront s={s} /><p><Stars n={s.rating} count={s.rating_count} /><span>{s.slogan}</span></p></article>)}
+    <nav className="wrap go" aria-label="Lối tắt">{GO.filter(([to]) => me.news || to !== '/tin-tuc').map(([to, n, I]) => <Link key={to} to={to}><span><I size={24} aria-hidden="true" /></span>{n}</Link>)}</nav>
+
+    <section className="wrap block first" id="dang-ban">
+      <header className="block-head"><h2>Đang bán</h2><Link to="/tim">Xem tất cả</Link></header>{q.error && <Err>{q.error}</Err>}
+      <div className="products">{(d?.products ?? []).map((p: Row) => <ProductCard key={p.id} p={p} />)}</div>
+    </section>
+
+    {top.length > 3 && <section className="block"><header className="wrap block-head"><h2>Video ngắn</h2><Link to="/video">Xem tất cả</Link></header><div className="clips">{top.slice(3).map((v) => <Clip key={v.id} v={v} />)}</div></section>}
+
+    <section className="block"><header className="wrap block-head"><h2>Shop trên Treyorder</h2><p className="arrows"><button className="icon" aria-label="Shop trước" onClick={() => slide(-1)}><ArrowLeft /></button><button className="icon" aria-label="Shop sau" onClick={() => slide(1)}><ArrowRight /></button></p></header>
+      <div className="row-of-shops" ref={row} tabIndex={0} role="group" aria-label="Các shop">
+        {(d?.shops ?? []).map((s: Row) => <article key={s.id}><ShopFront s={s} /><p><Stars n={s.rating} count={s.rating_count} /><span className="muted">{s.slogan}</span></p></article>)}
       </div>
     </section>
 
     {me.news && <HotNews />}
-    <section className="wrap block" id="dang-ban">
-      <header className="block-head"><h2>Đang bán</h2><nav aria-label="Ngành hàng">{Object.entries(KINDS).map(([k, n]) => <Link key={k} to={`/tim?kind=${k}`}>{n}</Link>)}</nav></header>
-      <div className="products">{(d?.products ?? []).map((p: Row) => <ProductCard key={p.id} p={p} />)}</div>
-    </section>
 
-    <HomeSights />
-
-    <section className="to-map"><img src={img('/photos/ban-do.webp')} alt="" loading="lazy" /><div className="wrap"><h2>Sắp đi đâu? Xem quán quanh đó</h2><p>Hơn 14.000 quán thật ở mười thành phố, từ Hà Nội, Huế, Đà Nẵng tới TP.HCM, Cần Thơ. Tìm nơi muốn đến, xem quán nào được chấm tốt, rồi gọi hoặc mua ngay ở quầy của họ.</p><p><Link className="btn" to="/ban-do">Mở bản đồ</Link></p></div></section>
-
-    <section className="order-by-talk"><img src={img('/photos/pho.webp')} alt="" loading="lazy" /><div>
+    <section className="order-by-talk"><div className="wrap"><div>
       <h2>Nhắn một câu, trợ lý bỏ giỏ giúp</h2>
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) { ask(text.trim(), 'shopping'); setText('') } }}>
         <input aria-label="Nhắn cho trợ lý" value={text} onChange={(e) => setText(e.target.value)} placeholder="Cho 2 tô phở bò tái, ít hành" /><button aria-label="Gửi cho trợ lý"><ArrowUp /></button>
       </form>
       <p className="tries">{['Mình cao 1m62, nặng 52kg mặc size gì?', 'Nước mắm dưới 100k', 'Giỏ của mình dùng mã nào lợi nhất?'].map((t) => <button key={t} onClick={() => ask(t, 'shopping')}>{t}</button>)}</p>
-      <p>Trợ lý soạn đơn, còn đặt hay không là bạn bấm.</p>
+      <p>Trợ lý AI soạn đơn, còn đặt hay không là bạn bấm.</p></div><img src={img('/photos/pho.webp')} alt="" loading="lazy" />
     </div></section>
+
+    <HomeSights />
+
+    <section className="to-map"><img src={img('/photos/ban-do.webp')} alt="" loading="lazy" /><div className="wrap"><h2>Sắp đi đâu? Xem quán quanh đó</h2><p>Gần 17.000 quán thật ở 18 thành phố, từ Sa Pa, Hà Nội, Huế tới TP.HCM, Phú Quốc. Tìm nơi muốn đến, xem quán nào được chấm tốt, rồi gọi hoặc mua ngay ở quầy của họ.</p><p><Link className="btn" to="/ban-do">Mở bản đồ</Link></p></div></section>
 
     {!!d?.vouchers.length && <section className="wrap block"><header className="block-head"><h2>Voucher đang phát</h2><Link to="/voucher">Xem tất cả</Link></header><div className="tickets">{d.vouchers.slice(0, 4).map((v: Row) => <Ticket key={v.id} v={v} />)}</div></section>}
 
-    <section className="wrap block"><header className="block-head"><h2>Lịch live</h2></header><LiveList list={d?.lives ?? []} /></section>
-
-    <section className="try-sign"><div className="wrap">
-      <div><h2>Thử làm biển hiệu của bạn</h2><p>Gõ tên shop, chọn màu và chữ. Ưng thì mở shop luôn với biển này.</p>
-        <form onSubmit={(e) => { e.preventDefault(); try { sessionStorage.setItem('sign', JSON.stringify(sign)) } catch { sessionStorage.setItem('sign', JSON.stringify({ ...sign, logo: '' })) } nav('/ban-hang') }}><SignFields v={sign} set={(p) => setSign((o) => ({ ...o, ...p }))} /><button className="btn">Mở shop với biển này</button></form></div>
-      <div className="stage"><ShopFront plain s={sign} /></div>
-    </div></section>
+    <section className="wrap block last"><header className="block-head"><h2>Lịch live</h2></header><LiveList list={d?.lives ?? []} /></section>
   </main>
 }
 
 export function LiveList({ list }: { list: Row[] }) {
   if (!list.length) return <p className="muted">Chưa shop nào lên lịch. Bạn bán hàng thì vào mục Livestream trong shop để mở phiên đầu tiên.</p>
-  return <ul className="lives">{list.map((l) => <li key={l.id}><Link to={`/live/${l.id}`}><span className="front"><img src={coverOf(l)} alt="" loading="lazy" /><Sign s={{ ...l, name: l.shop_name }} /></span><span><b>{l.title}</b><span className={l.status === 'live' ? 'now' : 'muted'}>{l.status === 'live' ? 'Đang live, vào xem' : when(l.starts_at)}</span></span></Link></li>)}</ul>
+  return <ul className="lives">{list.map((l) => <li key={l.id}><Link to={`/live/${l.id}`}><span className="front-pic"><img src={coverOf(l)} alt="" loading="lazy" /></span><span><b>{l.title}</b><span className="muted">{l.shop_name}</span><span className={l.status === 'live' ? 'now' : 'muted'}>{l.status === 'live' ? 'Đang live, vào xem' : when(l.starts_at)}</span></span></Link></li>)}</ul>
 }
 export function Lives() { useTitle('Livestream'); const q = useData('/lives'); return <main className="wrap page"><h1>Livestream</h1><Load q={q}>{(l) => <LiveList list={l} />}</Load></main> }
 export function Vouchers() { useTitle('Voucher'); const q = useData('/vouchers'); return <main className="wrap page"><h1>Voucher</h1><p className="lead">Vào giỏ hàng, mỗi shop có ô chọn voucher riêng. Mỗi mã dùng một lần cho mỗi người.</p><Load q={q}>{(l) => <div className="tickets">{l.map((v: Row) => <Ticket key={v.id} v={v} />)}</div>}</Load></main> }
@@ -85,7 +85,7 @@ export function Shop() {
     // Shop ít hàng thì bày chung một kệ, nhiều hàng mới chia nhóm
     const groups = products.length > 8 ? ([...new Set(products.map((p: Row) => p.category))] as string[]) : ['']
     return <main className="shop-page">
-      <div className="shop-top"><img src={coverOf(s)} alt="" /><div className="wrap"><h1><Sign s={s} /></h1><p>{s.slogan}</p></div></div>
+      <div className="shop-top"><img src={coverOf(s)} alt="" /><div className="wrap"><Mark s={s} /><div><h1>{s.name}</h1><p>{s.slogan}</p></div></div></div>
       <div className="wrap page">
         <dl className="facts"><div><dt>Đánh giá</dt><dd><Stars n={s.rating} count={s.rating_count} /></dd></div>{s.hours && <div><dt>{s.is_open ? 'Đang mở' : 'Đang đóng cửa'}</dt><dd>{s.hours}</dd></div>}{s.address && <div><dt>Địa chỉ</dt><dd>{s.address}</dd></div>}<div><dt>Phí giao</dt><dd>{vnd(s.ship_fee)}{s.free_ship_min ? `, miễn phí từ ${vnd(s.free_ship_min)}` : ''}</dd></div><div><dt>Thời gian giao</dt><dd>{s.lead || 'Shop báo khi nhận đơn'}</dd></div></dl>
         {!!lives.length && <LiveList list={lives} />}
@@ -216,6 +216,6 @@ export function Login() {
 
 export function Credits() {
   useTitle('Nguồn ảnh')
-  return <main className="wrap page narrow credits"><h1>Nguồn ảnh</h1><p className="lead">Ảnh mẫu trên Treyorder là ảnh chụp thật, chia sẻ theo giấy phép <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Một số ảnh đã được cắt cúp. Người chụp không liên quan tới các shop mẫu.</p><p className="lead">Bản đồ: đường phố © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">người đóng góp OpenStreetMap</a>, danh sách quán từ <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps Foundation</a> (CDLA Permissive 2.0, gồm dữ liệu của Meta, Microsoft và Foursquare).</p><p className="lead">Ảnh và bài về di tích: <a href="https://vi.wikipedia.org" target="_blank" rel="noreferrer">Wikipedia tiếng Việt</a> và <a href="https://commons.wikimedia.org" target="_blank" rel="noreferrer">Wikimedia Commons</a>, tác giả và giấy phép ghi ở từng trang. Tin tức: tiêu đề và đường dẫn từ RSS của Tuổi Trẻ, Thanh Niên. Logo các chuỗi quán thuộc về chủ nhãn hiệu, xem <Link to="/quy-che/ban-quyen">quy định về logo</Link>.</p>
+  return <main className="wrap page narrow credits"><h1>Nguồn ảnh</h1><p className="lead">Ảnh món và ảnh shop mẫu trên Treyorder là ảnh chụp thật, chia sẻ theo giấy phép <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Một số ảnh đã được cắt cúp. Người chụp không liên quan tới các shop mẫu.</p><p className="lead">Bản đồ: đường phố © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">người đóng góp OpenStreetMap</a>, danh sách quán từ <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps Foundation</a> (CDLA Permissive 2.0, gồm dữ liệu của Meta, Microsoft và Foursquare).</p><p className="lead">Ảnh và bài về di tích: <a href="https://vi.wikipedia.org" target="_blank" rel="noreferrer">Wikipedia tiếng Việt</a> và <a href="https://commons.wikimedia.org" target="_blank" rel="noreferrer">Wikimedia Commons</a>, tác giả và giấy phép ghi ở từng trang. Tin tức: tiêu đề và đường dẫn từ RSS của Tuổi Trẻ, Thanh Niên. Logo các chuỗi quán thuộc về chủ nhãn hiệu, xem <Link to="/quy-che/ban-quyen">quy định về logo</Link>.</p>
     <ul>{CREDITS.map((c) => <li key={c.file}><img src={img(`/photos/${c.file}.webp`)} alt="" loading="lazy" /><span><a href={c.url} target="_blank" rel="noreferrer">{c.title}</a><span className="muted">{c.author}</span></span></li>)}</ul></main>
 }

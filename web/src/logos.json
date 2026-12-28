@@ -1,0 +1,349 @@
+{
+"brands": [
+{
+"name": "Circle K",
+"file": "circle-k",
+"by": "Alimentation Couche-Tard",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Circle%20K%20logo.svg"
+},
+{
+"name": "Jollibee",
+"file": "jollibee",
+"by": "Jolibee Foods Corporation",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Jollibee%202011%20wordmark.svg"
+},
+{
+"name": "Pizza Hut",
+"file": "pizza-hut",
+"by": "This logo was devised when the chain was still functioning independent",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Pizza%20Hut%20%282019%29.svg"
+},
+{
+"name": "Domino's Pizza",
+"file": "domino-s-pizza",
+"by": "Domino's Pizza",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Domino%27s%20pizza%20logo.svg"
+},
+{
+"name": "The Coffee House",
+"file": "the-coffee-house",
+"by": "The Coffee House",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:The%20Coffee%20House%20logo.svg"
+},
+{
+"name": "FamilyMart",
+"file": "familymart",
+"by": "FamilyMart Co.,Ltd.",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:FamilyMart%20Logo%20%282016-%29.svg"
+},
+{
+"name": "7-Eleven",
+"file": "7-eleven",
+"by": "7-Eleven, Inc.",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:7-eleven%20logo.svg"
+},
+{
+"name": "KFC",
+"file": "kfc",
+"by": "English: KENTUCKY FRIED CHICKEN JAPAN LTD.日本語: 日本ケンタッキー・フライド・チキン株式会社",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:KFC%20logo.svg"
+},
+{
+"name": "McDonald's",
+"file": "mcdonald-s",
+"by": "McDonald's",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:McDonald%27s%20logo.svg"
+},
+{
+"name": "Popeyes",
+"file": "popeyes",
+"by": "Popeyes",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Popeyes%20logo.svg"
+},
+{
+"name": "Baskin Robbins",
+"file": "baskin-robbins",
+"by": "Baskin-Robbins",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Baskin-Robbins%20logo%202022.svg"
+},
+{
+"name": "Dairy Queen",
+"file": "dairy-queen",
+"by": "International Dairy Queen",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Dairy%20Queen%20logo.svg"
+},
+{
+"name": "Uniqlo",
+"file": "uniqlo",
+"by": "Kashiwa Satō (1965–)",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:UNIQLO%20logo.svg"
+},
+{
+"name": "H&M",
+"file": "h-m",
+"by": "Original: Unknown Vector: Afrank99",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:H%26M-Logo.svg"
+},
+{
+"name": "Adidas",
+"file": "adidas",
+"by": "Adidas",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Adidas%20Logo.svg"
+},
+{
+"name": "Nike",
+"file": "nike",
+"by": "Carolyn Davidson, Nike",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Logo%20NIKE.svg"
+},
+{
+"name": "Pandora",
+"file": "pandora",
+"by": "Open Pandora",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Pandora%20logo.svg"
+},
+{
+"name": "Levi's",
+"file": "levi-s",
+"by": "Levi Strauss & Co.",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Levi%27s%20logo.svg"
+}
+],
+"ids": {
+"circle-k": [
+"c56acc57-88bc-4a4c-8800-8e1158a3ddc6",
+"dd69e25c-80d9-499c-8627-2dd347f70f7b",
+"a374870f-33dc-46fd-9ccd-1432914ffccd",
+"7701002a-0586-47eb-8a56-a3da293fe9cf",
+"d987028d-42d8-4651-a79e-26afa6972231",
+"f78be427-70ff-4e2d-b0da-ab7693e1d425",
+"8ad67e30-49c4-4001-8c36-4b9375eec55d",
+"8aec3a3e-f378-4914-a468-cdc6c091cf13",
+"da477d27-f91e-48e9-97af-d6c4f730db72",
+"e1cc2335-a5e5-4e29-ab2c-b44956455f50",
+"577fa47e-ddbe-4da5-a9eb-a36793d55f41",
+"3f6ee1d9-03a7-46c1-ac99-b1dc1160608a",
+"4a617add-018a-4fd4-8ee3-ebbe709d0c42",
+"23081297-d6ac-498a-8fea-a95170a6e1ed",
+"39469af7-32da-4499-9d68-31e4bdeb0bd2",
+"e4a71efd-d917-4745-b9cb-39bbf072f2d7",
+"7ada2487-8ca9-4df5-9900-598809465d47",
+"aabbe19a-2d73-4cb7-ae64-f15bbefa0930",
+"cf3e9fba-cc47-43bf-9f4a-0b9ba60e7b5c",
+"be37c181-97d5-4a95-ace2-74f81e3c2814",
+"e83ab664-be7e-4f41-9334-6132ecfa2177",
+"8bfba221-fb33-462a-9d73-47f7f7eb8e1d",
+"b3818cc5-7887-421c-9de2-99b377173a47",
+"4a813565-9eea-4ace-8e92-1719e0c1c172",
+"e640cb1f-071e-4575-bbf5-cd998b2842fb",
+"de394b1d-fef4-48d6-b14d-7ea789f02a5b",
+"f276a048-b44f-4f92-a58c-c38ba02ea5d5",
+"9ae7d89d-39f0-4fed-8bc8-202e6052e0d1",
+"fbc4d685-ce6f-4c46-9c55-c4ff87a707e0",
+"ba361c23-20c7-427e-9582-9d569f88bba6",
+"9a50591a-eec9-4909-9c40-25bfa41f5b4a",
+"ef23ed91-af4e-4b0e-849f-2ee63690415f",
+"8960f1fb-967b-48bd-b54d-ddb382bd4a62",
+"387b5442-d38a-4b3a-9f61-c3fa681e22bc",
+"cf0da512-d100-4ff1-8634-d5f2d31aa1f8",
+"f3837f1f-28c8-42cf-b34e-69c66174227a",
+"4c9b51eb-40f6-49e9-8a47-42ce85d1591a",
+"7019926d-9e94-4546-b29e-a13589cde10a",
+"241ed68c-db4e-4483-9600-e0217454c457",
+"92ca6227-21e9-4ce3-b178-6791da79e198",
+"85ec4135-a8f1-416c-99de-fa6f13ac39f1",
+"ebc319f7-2818-41e9-94b6-fccbe00d4a4f",
+"63f15518-63b0-4435-b9c3-27130cc9200a",
+"cec06d09-39f4-410a-904d-f73cce8d8653",
+"2109a4d9-86c9-4dff-81a4-c1a83befefab",
+"5d3d097d-4416-4e4e-8db5-92b1801f5ec1",
+"d26db8fc-3b3b-4050-b2b1-63ac892be516",
+"d28ea8cd-6b50-44eb-9a8e-dcbc0b5786ca",
+"fa168b5f-6be9-4af4-906f-2566f96059df",
+"d4ceeeb6-a27a-43ea-a7d3-f0356ea70e5e",
+"b849b00e-e642-4ef3-a3d8-992f3ada4fc6",
+"a7c723c6-fa12-4083-aaa3-f731af6c9e56"
+],
+"jollibee": [
+"424a0eeb-a315-47b7-be12-07108bed4dff",
+"cdfb77a1-9880-4ac6-98cc-a1fa030804fe",
+"2513a8db-6019-4254-9f17-ab1d4357cd19",
+"b71068d9-1a6b-43bb-9341-4ff8462577a1",
+"65b80f99-e679-42a7-b178-26e6a67c9b63",
+"0215d57d-ecbc-4d51-a562-40f250044b88",
+"b99910e3-6f44-400c-ac85-23510582c98d",
+"7e36943c-7f02-4d7c-af4b-8414fa894429",
+"6080f981-2b72-4f6e-a115-ae5a95e704a4",
+"b26d120f-d54f-41e4-ae21-b802fbe4f6a5",
+"f4c6ca1c-45d1-49f5-a471-d2c325efa54f",
+"33d0458a-b23c-48c1-a034-27d3b7cbb27e",
+"36b6d6c6-9b8f-49a4-9ce0-eaee6054dd27",
+"b68f200e-085b-4dc3-9936-4cac450a89b6",
+"2ff58359-00a9-4352-9368-e7554bccc389",
+"5cdb73e8-5cad-43c3-bbb0-a539b90c9bc5",
+"d5f86d9d-b146-4054-a4d3-a0edbd904b44",
+"860edf9c-019d-4a2c-b948-0487f4b02d5f",
+"5917638a-89e3-4b28-b7d9-48581a75644b",
+"e850d77b-8739-4776-9c76-ab18718da577",
+"fdbf047d-0f9f-48cb-bf60-8c8bcee1c8a2",
+"d2b9e616-2ff4-46c5-888b-ebf4c93acf83",
+"2374e7d0-5c86-4ffb-8e2a-99d63a20042c",
+"26240160-9b47-490b-87eb-b2c6a177dbdf",
+"c150dc61-0160-400d-a388-bcca238f766f"
+],
+"pizza-hut": [
+"65d39072-4e5f-4513-801f-0886ab7b2b2f",
+"b0a3aca7-a679-45f4-afaf-c0490dc1b05b",
+"b646e1ed-4de0-45cd-983f-a3e4539be26e",
+"11a56321-3e8c-421d-8b92-c3a40ac1f40e",
+"e77be5aa-b152-4926-a756-e1c87d5fad3b",
+"cc8d9153-7c62-4f97-9e33-afb8c1d2ec05",
+"c2ae86ff-dcb8-4ae3-99c6-36bfd3c8711c"
+],
+"domino-s-pizza": [
+"0653e966-3bc6-4568-925b-3c6eca7263a5"
+],
+"the-coffee-house": [
+"fdf97abf-5270-44c5-98fc-b0c995444bc5",
+"b40e8d1b-55a7-4db3-b31e-5f2c148c37f9",
+"d460d43c-b4ab-4d7d-ad62-bba603c0ad31",
+"ad77c9da-3a0e-44e0-8c6b-9980f919016e",
+"ffcb889e-d0a8-4578-a57d-197eb6cd9db0",
+"e6033d96-6d3a-416a-980a-27d6976b6999",
+"27dfaf75-ba8c-4dd5-8dd9-e2d3cd07ee6f",
+"9dce5f5f-90df-4453-b6fa-d554ca9d44dd",
+"8d2e907f-7f00-4f45-bab2-eca1b343a91e",
+"47ee8661-926f-4d6e-ba38-922e27d24d3b",
+"e6421124-b10d-4d33-b4d6-d627f77ab1fc",
+"5b75621b-ce90-4232-b29e-fdd7904e6cb6",
+"cc7025cf-4740-4544-bc1e-5c90fb482bae",
+"f29c2cca-3806-413b-863c-213f9d8eb96d"
+],
+"familymart": [
+"8f0c8982-8b16-4726-b917-bbade4912d06",
+"74b3f42b-6837-4a84-a347-e69472172ca4",
+"3147fdd1-cfb4-4a77-8708-774e918efb3f",
+"ddf0a2b7-2f38-4231-9c37-4fd625395415"
+],
+"7-eleven": [
+"496bb7f5-3aa6-4fc3-986a-f486d77c84b0",
+"18e1b979-3c8e-4959-ab73-cbe2ae8bb47e"
+],
+"kfc": [
+"c499e341-8580-40e8-81f1-f546e82578a0",
+"70ac9436-9e50-4852-ad29-18efc6551c23",
+"b9061890-4568-46b3-b230-446d29b5c36a",
+"4421075f-7f40-4599-961a-369590e683a7",
+"10210126-ed32-4e58-9bc9-bf3aa11ade82",
+"dce25fd9-766c-4697-ba93-3fd0f7368a8c",
+"94ea7af6-1b18-4b5f-97f6-abb55073e7d4",
+"2534fb6c-933d-4493-9b95-d8d241c1b703",
+"ed727b52-5191-4f85-bef6-105b09c4c7e1",
+"683e30d3-fad0-4a0e-9127-c4db84210b3b"
+],
+"mcdonald-s": [
+"6cb2ee63-e28c-456a-a493-0b1a6f470cd2",
+"834347de-cc90-4cd1-97df-ed1749264940",
+"5f7e48a1-9def-4fcd-addd-640372138101",
+"59a30027-1788-4718-b0fa-8f7a3e6fd852",
+"9a04fc87-cbc2-4d1c-a0c5-b84fb5399fb7",
+"25ca23da-6799-430c-8f72-b5abd81b1448",
+"dd924a89-f2d0-43c7-8dfa-a4cbe1ec79b9",
+"5d8d0b10-6525-4837-a081-b47a1559713a",
+"fafc9f8e-8e19-4c05-9922-1578bed5e384"
+],
+"popeyes": [
+"b8e79613-5d62-4e5b-90f0-bc6ec690dc70",
+"a831ae53-9066-4d9a-b4ea-3326a8086f4f",
+"9b656cfb-cbd6-4cd2-8de4-b414be18be89",
+"dbbf4721-be93-475c-a8ab-efc7a4217c86",
+"8e9ccf8d-e06f-4a9b-bdf7-a4ce15ca8aed",
+"e31ec92f-3e22-4afc-b72b-bf37d865c810",
+"f4e45eb3-ee07-4999-9252-8360f52d02de",
+"c97be7f1-0822-469c-8a94-68a23d950f7e",
+"ffe4a057-ffbf-4c15-a590-aef4c76cd317",
+"3c124dc6-9d5a-43dd-b6f2-605180f7949f"
+],
+"baskin-robbins": [
+"3a026a49-8b98-424c-a145-589581dd2b52",
+"208ab7a7-ddda-4b9b-8d98-62e8a6b95b87"
+],
+"dairy-queen": [
+"ecde119b-94ed-4d9f-937a-f06de9575446"
+],
+"uniqlo": [
+"da162c37-3121-4ac2-9fe6-7b932953a859",
+"5c403068-3ea1-418d-9bf0-469aac256ba9",
+"50248679-7567-48a6-b2e9-615f70fd216d",
+"3a3567e8-0e9a-40ec-9f38-987272dd123b"
+],
+"h-m": [
+"d28f7014-345d-489d-b1e1-9887535eae7e",
+"c7a7de39-32ea-426e-8760-e50c6a4e0885",
+"eeff02a4-af63-4ecb-9ea1-3a114ccac6c9",
+"dab46c75-fa35-49dc-9a4c-9c4b238260b1",
+"9ef97e60-8fde-446d-a832-b94a16d0b390",
+"0e07aa27-e01b-4c55-9c1e-3e6383503415"
+],
+"adidas": [
+"9b666e0e-d4f1-4bfb-a8a5-a255577004bd",
+"1c103f27-3928-47f9-bf4b-f067de227dbb",
+"d4dc1ca7-23ef-4bc9-985a-99e9339a53f8",
+"0d2c1925-eb9b-4a37-94bb-f408a49c4b9e",
+"ded19973-3810-4b82-863c-2f919981a5d6"
+],
+"nike": [
+"26648dc3-8b18-4b84-96ce-b120ec011231",
+"f1d32120-a69d-40de-9e10-96aeba2feebd",
+"3aa2854e-48b4-4584-a998-e18c5b38894e",
+"fb9b5664-9fd5-4c73-ad14-d76678971c35"
+],
+"pandora": [
+"26b1d326-9636-4b19-a5f7-7d1a28156bfd",
+"aaead504-eff5-4c1b-b10f-fd54ca2251d9",
+"d48c9b42-20af-40cd-8fa7-4e431e0ce456"
+],
+"levi-s": [
+"6d36150d-a09f-40c5-a942-129fb1564e51",
+"68973210-3fc8-427f-a8c4-d42dee85f634",
+"e088d9d3-167f-4d76-9389-5a7d0f92c446",
+"1a4bb65d-5847-40e8-889a-2ad573e06dc3"
+]
+}
+}

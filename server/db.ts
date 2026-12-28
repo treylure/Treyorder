@@ -78,6 +78,11 @@ CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL, user_id INTEGER REFERENCES users(id), kind TEXT NOT NULL, target TEXT NOT NULL, label TEXT NOT NULL,
   reason TEXT NOT NULL, body TEXT NOT NULL, contact TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', reply TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, done_at INTEGER
 );
+CREATE TABLE IF NOT EXISTS videos (
+  id INTEGER PRIMARY KEY, source TEXT NOT NULL, ref TEXT NOT NULL, url TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL,
+  user_id INTEGER REFERENCES users(id), shop_id INTEGER REFERENCES shops(id), product_id INTEGER REFERENCES products(id), poster TEXT NOT NULL DEFAULT '', license TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'wait', created_at INTEGER NOT NULL, UNIQUE(source, ref)
+);
 CREATE TABLE IF NOT EXISTS hidden_places (place_id TEXT PRIMARY KEY);
 CREATE INDEX IF NOT EXISTS i_products_shop ON products(shop_id);
 CREATE INDEX IF NOT EXISTS i_variants_product ON variants(product_id);
