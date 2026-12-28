@@ -16,8 +16,9 @@ export function Sights() {
   useTitle('Du lịch, di tích')
   const [city, setCity] = useState(''), l = SIGHTS.filter((s) => !city || s.city === city)
   return <main className="wrap page"><h1>Di tích, văn hoá, cảnh đẹp</h1>
-    <p className="chips" role="group" aria-label="Tỉnh thành"><button aria-pressed={!city} onClick={() => setCity('')}>Tất cả</button>{CITIES.map((c) => <button key={c} aria-pressed={city === c} onClick={() => setCity(city === c ? '' : c)}>{c}</button>)}</p>
-    <div className="sights">{l.map((s) => <Card key={s.slug} s={s} />)}</div></main>
+    <p className="chips one-line" role="group" aria-label="Tỉnh thành"><button aria-pressed={!city} onClick={() => setCity('')}>Tất cả</button>{CITIES.map((c) => <button key={c} aria-pressed={city === c} onClick={() => setCity(city === c ? '' : c)}>{c}</button>)}</p>
+    {city ? <div className="sights">{l.map((s) => <Card key={s.slug} s={s} />)}</div>
+      : CITIES.map((c) => { const x = l.filter((s) => s.city === c); return <section key={c} className="trip-city"><header className="block-head"><h2>{c}</h2>{x.length > 2 && <button className="link" onClick={() => { setCity(c); scrollTo(0, 0) }}>Xem cả {x.length} nơi</button>}</header><div className="sight-row">{x.map((s) => <Card key={s.slug} s={s} />)}</div></section> })}</main>
 }
 export function Sight() {
   const { slug } = useParams(), s = SIGHTS.find((x) => x.slug === slug)
@@ -61,4 +62,4 @@ export function NewsPage() {
     <h2>Đọc tiếp</h2><ul className="news one">{[...all.slice(at + 1), ...all.slice(0, at)].slice(0, 5).map((y) => <Item key={y.url} x={y} />)}</ul></article>
     : <Empty title="Tin này không còn trong danh sách"><Link className="btn" to="/tin-tuc">Xem tin mới</Link></Empty>}</Load></main>
 }
-export const HomeSights = () => SIGHTS.length ? <section className="wrap block"><header className="block-head"><h2>Đi đâu chơi</h2><Link to="/du-lich">Tất cả {SIGHTS.length} nơi</Link></header><div className="sights">{['Huế', 'Hà Nội', 'Hội An', 'Đà Nẵng', 'Hạ Long', 'Ninh Bình', 'Sa Pa', 'TP.HCM'].flatMap((c) => SIGHTS.find((s) => s.city === c) ?? []).map((s) => <Card key={s.slug} s={s} />)}</div></section> : null
+export const HomeSights = () => SIGHTS.length ? <section className="wrap block"><header className="block-head"><h2>Đi đâu chơi</h2><Link to="/du-lich">Tất cả {SIGHTS.length} nơi</Link></header><div className="sights">{['Hạ Long', 'Hội An', 'Ninh Bình', 'Hà Nội', 'Sa Pa', 'Đà Nẵng', 'TP.HCM', 'Huế'].flatMap((c) => SIGHTS.find((s) => s.city === c) ?? []).map((s) => <Card key={s.slug} s={s} />)}</div></section> : null

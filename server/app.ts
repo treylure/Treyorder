@@ -81,7 +81,13 @@ api.post('/login', async (ctx) => { const b = await json(ctx); limit('login:' + 
 api.post('/logout', (ctx) => { run('DELETE FROM sessions WHERE id=?', ctx.get('sid')); newSession(ctx, null); return ctx.json(ok) })
 
 /* ---------- khách mua ---------- */
-api.get('/home', (ctx) => ctx.json({ shops: c.shops().map((s) => ({ ...s, goods: c.productsOfShop(s.id).slice(0, 3) })), products: c.search({ sort: 'sold' }).slice(0, 12), vouchers: c.vouchers(), lives: c.lives() }))
+api.get('/home', (ctx) => {
+  // Bệ đầu trang: mỗi ngành góp món bán chạy nhất đang mua được, lưới bên dưới không lặp lại các món đó
+  const sold = c.search({ sort: 'sold' }), ready = sold.filter((p) => p.stock > 0 && p.shop_open)
+  const by = ['food', 'fashion', 'grocery', 'craft'].map((k) => ready.filter((p) => p.shop_kind === k))
+  const stage = [0, 1].flatMap((n) => by.map((l) => l[n])).filter(Boolean).slice(0, 6), up = new Set(stage.map((p) => p.id))
+  return ctx.json({ shops: c.shops().map((s) => ({ ...s, goods: c.productsOfShop(s.id).slice(0, 3) })), stage, products: sold.filter((p) => !up.has(p.id)).slice(0, 12), vouchers: c.vouchers(), lives: c.lives() })
+})
 api.get('/search', (ctx) => ctx.json(c.search({ q: ctx.req.query('q')?.slice(0, 100), kind: ctx.req.query('kind'), max: Number(ctx.req.query('max')) || undefined, sort: ctx.req.query('sort') })))
 api.get('/shops/:slug', (ctx) => {
   const s = c.shopBySlug(ctx.req.param('slug'))

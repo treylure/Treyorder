@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
-import { Package, Star } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import { Package, Plus, Star } from 'lucide-react'
 import { LogoField, logoSrc } from './logo.tsx'
 import { api, coverOf, img, KINDS, useApp, vnd, type Row } from './lib.ts'
 
@@ -32,14 +32,27 @@ export function ShopFront({ s, plain }: { s: Row; plain?: boolean }) {
   return <Link className="front" to={s.live_id ? `/live/${s.live_id}` : `/s/${s.slug}`} aria-label={s.live_id ? `${s.name}, đang live` : s.name}>{front}</Link>
 }
 
+/** Bấm + là vào giỏ ngay. Món có nhiều phân loại thì mở trang món để chọn */
+function QuickAdd({ p }: { p: Row }) {
+  const { reload, toast } = useApp(), nav = useNavigate(), [busy, setBusy] = useState(false)
+  const add = async () => {
+    setBusy(true)
+    try {
+      const { product } = await api('/products/' + p.id)
+      if (product.variants.length !== 1) return nav('/p/' + p.id)
+      await api('/cart', { variant_id: product.variants[0].id, qty: 1, note: '' }); await reload(); toast(`Đã bỏ ${p.name} vào giỏ`)
+    } catch (e) { toast((e as Error).message) } finally { setBusy(false) }
+  }
+  return <button className="quick" disabled={busy} aria-label={`Bỏ ${p.name} vào giỏ`} onClick={add}><Plus size={20} aria-hidden="true" /></button>
+}
 export function ProductCard({ p }: { p: Row }) {
-  return <Link className="product" to={`/p/${p.id}`}>
+  return <div className={`the-mon k-${p.shop_kind}`}><Link className="product" to={`/p/${p.id}`}>
     <span className="pic"><Pic p={p} />{p.stock === 0 && <span className="sold-out">Hết hàng</span>}</span>
     <span className="name">{p.name}</span>
     <span className="price">{p.price_max > p.price ? 'Từ ' : ''}{vnd(p.price)}</span>
     <span className="meta"><Stars n={p.rating} count={p.rating_count} />{p.sold > 0 && <span className="muted">Đã bán {p.sold}</span>}</span>
     <span className="muted shop">{p.shop_name}</span>
-  </Link>
+  </Link>{p.stock !== 0 && !!p.shop_open && <QuickAdd p={p} />}</div>
 }
 
 export function Ticket({ v }: { v: Row }) {

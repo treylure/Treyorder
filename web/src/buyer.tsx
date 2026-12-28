@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, ArrowRight, ArrowUp, Gift, Landmark, MapPin, Minus, Newspaper, Play, Plus, Radio, Shirt, Store, TicketPercent, Trash2, Utensils } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, Landmark, MapPin, Minus, Newspaper, Play, Plus, Radio, Store, TicketPercent, Trash2 } from 'lucide-react'
 import { api, coverOf, date, DEMO, img, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
 import { Clip, playable } from './video.tsx'
 import { Empty, Err, Field, Load, Pic, ProductCard, Mark, ShopFront, Sign, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
@@ -8,7 +8,9 @@ import { HomeSights, HotNews } from './trip.tsx'
 import { Agree, Report } from './legal.tsx'
 import CREDITS from './credits.json'
 
-const GO: [string, string, typeof Play][] = [['/video', 'Video', Play], ['/tim?kind=food', 'Đồ ăn', Utensils], ['/tim?kind=fashion', 'Thời trang', Shirt], ['/tim?kind=grocery', 'Tạp hoá', Store], ['/tim?kind=craft', 'Thủ công', Gift], ['/voucher', 'Voucher', TicketPercent], ['/live', 'Live', Radio], ['/ban-do', 'Bản đồ', MapPin], ['/du-lich', 'Du lịch', Landmark], ['/tin-tuc', 'Tin nóng', Newspaper]]
+const MORE: [string, string, typeof Play][] = [['/voucher', 'Voucher', TicketPercent], ['/live', 'Live', Radio], ['/du-lich', 'Du lịch', Landmark], ['/tin-tuc', 'Tin nóng', Newspaper], ['/video', 'Video', Play], ['/ban-do', 'Bản đồ', MapPin]]
+const SHORT: Record<string, string> = { food: 'Đồ ăn', fashion: 'Quần áo', grocery: 'Tạp hoá', craft: 'Thủ công' }
+const KIND_PIC: Record<string, string> = { food: 'goi-cuon', fashion: 'vay-caro', grocery: 'nuoc-mam', craft: 'binh-hoa' }
 
 export function Home() {
   useTitle('')
@@ -16,23 +18,24 @@ export function Home() {
   const d = q.data, row = useRef<HTMLDivElement>(null), slide = (n: number) => row.current?.scrollBy({ left: n * row.current.clientWidth * 0.8, behavior: 'smooth' })
   const all = playable(clips.data), top = [...all.filter((v) => v.poster), ...all.filter((v) => !v.poster)].slice(0, 8)
   return <main className="home">
-    <section className="hero"><div className="wrap">
-      <div><h1>Lướt video, ưng món nào mua món đó</h1><p>Đồ ăn, quần áo, đồ thủ công của hộ kinh doanh và shop nhỏ khắp Việt Nam.</p><p className="row"><Link className="btn sun" to="/video"><Play size={18} aria-hidden="true" /> Xem video</Link><Link className="btn clear" to="/ban-hang">{me.shop ? 'Vào shop của tôi' : 'Mở shop'}</Link></p></div>
-      <div className="hero-clips">{top.slice(0, 3).map((v) => <Clip key={v.id} v={v} />)}</div></div>
+    <section className="be">
+      <header className="wrap"><h1>Hôm nay mua gì?</h1><p>Đồ ăn, quần áo, đồ thủ công của hộ kinh doanh và shop nhỏ khắp Việt Nam.</p></header>
+      <div className="be-row" tabIndex={0} role="group" aria-label="Món bán chạy">{d ? d.stage.map((p: Row) => <Link key={p.id} className={`be-mon k-${p.shop_kind}`} to={`/p/${p.id}`}><span className="be-pic"><Pic p={p} /></span><span className="be-tag"><span className="be-name">{p.name}</span><span className="be-price">{p.price_max > p.price && <small>từ </small>}{vnd(p.price)}</span><span className="be-shop">{p.shop_name}</span></span></Link>) : [1, 2, 3].map((n) => <span key={n} className="be-mon" aria-hidden="true" />)}</div>
     </section>
 
-    <nav className="wrap go" aria-label="Lối tắt">{GO.filter(([to]) => me.news || to !== '/tin-tuc').map(([to, n, I]) => <Link key={to} to={to}><span><I size={24} aria-hidden="true" /></span>{n}</Link>)}</nav>
+    <nav className="wrap kinds" aria-label="Ngành hàng">{Object.keys(KINDS).map((k) => <Link key={k} className={`k-${k}`} to={'/tim?kind=' + k}><img src={img(`/photos/${KIND_PIC[k]}.webp`)} alt="" /><span>{SHORT[k]}</span></Link>)}</nav>
+    <nav className="go-more" aria-label="Lối tắt"><Link to="/ban-hang"><Store size={18} aria-hidden="true" />{me.shop ? 'Shop của tôi' : 'Mở shop'}</Link>{MORE.filter(([to]) => me.news || to !== '/tin-tuc').map(([to, n, I]) => <Link key={to} to={to}><I size={18} aria-hidden="true" />{n}</Link>)}</nav>
 
     <section className="wrap block first" id="dang-ban">
       <header className="block-head"><h2>Đang bán</h2><Link to="/tim">Xem tất cả</Link></header>{q.error && <Err>{q.error}</Err>}
       <div className="products">{(d?.products ?? []).map((p: Row) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
 
-    {top.length > 3 && <section className="block"><header className="wrap block-head"><h2>Video ngắn</h2><Link to="/video">Xem tất cả</Link></header><div className="clips">{top.slice(3).map((v) => <Clip key={v.id} v={v} />)}</div></section>}
+    {top.length > 0 && <section className="block"><header className="wrap block-head"><h2>Video ngắn</h2><Link to="/video">Xem tất cả</Link></header><div className="clips">{top.map((v) => <Clip key={v.id} v={v} />)}</div></section>}
 
     <section className="block"><header className="wrap block-head"><h2>Shop trên Treyorder</h2><p className="arrows"><button className="icon" aria-label="Shop trước" onClick={() => slide(-1)}><ArrowLeft /></button><button className="icon" aria-label="Shop sau" onClick={() => slide(1)}><ArrowRight /></button></p></header>
       <div className="row-of-shops" ref={row} tabIndex={0} role="group" aria-label="Các shop">
-        {(d?.shops ?? []).map((s: Row) => <article key={s.id}><ShopFront s={s} /><p><Stars n={s.rating} count={s.rating_count} /><span className="muted">{s.slogan}</span></p></article>)}
+        {(d?.shops ?? []).map((s: Row) => <article key={s.id}><ShopFront s={s} /><p><Stars n={s.rating} count={s.rating_count} /><span className="muted">{s.slogan}</span></p>{s.goods?.length > 0 && <ul className="shelf">{s.goods.map((g: Row) => <li key={g.id}><Link to={`/p/${g.id}`} aria-label={`${g.name}, ${vnd(g.price)}`}><Pic p={g} /><span>{vnd(g.price)}</span></Link></li>)}</ul>}</article>)}
       </div>
     </section>
 
@@ -69,10 +72,10 @@ export function Search() {
   useTitle(term || 'Tìm hàng')
   const put = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); set(n) }
   return <main className="wrap page"><h1>{term ? `Kết quả cho "${term}"` : KINDS[sp.get('kind') ?? ''] ?? 'Tất cả hàng'}</h1>
+    <p className="chips kind-chips" role="group" aria-label="Ngành hàng"><button aria-pressed={!sp.get('kind')} onClick={() => put('kind', '')}>Tất cả</button>{Object.keys(KINDS).map((k) => <button key={k} className={`k-${k}`} aria-pressed={sp.get('kind') === k} onClick={() => put('kind', k)}>{SHORT[k]}</button>)}</p>
     <div className="filters">
-      <Field label="Ngành hàng"><select value={sp.get('kind') ?? ''} onChange={(e) => put('kind', e.target.value)}><option value="">Tất cả</option>{Object.entries(KINDS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
-      <Field label="Giá"><select value={sp.get('max') ?? ''} onChange={(e) => put('max', e.target.value)}><option value="">Mọi giá</option>{[50000, 100000, 200000, 300000].map((n) => <option key={n} value={n}>Dưới {vnd(n)}</option>)}</select></Field>
-      <Field label="Xếp theo"><select value={sp.get('sort') ?? ''} onChange={(e) => put('sort', e.target.value)}><option value="">Phù hợp nhất</option><option value="sold">Bán chạy</option><option value="rating">Đánh giá cao</option><option value="price">Giá thấp trước</option></select></Field>
+      <select aria-label="Giá" value={sp.get('max') ?? ''} onChange={(e) => put('max', e.target.value)}><option value="">Mọi giá</option>{[50000, 100000, 200000, 300000].map((n) => <option key={n} value={n}>Dưới {vnd(n)}</option>)}</select>
+      <select aria-label="Xếp theo" value={sp.get('sort') ?? ''} onChange={(e) => put('sort', e.target.value)}><option value="">Phù hợp nhất</option><option value="sold">Bán chạy</option><option value="rating">Đánh giá cao</option><option value="price">Giá thấp trước</option></select>
     </div>
     <Load q={q}>{(l) => l.length ? <div className="products">{l.map((p: Row) => <ProductCard key={p.id} p={p} />)}</div> : <Empty title="Không có món nào khớp"><p>Thử từ ngắn hơn, như "phở" hay "áo", hoặc bỏ bớt bộ lọc.</p><Link className="btn" to="/tim">Xem tất cả hàng</Link></Empty>}</Load>
   </main>
@@ -101,18 +104,18 @@ export function Shop() {
 export function BuyBox({ p, liveId, onDone }: { p: Row; liveId?: number; onDone?: () => void }) {
   const { reload, toast } = useApp(), nav = useNavigate(), { busy, error, act, setError } = useAct()
   const [vid, setVid] = useState<number | null>(p.variants.length === 1 ? p.variants[0].id : null), [qty, setQty] = useState(1), [note, setNote] = useState('')
-  const v = p.variants.find((x: Row) => x.id === vid)
+  const v = p.variants.find((x: Row) => x.id === vid), pick = useRef<HTMLFieldSetElement>(null)
   const add = (go: boolean) => {
-    if (!v) return setError('Bạn chọn phân loại trước nhé')
+    if (!v) { pick.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return setError('Bạn chọn phân loại trước nhé') }
     act(async () => { await api('/cart', { variant_id: v.id, qty, note, live_id: liveId }); await reload(); if (go) nav('/gio'); else toast(`Đã bỏ ${qty} ${p.name} vào giỏ`); onDone?.() })
   }
   return <div className="buy">
     <p className="price big">{v ? vnd(v.price) : `${p.price_max > p.price ? 'Từ ' : ''}${vnd(p.price)}`}</p>
-    {p.variants.length > 1 && <fieldset className="variants"><legend>Phân loại</legend>{p.variants.map((x: Row) => <label key={x.id}><input type="radio" name={'v' + p.id} checked={vid === x.id} disabled={!x.stock} onChange={() => { setVid(x.id); setError(''); setQty(Math.min(qty, x.stock)) }} /><span>{x.name}{!x.stock && ' (hết)'}</span></label>)}</fieldset>}
+    {p.variants.length > 1 && <fieldset className="variants" ref={pick}><legend>Phân loại</legend>{p.variants.map((x: Row) => <label key={x.id}><input type="radio" name={'v' + p.id} checked={vid === x.id} disabled={!x.stock} onChange={() => { setVid(x.id); setError(''); setQty(Math.min(qty, x.stock)) }} /><span>{x.name}{!x.stock && ' (hết)'}</span></label>)}</fieldset>}
+    <Err>{error}</Err>
     <div className="qty-row"><Qty n={qty} max={v?.stock ?? 99} set={setQty} />{v && <span className="muted">Còn {v.stock}</span>}</div>
     <Field label="Dặn shop"><input value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} placeholder={p.shop_kind === 'food' ? 'Ít hành, không cay' : 'Gói quà, gọi trước khi giao'} /></Field>
-    <Err>{error}</Err>
-    <p className="row"><button className="btn" disabled={busy || !p.stock || !p.shop_open} onClick={() => add(true)}>{!p.shop_open ? 'Shop đang đóng cửa' : p.stock ? 'Mua ngay' : 'Hết hàng'}</button><button className="btn quiet" disabled={busy || !p.stock || !p.shop_open} onClick={() => add(false)}>Bỏ vào giỏ</button></p>
+    <p className="row buy-bar"><button className="btn" disabled={busy || !p.stock || !p.shop_open} onClick={() => add(true)}>{!p.shop_open ? 'Shop đang đóng cửa' : p.stock ? v ? `Mua ngay ${vnd(v.price * qty)}` : 'Mua ngay' : 'Hết hàng'}</button><button className="btn quiet" disabled={busy || !p.stock || !p.shop_open} onClick={() => add(false)}>Bỏ vào giỏ</button></p>
   </div>
 }
 const Qty = ({ n, max, set, min = 1 }: { n: number; max: number; min?: number; set: (n: number) => void }) => <span className="qty"><button type="button" aria-label="Bớt một" disabled={n <= min} onClick={() => set(n - 1)}><Minus size={18} /></button><output aria-label="Số lượng">{n}</output><button type="button" aria-label="Thêm một" disabled={n >= max} onClick={() => set(n + 1)}><Plus size={18} /></button></span>

@@ -274,3 +274,34 @@ body:has(.vids) .agent-open { display: none; }
 @media (max-width: 860px) { .vid-from { top: 68px; } }
 .story > p { margin-top: 14px; } .story section p { margin-top: 6px; }
 @media (max-width: 860px) { .page.product-page { padding-top: 0; } .product-page { grid-template-columns: minmax(0, 1fr); gap: 20px; } .product-page > .pic { margin-inline: -16px; border-radius: 0; } .product-page > .pic img { aspect-ratio: 4 / 3; } .product-page .info > .row .btn { flex: 1; } }
+
+/* Mỗi ngành một màu: bệ bày hàng, ô ngành, nút thêm vào giỏ */
+.k-food { --k: #d1380c; } .k-fashion { --k: #2637f5; } .k-grocery { --k: #0a7548; } .k-craft { --k: #ad1465; }
+.be { padding-top: 40px; overflow: hidden; } .be h1 { font-size: clamp(2.25rem, 1.3rem + 4vw, 4.5rem); line-height: 1.05; letter-spacing: -.035em; } .be header p { margin-top: 10px; font-size: 1.125rem; color: var(--ink-2); }
+.be-row, .sight-row { display: grid; grid-auto-flow: column; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.be-row { grid-auto-columns: minmax(360px, 30%); padding: 28px max(16px, (100% - 1240px) / 2) 8px; scroll-padding-inline: max(16px, (100% - 1240px) / 2); }
+.be-mon { display: grid; grid-template-rows: auto 1fr; border-radius: 24px; overflow: hidden; background: var(--k, var(--ke)); color: #fff; text-decoration: none; scroll-snap-align: start; animation: vao .8s var(--ra) both; } .be-mon:nth-child(2) { animation-delay: 70ms; } .be-mon:nth-child(3) { animation-delay: 140ms; } .be-mon:nth-child(n+4) { animation: none; } @keyframes vao { from { transform: translateX(120px); } }
+.be-pic { display: block; aspect-ratio: 5 / 4; overflow: hidden; } .be-pic img { width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--ra); } .be-mon:hover .be-pic img { scale: 1.04; }
+.be-tag { display: grid; align-content: start; padding: 16px 20px 20px; } .be-name { font: 600 1.125rem/1.3 var(--dau); } .be-price { font: 800 clamp(2.5rem, 1.9rem + 2vw, 3.25rem)/1.1 var(--dau); letter-spacing: -.03em; } .be-price small { font-size: 1.125rem; font-weight: 600; letter-spacing: 0; } .be-shop { margin-top: 6px; font-size: .9375rem; }
+.variants span { display: block; padding: 9px 16px; min-height: 44px; border: 1px solid var(--vien-dam); border-radius: 12px; background: #fff; font-weight: 600; }
+.kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 40px; } .kinds a { display: grid; grid-template-columns: 88px 1fr; align-items: center; border-radius: 16px; overflow: hidden; background: var(--k); color: #fff; text-decoration: none; font: 600 1.0625rem/1.2 var(--dau); } .kinds img { width: 100%; aspect-ratio: 1; object-fit: cover; } .kinds span { padding: 12px 20px; } .kinds a:hover span { text-decoration: underline; }
+.go-more { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 16px max(16px, (100% - 1240px) / 2) 4px; } .go-more a { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--nen-2); font-weight: 600; font-size: .9375rem; text-decoration: none; } .go-more a:hover { background: var(--ke); }
+.the-mon { position: relative; container-type: inline-size; min-width: 0; } .quick { position: absolute; right: 8px; top: calc(100cqw - 52px); width: 44px; height: 44px; border-radius: 50%; background: var(--k, var(--chinh)); color: #fff; display: grid; place-items: center; border: 2px solid #fff; } .quick:hover:not(:disabled) { background: var(--ink); } .quick:active { scale: .92; }
+.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; } .shelf a { display: grid; gap: 4px; font-size: .8125rem; font-weight: 700; color: var(--gia); text-decoration: none; } .shelf img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.kind-chips [aria-pressed=true][class] { background: var(--k); border-color: var(--k); color: #fff; } .filters > select { width: auto; min-width: 180px; }
+.trip-city { margin-top: 40px; } .trip-city .block-head { margin-bottom: 12px; } .sight-row { grid-auto-columns: 300px; }
+@media (max-width: 860px) {
+  .cart-page, .settings, .open-shop { grid-template-columns: minmax(0, 1fr); }
+  .be { padding-top: 20px; } .be header p { font-size: 1rem; margin-top: 6px; } .be-row { grid-auto-columns: 82%; gap: 12px; padding-top: 16px; }
+  .to-map { background: #fff; }   .kinds { gap: 8px; margin-top: 20px; } .kinds a { grid-template-columns: minmax(0, 1fr); font-size: .875rem; border-radius: 14px; } .kinds span { padding: 8px 4px 10px; text-align: center; }
+  .home .products > :nth-child(n+9) { display: none; } .home .news li:nth-child(n+5) { display: none; } .order-by-talk img { display: none; }
+  .home .sights { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 72%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; } .sight { scroll-snap-align: start; }
+  .chips.one-line, .kind-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; } .chips.one-line button, .kind-chips button { flex: none; }
+  .filters { flex-wrap: nowrap; gap: 8px; margin: 12px 0 20px; } .filters > select { flex: 1; min-width: 0; }
+  .sight-row { grid-auto-columns: 72%; gap: 12px; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  /* Trợ lý nằm trên thanh đầu, không che nội dung */
+  .agent-open { inset: 8px 60px auto auto; width: 44px; height: 44px; min-height: 44px; background: var(--nhat); color: #1a28c4; box-shadow: none; } .agent-open:hover { background: var(--nhat); } .top .basket { margin-left: 44px; } body:has(.vids) .top .basket { margin-left: 0; }
+  /* Nút mua luôn trong tầm ngón cái */
+  .product-page .buy-bar { position: fixed; z-index: 25; inset: auto 0 calc(var(--tab) + env(safe-area-inset-bottom)); margin: 0; padding: 10px 16px; background: #fff; border-top: 1px solid var(--vien); display: flex; flex-wrap: nowrap; gap: 8px; } .product-page .buy-bar .btn:first-child { flex: 2; } .product-page { padding-bottom: 120px; }
+  body:has(.product-page) .toast { bottom: calc(148px + env(safe-area-inset-bottom)); }
+}
