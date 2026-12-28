@@ -57,7 +57,7 @@ export function pageData(path: string, search: string): string | null {
   if (m) return { p: '/products/', s: '/shops/', live: '/lives/' }[m[1]] + m[2]
   if (path === '/ban-do') return '/places/' + (new URLSearchParams(search).get('khu') ?? 'hcm')
   if (path === '/tim') return '/search?' + new URLSearchParams(search)
-  return ({ '/': '/home', '/duyet-quan': '/admin/claims', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
+  return ({ '/': '/home', '/tin-tuc': '/news', '/duyet-quan': '/admin/claims', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
 }
 
 export const vnd = (n: number) => Number(n).toLocaleString('vi-VN') + 'đ'

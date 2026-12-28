@@ -4,7 +4,9 @@ import { createServer, type Server } from 'node:http'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { parse, rank } from './news.ts'
 
+process.env.NEWS_OFF = '1'
 process.env.ADMIN_PHONES = '0900000009'
 process.env.DB_PATH = ':memory:'
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'trey-'))
@@ -106,8 +108,8 @@ test('mở shop, đăng hàng, sửa hàng của shop khác bị chặn, chỉ n
   const id = (await c.post('/shop/products', p)).body.id
   assert.ok(id)
   assert.equal((await c.call('PUT', '/shop/products/1', p)).status, 404)
-  assert.equal((await c.call('POST', '/shop/upload', new TextEncoder().encode('<svg onload=alert(1)>'), 'image/png')).status, 400)
-  assert.equal((await c.call('POST', '/shop/upload', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), 'image/png')).status, 200)
+  assert.equal((await c.call('POST', '/upload', new TextEncoder().encode('<svg onload=alert(1)>'), 'image/png')).status, 400)
+  assert.equal((await c.call('POST', '/upload', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), 'image/png')).status, 200)
   assert.equal((await c.call('POST', '/cart', { variant_id: 1 }, 'text/plain')).status, 400)
 })
 test('trợ lý khách (bộ luật): bỏ giỏ, soạn đơn, chỉ đặt sau khi xác nhận', async () => {
@@ -185,4 +187,24 @@ test('bản đồ: chấm sao quán thật, nhận quán phải có mã và qu�
   assert.equal((await boss.post('/admin/claims/' + l[0].id, { ok: true })).status, 409)
   assert.ok((await c.get('/places/hcm')).body.shops.some((s: any) => s.place_id === id))
   assert.equal((await (await new Client().login('0900000002')).post(at + '/claim', {})).status, 409)
+})
+
+test('bản đồ: ảnh khách gửi kèm đánh giá hiện ở quán, chỉ nhận ảnh đã tải lên', async () => {
+  const c = await new Client().login('0900000001'), id = JSON.parse(readFileSync('web/public/map/hcm.json', 'utf8')).places[5][0], at = '/places/hcm/' + id
+  assert.equal((await c.post(at + '/review', { stars: 4, image: 'https://example.com/a.png' })).status, 400)
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+  const url = (await c.post('/upload', png)).body.url
+  assert.match(url, /^\/uploads\//)
+  assert.equal((await c.post(at + '/review', { stars: 4, image: url })).status, 200)
+  assert.equal((await c.get('/places/hcm')).body.photos[id], url)
+  assert.equal((await new Client().post('/upload', png)).status, 401)
+})
+
+test('tin tức: đọc RSS, bỏ đường dẫn lạ, tin nhiều báo cùng đăng đứng trước', () => {
+  const now = Date.parse('2026-12-28T12:00:00Z'), item = (t: string, u: string, d: string) => `<item><title><![CDATA[${t}]]></title><link>${u}</link><pubDate>${d}</pubDate></item>`
+  const a = parse(item('Bão số 9 đổ bộ Quảng Trị &amp; Huế', 'https://tuoitre.vn/a.htm', '12/28/2026 5:00:00 PM') + item('Lạ', 'https://khac.example/a', '12/28/2026 5:00:00 PM') + item('Lạ', 'javascript:alert(1)', '12/28/2026 5:00:00 PM'), 'Tuổi Trẻ', 'https://tuoitre.vn/home.rss')
+  assert.deepEqual(a.map((x) => [x.title, x.at]), [['Bão số 9 đổ bộ Quảng Trị & Huế', Date.parse('2026-12-28T10:00:00Z')]])
+  const b = parse(item('Giá vàng tăng', 'https://thanhnien.vn/v.htm', 'Mon, 28 Dec 26 18:50:00 +0700') + item('Bão số 9 đổ bộ Quảng Trị, nhiều nhà tốc mái', 'https://thanhnien.vn/b.htm', 'Mon, 28 Dec 26 16:00:00 +0700') + item('Tin cũ', 'https://thanhnien.vn/c.htm', 'Mon, 21 Dec 26 16:00:00 +0700'), 'Thanh Niên', 'https://thanhnien.vn/rss/home.rss')
+  const l = rank([...a, ...b], now)
+  assert.deepEqual(l.map((x) => [x.source, x.also]), [['Tuổi Trẻ', ['Thanh Niên']], ['Thanh Niên', []]])
 })

@@ -11,6 +11,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { all, DATA_DIR, get, run, type Row } from './db.ts'
 import * as c from './core.ts'
 import * as places from './places.ts'
+import { news } from './news.ts'
 import * as agents from './agents.ts'
 import { announceOrder, endLive } from './live.ts'
 import { Fail } from './core.ts'
@@ -95,6 +96,8 @@ api.get('/orders', (ctx) => ctx.json(c.ordersOfUser(need(ctx).id)))
 api.post('/orders/:id', async (ctx) => { c.moveOrder(idOf(ctx), String((await json(ctx)).status), { userId: need(ctx).id }); return ctx.json(ok) })
 api.post('/reviews', async (ctx) => { c.review(need(ctx).id, await json(ctx)); return ctx.json(ok) })
 
+api.get('/news', async (ctx) => ctx.json(await news()))
+
 /* ---------- bản đồ ---------- */
 const areaIn = (ctx: C) => places.areaOf(ctx.req.param('area'))
 api.get('/places/:area', (ctx) => ctx.json(places.overlay(areaIn(ctx))))
@@ -128,8 +131,8 @@ api.post('/shop/reviews/:id', async (ctx) => { c.replyReview(myShop(ctx).id, idO
 api.get('/shop/lives', (ctx) => ctx.json(all('SELECT l.*, (SELECT COUNT(*) FROM orders o WHERE o.live_id=l.id) AS orders FROM lives l WHERE shop_id=? ORDER BY id DESC LIMIT 50', myShop(ctx).id)))
 api.post('/shop/lives', async (ctx) => ctx.json({ id: c.createLive(myShop(ctx).id, await json(ctx)) }))
 api.post('/shop/lives/:id/end', (ctx) => { if (c.live(idOf(ctx)).shop_id !== myShop(ctx).id) throw new Fail('Không tìm thấy phiên live', 404); endLive(idOf(ctx)); return ctx.json(ok) })
-api.post('/shop/upload', async (ctx) => {
-  limit('up:' + myShop(ctx).id, 60, 36e5)
+api.post('/upload', async (ctx) => {
+  limit('up:' + need(ctx).id, 60, 36e5)
   const b = Buffer.from(await ctx.req.arrayBuffer())
   if (b.length > 3 * 1024 * 1024) throw new Fail('Ảnh quá lớn, tối đa 3MB')
   const ext = b.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' ? 'png' : b.subarray(0, 3).toString('hex') === 'ffd8ff' ? 'jpg' : b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP' ? 'webp' : ''

@@ -5,3 +5,5 @@ node_modules/
 .impeccable/review/
 test-results/
 /dist-demo/
+__pycache__/
+tin-moi.json

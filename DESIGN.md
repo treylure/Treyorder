@@ -37,3 +37,6 @@ Nằm ở `web/public/photos`, giấy phép CC BY 2.0. Tác giả ghi trong `web
 - Bo góc: nút 6px, vùng 8px. Bóng đổ chỉ cho thứ nổi trên trang (nút và khung trợ lý).
 - Nút đặt hàng, huỷ, tắt live mang `data-page-agent-not-interactive` để Page Agent không bấm được.
 - Câu chữ ngắn, nói thẳng, kiểu người bán hàng nói với khách.
+
+## Logo
+Đèn lồng lụa đỏ nẹp vàng và chữ Pacifico đúc đồng, dựng 3D (`web/public/logo.webp`, nền trong suốt). Đặt trên nền son hoặc nền tối; biểu tượng riêng chiếc đèn là `web/public/icon.png`. Không vẽ lại bằng chữ phẳng.

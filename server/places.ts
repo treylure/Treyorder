@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { all, get, run, tx, type Row } from './db.ts'
-import { Fail, int, oneOf, shops, str } from './core.ts'
+import { Fail, imageOf, int, oneOf, shops, str } from './core.ts'
 
 export const AREAS = ['hcm', 'hn', 'dn', 'ha', 'dl'] as const
 type Area = (typeof AREAS)[number]
@@ -25,22 +25,23 @@ async function find(area: Area, id: string) {
 
 export const overlay = (area: Area) => ({
   ratings: Object.fromEntries(all('SELECT place_id, COUNT(*) AS n, AVG(stars) AS avg FROM place_reviews WHERE area=? GROUP BY place_id', area).map((r) => [r.place_id, { n: r.n, avg: r.avg }])),
+  photos: Object.fromEntries(all("SELECT place_id, image FROM place_reviews WHERE area=? AND image!='' ORDER BY created_at", area).map((r) => [r.place_id, r.image])),
   shops: shops().filter((s) => s.area === area && s.lat !== null),
 })
 
 export async function place(area: Area, id: string, userId: number | null) {
   const p = await find(area, id)
   return {
-    reviews: all('SELECT r.stars, r.body, r.created_at, u.name, r.user_id=? AS mine FROM place_reviews r JOIN users u ON u.id=r.user_id WHERE r.place_id=? ORDER BY r.created_at DESC LIMIT 50', userId ?? 0, p.id),
+    reviews: all('SELECT r.stars, r.body, r.image, r.created_at, u.name, r.user_id=? AS mine FROM place_reviews r JOIN users u ON u.id=r.user_id WHERE r.place_id=? ORDER BY r.created_at DESC LIMIT 50', userId ?? 0, p.id),
     claim: userId ? get("SELECT c.status, c.code FROM place_claims c JOIN shops s ON s.id=c.shop_id WHERE c.place_id=? AND s.owner_id=? ORDER BY c.id DESC", p.id, userId) ?? null : null,
   }
 }
 
 export async function reviewPlace(area: Area, id: string, userId: number, b: Row) {
-  const p = await find(area, id), stars = int(b.stars, 'Số sao', 1, 5), body = str(b.body ?? '', 'nhận xét', 600, 0)
+  const p = await find(area, id), stars = int(b.stars, 'Số sao', 1, 5), body = str(b.body ?? '', 'nhận xét', 600, 0), image = imageOf(b.image)
   if (get("SELECT 1 FROM place_claims c JOIN shops s ON s.id=c.shop_id WHERE c.place_id=? AND s.owner_id=? AND c.status!='rejected'", p.id, userId)) throw new Fail('Chủ quán không tự đánh giá quán mình được', 403)
-  run(`INSERT INTO place_reviews (place_id,area,user_id,stars,body,created_at) VALUES (?,?,?,?,?,?)
-    ON CONFLICT(place_id,user_id) DO UPDATE SET stars=excluded.stars, body=excluded.body, created_at=excluded.created_at`, p.id, area, userId, stars, body, Date.now())
+  run(`INSERT INTO place_reviews (place_id,area,user_id,stars,body,image,created_at) VALUES (?,?,?,?,?,?,?)
+    ON CONFLICT(place_id,user_id) DO UPDATE SET stars=excluded.stars, body=excluded.body, image=excluded.image, created_at=excluded.created_at`, p.id, area, userId, stars, body, image, Date.now())
 }
 
 /* ---------- nhận quán: quản trị gọi số đang ghi trên bản đồ và hỏi mã, nên người lạ không nhận bừa được ---------- */

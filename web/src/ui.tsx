@@ -87,4 +87,4 @@ export function Sure({ children, onSure, ...rest }: { children: string; onSure: 
   useEffect(() => { if (!armed) return; const t = setTimeout(() => arm(false), 4000); return () => clearTimeout(t) }, [armed])
   return <button {...rest} type="button" data-page-agent-not-interactive onClick={() => { if (armed) onSure(); arm(!armed) }}>{armed ? `Bấm lần nữa để ${children.toLowerCase()}` : children}</button>
 }
-export const uploadImage = async (f: File) => (await api('/shop/upload', f)).url as string
+export const uploadImage = async (f: File) => (await api('/upload', f)).url as string

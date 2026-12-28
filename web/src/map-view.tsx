@@ -5,6 +5,7 @@ import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useRef, useState } from 'react'
 import { img, type Row } from './lib.ts'
 import { AREAS, GROUPS, type Go, type Place } from './places.ts'
+import type { Path } from './route.ts'
 
 setWorkerUrl(new URL(worker, location.href).href)
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -36,7 +37,7 @@ const style = (area: string): StyleSpecification => ({
 const ring = (g: Go, m: number) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [Array.from({ length: 65 }, (_, i) => { const a = (i / 32) * Math.PI; return [g.lng + (m * Math.cos(a)) / (111320 * Math.cos((g.lat * Math.PI) / 180)), g.lat + (m * Math.sin(a)) / 110540] })] } })
 
 export type Box = { w: number; s: number; e: number; n: number }
-type Props = { area: string; places: Place[]; shops: Row[]; picked: Place | Row | null; dest: Go | null; radius: number; onPick: (p: Place) => void; onShop: (s: Row) => void; onMove: (b: Box) => void; pin?: { lat: number; lng: number } | null; onPin?: (p: { lat: number; lng: number }) => void }
+type Props = { area: string; places: Place[]; shops: Row[]; picked: Place | Row | null; dest: Go | null; radius: number; onPick: (p: Place) => void; onShop: (s: Row) => void; onMove: (b: Box) => void; pin?: { lat: number; lng: number } | null; onPin?: ((p: { lat: number; lng: number }) => void) | null; sights?: Row[]; onSight?: (s: Row) => void; path?: Path | null }
 export default function MapView(p: Props) {
   const el = useRef<HTMLDivElement>(null), map = useRef<GL>(null), [ready, setReady] = useState(false), [err, setErr] = useState(''), now = useRef(p)
   now.current = p
@@ -83,6 +84,29 @@ export default function MapView(p: Props) {
     })
     return () => l.forEach((x) => x.remove())
   }, [ready, p.shops])
+
+  // Di tích, điểm du lịch: ảnh tròn nhỏ
+  useEffect(() => {
+    if (!ready || !p.sights) return
+    const l = p.sights.map((s) => {
+      const b = document.createElement('button'), i = document.createElement('img')
+      b.type = 'button'; b.className = 'map-sight'; b.title = s.name; b.setAttribute('aria-label', s.name); i.src = img(`/photos/noi/${s.slug}.webp`); i.alt = ''; b.append(i)
+      b.onclick = (e) => { e.stopPropagation(); now.current.onSight?.(s) }
+      return new Marker({ element: b }).setLngLat([s.lng, s.lat]).addTo(map.current!)
+    })
+    return () => l.forEach((x) => x.remove())
+  }, [ready, p.sights])
+
+  useEffect(() => {
+    if (!ready || !p.path) return
+    const m = map.current!, l = p.path.line, d = document.createElement('div')
+    d.className = 'map-start'
+    m.addSource('loi', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } } })
+    for (const [id, color, w] of [['loi-vien', '#ffffff', 11], ['loi', '#1767d2', 6.5]] as const) m.addLayer({ id, type: 'line', source: 'loi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': w } }, 'cham')
+    const mark = new Marker({ element: d }).setLngLat(l[0]).addTo(m), x = l.map((c) => c[0]), y = l.map((c) => c[1])
+    m.fitBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { padding: 56, maxZoom: 17, duration: calm.matches ? 0 : 900 })
+    return () => { mark.remove(); if (map.current === m) { m.removeLayer('loi'); m.removeLayer('loi-vien'); m.removeSource('loi') } }
+  }, [ready, p.path])
 
   useEffect(() => {
     if (!ready || !p.dest) return

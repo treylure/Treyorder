@@ -19,8 +19,8 @@ OUT = os.path.join(os.path.dirname(__file__), '../web/public/map')
 AREAS = {'hcm': (106.64, 10.74, 106.72, 10.81), 'hn': (105.80, 20.995, 105.872, 21.06), 'dn': (108.185, 16.03, 108.255, 16.095), 'ha': (108.29, 15.862, 108.36, 15.915), 'dl': (108.42, 11.92, 108.475, 11.97)}
 CAP = 4500
 
-def fetch(area, theme, typ, cols):
-    cached = CACHE and f'{CACHE}/{area}-{typ}.parquet'
+def fetch(area, theme, typ, cols, tag=''):
+    cached = CACHE and f'{CACHE}/{area}-{typ}{tag}.parquet'
     if cached and os.path.exists(cached): return pq.read_table(cached, columns=cols).to_pylist()
     opt = {}
     if os.environ.get('HTTPS_PROXY'):

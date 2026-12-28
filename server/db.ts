@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS agent_actions (
 );
 CREATE TABLE IF NOT EXISTS place_reviews (
   place_id TEXT NOT NULL, area TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id), stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
-  body TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, PRIMARY KEY (place_id, user_id)
+  body TEXT NOT NULL DEFAULT '', image TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, PRIMARY KEY (place_id, user_id)
 );
 CREATE TABLE IF NOT EXISTS place_claims (
   id INTEGER PRIMARY KEY, place_id TEXT NOT NULL, area TEXT NOT NULL, place_name TEXT NOT NULL, address TEXT NOT NULL, tel TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
@@ -84,6 +84,7 @@ CREATE INDEX IF NOT EXISTS i_reviews_product ON reviews(product_id);
 // Cơ sở dữ liệu tạo từ bản trước chưa có các cột này
 const has = new Set((raw.prepare('PRAGMA table_info(shops)').all() as { name: string }[]).map((c) => c.name))
 for (const [c, type] of [['cover', "TEXT NOT NULL DEFAULT ''"], ['area', 'TEXT'], ['lat', 'REAL'], ['lng', 'REAL'], ['place_id', 'TEXT']]) if (!has.has(c)) raw.exec(`ALTER TABLE shops ADD COLUMN ${c} ${type}`)
+if (!(raw.prepare('PRAGMA table_info(place_reviews)').all() as { name: string }[]).some((c) => c.name === 'image')) raw.exec("ALTER TABLE place_reviews ADD COLUMN image TEXT NOT NULL DEFAULT ''")
 raw.exec('CREATE UNIQUE INDEX IF NOT EXISTS i_shops_place ON shops(place_id)')
 
 export type Row = Record<string, any>

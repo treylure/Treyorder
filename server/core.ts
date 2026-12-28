@@ -76,7 +76,7 @@ export const shopBySlug = (slug: string) => get(`${SHOP_SELECT} WHERE s.slug=?`,
 export const shopOf = (userId: number | null) => (userId ? get(`${SHOP_SELECT} WHERE s.owner_id=?`, userId) : undefined)
 
 /** Ảnh shop tải lên, hoặc ảnh mẫu đi kèm mã nguồn */
-function imageOf(v: unknown) {
+export function imageOf(v: unknown) {
   const s = String(v ?? '')
   if (s && !/^\/(uploads\/[a-f0-9]{32}\.(png|jpg|webp)|photos\/[a-z-]+\.webp)$/.test(s)) throw new Fail('Ảnh không hợp lệ')
   return s

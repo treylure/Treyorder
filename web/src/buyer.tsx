@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, ArrowRight, ArrowUp, Minus, Plus, Trash2 } from 'lucide-react'
 import { api, coverOf, date, DEMO, img, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
 import { Empty, Err, Field, Load, Pic, ProductCard, ShopFront, Sign, SignFields, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
+import { HomeSights, HotNews } from './trip.tsx'
 import CREDITS from './credits.json'
 
 export function Home() {
@@ -28,6 +29,9 @@ export function Home() {
       <header className="block-head"><h2>Đang bán</h2><nav aria-label="Ngành hàng">{Object.entries(KINDS).map(([k, n]) => <Link key={k} to={`/tim?kind=${k}`}>{n}</Link>)}</nav></header>
       <div className="products">{(d?.products ?? []).map((p: Row) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
+
+    <HomeSights />
+    <HotNews />
 
     <section className="to-map"><img src={img('/photos/ban-do.webp')} alt="" loading="lazy" /><div className="wrap"><h2>Sắp đi đâu? Xem quán quanh đó</h2><p>Hơn 11.000 quán thật ở TP.HCM, Hà Nội, Đà Nẵng, Hội An và Đà Lạt. Tìm nơi muốn đến, xem quán nào được chấm tốt, rồi gọi hoặc mua ngay ở quầy của họ.</p><p><Link className="btn" to="/ban-do">Mở bản đồ</Link></p></div></section>
 
