@@ -1,12 +1,19 @@
 # Treyorder — hướng dẫn cho Claude
 
 ## Dự án
-Treyorder hiện mới có README và chưa có mã nguồn. Khi bắt đầu xây dựng, cập nhật file này với: sản phẩm làm gì, stack công nghệ, cách chạy và kiểm thử, và cấu trúc thư mục.
+Treyorder là sàn quầy online cho hộ kinh doanh và shop nhỏ: voucher, đánh giá sao, livestream chốt đơn, trợ lý AI cho khách và cho shop. Đọc `PRODUCT.md` (sản phẩm) và `DESIGN.md` (giao diện) trước khi sửa màn hình.
+
+- Stack: React 19, Vite, TypeScript; Node 22.18+ với Hono, `node:sqlite`, `ws`. Node chạy thẳng file `.ts`, nên không dùng `enum`, `namespace` hay parameter property.
+- Lệnh: `npm run dev`, `npm run build` (có kiểm kiểu), `npm start` (cổng 8787), `npm test`.
+- `server/core.ts`: nghiệp vụ giỏ, đơn, voucher, đánh giá. `agents.ts`: trợ lý. `live.ts`: phòng live. `app.ts`: API. `db.ts`: bảng dữ liệu. `seed.ts`: dữ liệu mẫu.
+- `web/src/`: `buyer.tsx` khách, `seller.tsx` shop, `live.tsx` livestream, `agent.tsx` khung trợ lý và Page Agent, `ui.tsx` dùng chung, `styles.css` toàn bộ CSS.
+- Trợ lý không tự làm việc có hậu quả (đặt đơn, đổi giá, tạo voucher, trả lời đánh giá): công cụ `propose_*` tạo đề xuất, người dùng xác nhận. Nút đặt hàng, huỷ, tắt live phải có `data-page-agent-not-interactive`.
 
 ## Skill đã cài (`.claude/skills/`)
 - **impeccable** (Apache 2.0): thiết kế và kiểm tra giao diện. Bắt đầu bằng `/impeccable init` để tạo `PRODUCT.md` trước khi thiết kế màn hình mới.
 - **Bộ marketing skills** (MIT, Corey Haines): SEO, copywriting, CRO, email, pricing, social... Giấy phép nằm ở `.claude/skills/MARKETINGSKILLS-LICENSE.txt`.
 - Các skill marketing có thể đọc `.agents/product-marketing.md`. Chạy skill `product-marketing` trước để tạo file này khi bắt đầu làm marketing.
+- **grill-me, frontend-design, hyperframes (kèm cli, registry, media-use), agent-browser, find-skills**. agent-browser cần cài CLI: `npm i -g agent-browser && agent-browser install`.
 
 ## Quy ước làm việc
 - Nhánh phát triển: `claude/hopeful-franklin-q590is`. Không push lên nhánh khác khi chưa được phép.

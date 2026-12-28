@@ -1,0 +1,163 @@
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer, type Server } from 'node:http'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+process.env.DB_PATH = ':memory:'
+process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'trey-'))
+// Mô hình giả, nói đúng giao thức OpenAI. `script` là các câu trả lời lần lượt.
+let script: any[] = [], seen: any[] = []
+const fake: Server = createServer((req, res) => {
+  let b = ''
+  req.on('data', (d) => (b += d)).on('end', () => {
+    seen.push(JSON.parse(b))
+    const m = script.shift()
+    res.writeHead(m ? 200 : 500, { 'content-type': 'application/json' }).end(JSON.stringify(m ? { choices: [{ message: m }] } : { error: 'x' }))
+  })
+})
+await new Promise<void>((r) => fake.listen(0, r))
+
+const { app } = await import('./app.ts')
+const { seed } = await import('./seed.ts')
+const { llm } = await import('./agents.ts')
+const db = await import('./db.ts')
+before(() => { seed(); llm.base = `http://localhost:${(fake.address() as any).port}` })
+after(() => fake.close())
+
+class Client {
+  cookie = ''
+  async call(method: string, path: string, body?: unknown, type = 'application/json') {
+    const r = await app.request('/api' + path, { method, headers: { cookie: this.cookie, ...(method === 'GET' ? {} : { 'content-type': type }) }, body: body === undefined ? undefined : body instanceof Uint8Array ? (body as any) : JSON.stringify(body) })
+    const set = r.headers.get('set-cookie')
+    if (set) this.cookie = set.split(';')[0]
+    return { status: r.status, body: (await r.json()) as any }
+  }
+  get = (p: string) => this.call('GET', p)
+  post = (p: string, b: unknown = {}) => this.call('POST', p, b)
+  async login(phone: string) { const r = await this.post('/login', { phone, password: 'treyorder' }); assert.equal(r.status, 200); return this }
+  say = async (agent: string, content: string) => (await this.post(`/agent/${agent}`, { messages: [{ role: 'user', content }] })).body
+}
+let n = 0
+const newbie = async () => { const c = new Client(); const r = await c.post('/register', { phone: '09880000' + String(++n).padStart(2, '0'), name: 'Khách Thử', password: '12345678' }); assert.equal(r.status, 200); return c }
+const ship = { name: 'Khách Thử', phone: '0988000001', address: '1 Lê Lợi, Quận 1' }
+const variant = async (c: Client, q: string, i = 0) => (await c.get('/search?q=' + encodeURIComponent(q))).body[0].variants[i]
+const buy = async (c: Client, q: string) => { const v = await variant(c, q); await c.post('/cart', { variant_id: v.id, qty: 1 }); return (await c.post('/orders', ship)).body.ids[0] }
+
+test('giỏ hàng giữ nguyên sau khi đăng ký, đặt đơn trừ kho và áp voucher', async () => {
+  const c = new Client(), v = await variant(c, 'phở bò')
+  await c.post('/cart', { variant_id: v.id, qty: 2, note: 'Ít hành' })
+  assert.equal((await c.post('/orders', ship)).status, 401)
+  await c.post('/register', { phone: '0977000001', name: 'Mai Lan', password: '12345678' })
+  const vouchers = { 1: 'phomoi' }, q = (await c.post('/quote', { vouchers })).body
+  assert.equal(q.groups[0].subtotal, 90000)
+  assert.equal(q.groups[0].discount, 13500)
+  assert.equal(q.total, 90000 - 13500 + 15000)
+  assert.equal((await c.post('/orders', { ...ship, vouchers, expected_total: 1 })).status, 409)
+  assert.equal((await c.post('/orders', { ...ship, vouchers, expected_total: q.total })).status, 200)
+  assert.equal((await variant(c, 'phở bò')).stock, v.stock - 2)
+  // Mỗi voucher một lần
+  await c.post('/cart', { variant_id: v.id, qty: 2 })
+  assert.match((await c.post('/orders', { ...ship, vouchers })).body.error, /đã dùng/)
+})
+test('không mua quá tồn kho, huỷ đơn thì trả hàng và trả lượt voucher', async () => {
+  const c = await newbie(), v = await variant(c, 'bình hoa')
+  assert.equal((await c.post('/cart', { variant_id: v.id, qty: v.stock + 1 })).status, 409)
+  await c.post('/cart', { variant_id: v.id, qty: v.stock })
+  assert.equal((await c.post('/cart', { variant_id: v.id, qty: 1, note: 'khác ghi chú' })).status, 409)
+  const id = (await c.post('/orders', { ...ship, vouchers: { 4: 'NHALU40' } })).body.ids[0]
+  assert.equal((await variant(c, 'bình hoa')).stock, 0)
+  assert.equal((await c.post(`/orders/${id}`, { status: 'cancelled' })).status, 200)
+  assert.equal((await variant(c, 'bình hoa')).stock, v.stock)
+  await c.post('/cart', { variant_id: v.id, qty: 2 })
+  assert.equal((await c.post('/orders', { ...ship, vouchers: { 4: 'NHALU40' } })).status, 200)
+})
+test('voucher live chỉ dùng khi shop đang live', async () => {
+  const c = await newbie(), v = await variant(c, 'váy hoa')
+  await c.post('/cart', { variant_id: v.id, qty: 1 })
+  const discount = async () => (await c.post('/quote', { vouchers: { 2: 'LIVE30K' } })).body.groups[0]
+  assert.match((await discount()).voucherError, /đang live/)
+  db.run("UPDATE lives SET status='live' WHERE shop_id=2")
+  assert.equal((await discount()).discount, 30000)
+  db.run("UPDATE lives SET status='scheduled' WHERE shop_id=2")
+})
+test('chỉ người đã nhận hàng mới đánh giá, mỗi món một lần, shop khác không đụng được đơn', async () => {
+  const c = await newbie(), id = await buy(c, 'bánh mì')
+  const item = (await c.get('/orders')).body[0].items[0].id
+  assert.equal((await c.post('/reviews', { order_item_id: item, stars: 5 })).status, 409)
+  const other = await new Client().login('0900000002'), owner = await new Client().login('0900000001')
+  assert.equal((await other.post(`/shop/orders/${id}`, { status: 'confirmed' })).status, 404)
+  assert.equal((await owner.post(`/shop/orders/${id}`, { status: 'done' })).status, 409)
+  await owner.post(`/shop/orders/${id}`, { status: 'confirmed' }); await owner.post(`/shop/orders/${id}`, { status: 'shipping' })
+  assert.equal((await c.post(`/orders/${id}`, { status: 'done' })).status, 200)
+  assert.equal((await (await newbie()).post('/reviews', { order_item_id: item, stars: 1 })).status, 404)
+  assert.equal((await c.post('/reviews', { order_item_id: item, stars: 6 })).status, 400)
+  assert.equal((await c.post('/reviews', { order_item_id: item, stars: 5, body: 'Ngon' })).status, 200)
+  assert.equal((await c.post('/reviews', { order_item_id: item, stars: 5 })).status, 409)
+})
+test('mở shop, đăng hàng, sửa hàng của shop khác bị chặn, chỉ nhận ảnh thật', async () => {
+  const c = await newbie()
+  assert.equal((await c.get('/shop/stats')).status, 403)
+  const s = (await c.post('/shop', { name: 'Chè Bà Tám', kind: 'food', sign_bg: '#112233', sign_fg: '#ffffff', sign_font: 'bungee' })).body
+  assert.equal(s.slug, 'che-ba-tam')
+  const p = { name: 'Chè đậu xanh', category: 'Chè', variants: [{ name: 'Ly', price: 18000, stock: 10 }] }
+  const id = (await c.post('/shop/products', p)).body.id
+  assert.ok(id)
+  assert.equal((await c.call('PUT', '/shop/products/1', p)).status, 404)
+  assert.equal((await c.call('POST', '/shop/upload', new TextEncoder().encode('<svg onload=alert(1)>'), 'image/png')).status, 400)
+  assert.equal((await c.call('POST', '/shop/upload', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), 'image/png')).status, 200)
+  assert.equal((await c.call('POST', '/cart', { variant_id: 1 }, 'text/plain')).status, 400)
+})
+test('trợ lý khách (bộ luật): bỏ giỏ, soạn đơn, chỉ đặt sau khi xác nhận', async () => {
+  const c = await newbie()
+  const a = await c.say('shopping', 'Cho 2 tô phở bò tái, ít hành')
+  assert.ok(a.cart, a.text)
+  const g = (await c.post('/quote')).body.groups[0]
+  assert.equal(g.items[0].qty, 2); assert.equal(g.items[0].note, 'ít hành')
+  assert.match((await c.say('shopping', 'Đặt đơn giúp mình')).text, /địa chỉ/)
+  const o = await c.say('shopping', 'giao tới 12 Lê Lợi, Quận 1')
+  assert.equal(o.actions.length, 1); assert.equal((await c.get('/orders')).body.length, 0)
+  const thief = await newbie()
+  assert.equal((await thief.post(`/agent/confirm/${o.actions[0].id}`)).status, 409)
+  assert.equal((await c.post(`/agent/confirm/${o.actions[0].id}`)).status, 200)
+  assert.equal((await c.get('/orders')).body.length, 1)
+  assert.equal((await c.post(`/agent/confirm/${o.actions[0].id}`)).status, 409)
+})
+test('trợ lý khách (bộ luật): hỏi lại size, lọc giá, tư vấn size', async () => {
+  const c = await newbie()
+  const ask = await c.say('shopping', 'mua áo thun')
+  assert.equal(ask.cart, false); assert.match(ask.text, /loại nào/)
+  const m = await c.say('shopping', 'mua áo thun size M')
+  assert.ok(m.cart, m.text); assert.match(m.text, /M, đỏ gạch/)
+  assert.ok((await c.say('shopping', 'áo sơ mi dưới 300k')).products.every((p: any) => p.price <= 300000))
+  assert.match((await c.say('stylist', 'Mình cao 1m62, nặng 52kg')).text, /size M/)
+  assert.match((await c.say('stylist', 'cao 170cm nặng 80kg')).text, /size XXL/)
+})
+test('trợ lý shop (bộ luật): số liệu, voucher, kho, trả lời đánh giá', async () => {
+  const c = await new Client().login('0900000001')
+  assert.match((await c.say('manager', 'Hôm nay bán được bao nhiêu?')).text, /Hôm nay \d+ đơn/)
+  assert.match((await c.say('manager', 'Món nào sắp hết hàng?')).text, /Cà phê/)
+  const v = await c.say('manager', 'Tạo voucher giảm 10% cho đơn từ 100k')
+  assert.match(v.actions[0].summary, /Giảm 10%, đơn từ 100\.000đ/)
+  assert.equal((await c.post(`/agent/confirm/${v.actions[0].id}`)).status, 200)
+  assert.match((await c.say('host', 'Tạo voucher live giảm 20k cho đơn từ 150k')).actions[0].summary, /20\.000đ, đơn từ 150\.000đ.*chỉ dùng khi live/)
+  assert.match((await c.say('manager', 'nhập thêm 20 bánh mì')).actions[0].summary, /thành \d+/)
+  assert.ok((await c.say('care', 'trả lời đánh giá')).actions.length)
+  assert.equal((await (await newbie()).post('/agent/manager', { messages: [{ role: 'user', content: 'hi' }] })).status, 403)
+})
+test('trợ lý qua mô hình: gọi công cụ, chặn công cụ ngoài quyền, mô hình lỗi thì về bộ luật', async () => {
+  llm.key = 'test'
+  const c = await newbie(), call = (name: string, a: unknown) => ({ role: 'assistant', content: null, tool_calls: [{ id: 't', type: 'function', function: { name, arguments: JSON.stringify(a) } }] })
+  seen = []; script = [call('search_products', { query: 'phở' }), call('propose_price', { variant_id: 1, price: 1000 }), { role: 'assistant', content: 'Có phở bò tái.' }]
+  const r = await c.say('shopping', 'có phở không')
+  assert.equal(r.text, 'Có phở bò tái.'); assert.equal(r.products[0].name, 'Phở bò tái'); assert.equal(r.actions.length, 0)
+  assert.match(seen[2].messages.at(-1).content, /không dùng được/)
+  script = []
+  assert.equal((await c.say('shopping', 'tìm phở')).engine, 'rules')
+  assert.equal((await new Client().post('/llm/chat/completions', { messages: [] })).status, 401)
+  script = [{ role: 'assistant', content: 'ok' }]; seen = []
+  await c.post('/llm/chat/completions', { model: 'dat-tien', messages: [{ role: 'user', content: 'x' }] })
+  assert.equal(seen[0].model, llm.model)
+  llm.key = ''
+})

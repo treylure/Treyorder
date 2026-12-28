@@ -1,1 +1,48 @@
 # Treyorder
+
+Quầy online cho hộ kinh doanh và shop nhỏ: mỗi shop một biển hiệu, có voucher, đánh giá sao, livestream chốt đơn và trợ lý AI.
+
+## Chạy thử
+
+Cần Node 22.18 trở lên.
+
+```bash
+npm install
+npm run build
+npm start        # http://localhost:8787
+```
+
+Khi sửa mã: `npm run dev`. Kiểm thử máy chủ: `npm test`.
+
+Lần chạy đầu tự tạo dữ liệu mẫu (shop, khách và đánh giá đều hư cấu). Mật khẩu chung là `treyorder`:
+
+| Vai | Số điện thoại |
+|---|---|
+| Bếp Cô Sáu | 0900000001 |
+| May Mặc Hạnh Dung | 0900000002 |
+| Tạp Hoá Chú Bảy | 0900000003 |
+| Gốm Nhà Lư | 0900000004 |
+| Khách | 0911000001 đến 0911000004 |
+
+Đừng đưa các tài khoản này lên bản chạy thật. Đặt `NODE_ENV=production` thì dữ liệu mẫu không được tạo.
+
+## Trợ lý AI
+
+Chép `.env.example` thành `.env` rồi điền `LLM_API_KEY`. Mặc định dùng Qwen qua API tương thích OpenAI, đổi `LLM_BASE_URL` và `LLM_MODEL` để dùng nơi khác.
+
+| Cho khách | Cho shop |
+|---|---|
+| Đặt món, mua sắm | Quản lý shop |
+| Tư vấn size | Viết bài bán hàng |
+| Săn voucher | Chăm sóc khách (trả lời đánh giá) |
+| Làm giúp trên trang (Page Agent) | Trợ lý livestream |
+
+- Trợ lý chỉ soạn đơn, voucher, giá hay câu trả lời. Người dùng bấm xác nhận thì mới có hiệu lực.
+- Chưa có khoá: trợ lý chạy bằng câu lệnh có sẵn, chỉ hiểu các câu thường gặp. Page Agent tắt.
+- Page Agent gửi nội dung trang đang mở (đã che số điện thoại) tới nhà cung cấp mô hình.
+
+## Chưa có
+
+- Cổng thanh toán và hãng vận chuyển: hiện chỉ có trả tiền khi nhận, hoặc chuyển khoản do shop tự gọi báo.
+- Livestream đông người: hình đi thẳng từ điện thoại của shop tới từng người xem, tối đa 30 người. Chạy thật cần HTTPS và máy chủ TURN (`ICE_SERVERS`); đông hơn cần máy chủ phát (SFU).
+- Xác minh số điện thoại, quên mật khẩu, trang quản trị sàn.
