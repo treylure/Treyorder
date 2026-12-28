@@ -4,7 +4,7 @@ import { createVoucher, openShop, register, shopOf } from './core.ts'
 
 export function seed() {
   const day = 864e5, now = Date.now()
-  const user = (phone: string, name: string) => register({ phone, name, password: 'treyorder' })
+  const user = (phone: string, name: string) => register({ phone, name, password: 'treyorder', agree: true })
   const P: Record<string, { id: number; v: { id: number; name: string; price: number }[]; shop: number; name: string }> = {}
   const add = (shop: number, art: string, name: string, category: string, description: string, variants: [string, number, number][]) => {
     const id = run('INSERT INTO products (shop_id,name,category,description,image,created_at) VALUES (?,?,?,?,?,?)', shop, name, category, description, `/photos/${art}.webp`, now).id
@@ -12,10 +12,10 @@ export function seed() {
   }
   const sizes = (color: string, price: number, stock: number[]) => ['S', 'M', 'L', 'XL'].map((s, i) => [`${s}, ${color}`, price, stock[i]] as [string, number, number])
 
-  const s1 = openShop(user('0900000001', 'Cô Sáu'), { name: 'Bếp Cô Sáu', kind: 'food', slogan: 'Phở, cơm gà, bánh mì nấu mỗi sáng', address: '45 Nguyễn Trãi, Quận 5, TP.HCM', hours: '6:00 đến 21:00', sign_bg: '#c8281c', sign_fg: '#FFE98A', sign_font: 'pacifico', ship_fee: 15000, free_ship_min: 200000, cover: '/photos/shop-food.webp' })
-  const s2 = openShop(user('0900000002', 'Hạnh Dung'), { name: 'May Mặc Hạnh Dung', kind: 'fashion', slogan: 'Đồ mặc mỗi ngày, may tại nhà', address: '112 Lê Văn Sỹ, Quận 3, TP.HCM', hours: '9:00 đến 21:30', sign_bg: '#1d3f8f', sign_fg: '#ffffff', sign_font: 'lobster', ship_fee: 25000, free_ship_min: 500000, cover: '/photos/shop-fashion.webp' })
-  const s3 = openShop(user('0900000003', 'Chú Bảy'), { name: 'Tạp Hoá Chú Bảy', kind: 'grocery', slogan: 'Thiếu gì chạy qua chú Bảy', address: '8 Phan Đình Phùng, Đà Nẵng', hours: '5:30 đến 22:00', sign_bg: '#ffffff', sign_fg: '#c8281c', sign_font: 'bungee', ship_fee: 12000, free_ship_min: 150000, cover: '/photos/shop-grocery.webp' })
-  const s4 = openShop(user('0900000004', 'Anh Lư'), { name: 'Gốm Nhà Lư', kind: 'craft', slogan: 'Chén, ấm, bình men tro nung củi', address: 'Xóm lò, Hội An', hours: '8:00 đến 18:00', sign_bg: '#17606b', sign_fg: '#f7f1d5', sign_font: 'paytone', ship_fee: 35000, free_ship_min: 600000, cover: '/photos/shop-craft.webp' })
+  const s1 = openShop(user('0900000001', 'Cô Sáu'), { name: 'Bếp Cô Sáu', kind: 'food', slogan: 'Phở, cơm gà, bánh mì nấu mỗi sáng', address: '45 Nguyễn Trãi, Quận 5, TP.HCM', hours: '6:00 đến 21:00', sign_bg: '#c8281c', sign_fg: '#FFE98A', sign_font: 'pacifico', ship_fee: 15000, free_ship_min: 200000, legal_name: 'Hộ kinh doanh mẫu', legal_address: 'Địa chỉ mẫu, không có thật', lead: '30 đến 60 phút', cover: '/photos/shop-food.webp' })
+  const s2 = openShop(user('0900000002', 'Hạnh Dung'), { name: 'May Mặc Hạnh Dung', kind: 'fashion', slogan: 'Đồ mặc mỗi ngày, may tại nhà', address: '112 Lê Văn Sỹ, Quận 3, TP.HCM', hours: '9:00 đến 21:30', sign_bg: '#1d3f8f', sign_fg: '#ffffff', sign_font: 'lobster', ship_fee: 25000, free_ship_min: 500000, legal_name: 'Hộ kinh doanh mẫu', legal_address: 'Địa chỉ mẫu, không có thật', lead: '2 đến 4 ngày', cover: '/photos/shop-fashion.webp' })
+  const s3 = openShop(user('0900000003', 'Chú Bảy'), { name: 'Tạp Hoá Chú Bảy', kind: 'grocery', slogan: 'Thiếu gì chạy qua chú Bảy', address: '8 Phan Đình Phùng, Đà Nẵng', hours: '5:30 đến 22:00', sign_bg: '#ffffff', sign_fg: '#c8281c', sign_font: 'bungee', ship_fee: 12000, free_ship_min: 150000, legal_name: 'Hộ kinh doanh mẫu', legal_address: 'Địa chỉ mẫu, không có thật', lead: 'Trong ngày', cover: '/photos/shop-grocery.webp' })
+  const s4 = openShop(user('0900000004', 'Anh Lư'), { name: 'Gốm Nhà Lư', kind: 'craft', slogan: 'Chén, ấm, bình men tro nung củi', address: 'Xóm lò, Hội An', hours: '8:00 đến 18:00', sign_bg: '#17606b', sign_fg: '#f7f1d5', sign_font: 'paytone', ship_fee: 35000, free_ship_min: 600000, legal_name: 'Hộ kinh doanh mẫu', legal_address: 'Địa chỉ mẫu, không có thật', lead: '3 đến 5 ngày', cover: '/photos/shop-craft.webp' })
 
   add(s1.id, 'pho', 'Phở bò tái', 'Món nước', 'Nước dùng ninh xương bò từ 3 giờ sáng. Bánh phở tươi, thịt bò tái, kèm rau thơm và chanh ớt gói riêng.', [['Tô thường', 45000, 60], ['Tô lớn', 60000, 40]])
   add(s1.id, 'com-tam', 'Cơm gà nướng trứng', 'Cơm', 'Đùi gà ướp sả nướng than, trứng ốp la, rau tươi và nước mắm pha.', [['Phần thường', 42000, 45], ['Thêm gà', 65000, 20]])

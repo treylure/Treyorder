@@ -12,7 +12,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..'); PIC = f'{ROOT}/web/public/
 # (khu trên bản đồ hoặc '', tỉnh thành, loại, [bài Wikipedia, có thể kèm "|tên hiển thị"])
 LIST = [
     ('hcm', 'TP.HCM', 'Lịch sử', ['Dinh Độc Lập', 'Địa đạo Củ Chi', 'Bảo tàng Chứng tích Chiến tranh', 'Bến Nhà Rồng', 'Bảo tàng Lịch sử Thành phố Hồ Chí Minh']),
-    ('hcm', 'TP.HCM', 'Văn hoá', ['Nhà thờ chính tòa Đức Bà Sài Gòn|Nhà thờ Đức Bà', 'Bưu điện trung tâm Sài Gòn', 'Chợ Bến Thành', 'Nhà hát Thành phố Hồ Chí Minh', 'Chùa Vĩnh Nghiêm, Thành phố Hồ Chí Minh|Chùa Vĩnh Nghiêm', 'Chùa Bà Thiên Hậu (Thành phố Hồ Chí Minh)|Chùa Bà Thiên Hậu', 'Chùa Ngọc Hoàng', 'Chợ Bình Tây']),
+    ('hcm', 'TP.HCM', 'Văn hoá', ['Nhà thờ chính tòa Đức Bà Sài Gòn|Nhà thờ Đức Bà', 'Bưu điện trung tâm Sài Gòn', 'Chợ Bến Thành', 'Nhà hát Thành phố Hồ Chí Minh', 'Chùa Vĩnh Nghiêm (Thành phố Hồ Chí Minh)|Chùa Vĩnh Nghiêm', 'Chùa Bà Thiên Hậu (Thành phố Hồ Chí Minh)|Chùa Bà Thiên Hậu', 'Chùa Ngọc Hoàng', 'Chợ Bình Tây']),
     ('hn', 'Hà Nội', 'Lịch sử', ['Văn Miếu – Quốc Tử Giám', 'Hoàng thành Thăng Long', 'Lăng Chủ tịch Hồ Chí Minh', 'Nhà tù Hỏa Lò', 'Cột cờ Hà Nội', 'Cầu Long Biên', 'Ô Quan Chưởng']),
     ('hn', 'Hà Nội', 'Văn hoá', ['Hồ Hoàn Kiếm', 'Đền Ngọc Sơn', 'Chùa Một Cột', 'Chùa Trấn Quốc', 'Nhà hát Lớn Hà Nội', 'Nhà thờ Lớn Hà Nội', 'Đền Quán Thánh', 'Chợ Đồng Xuân']),
     ('dn', 'Đà Nẵng', 'Văn hoá', ['Bảo tàng Nghệ thuật điêu khắc Chăm Đà Nẵng|Bảo tàng Điêu khắc Chăm', 'Cầu Rồng (Đà Nẵng)|Cầu Rồng', 'Nhà thờ chính tòa Đà Nẵng|Nhà thờ Con Gà', 'Ngũ Hành Sơn', 'Cầu Vàng', 'Chùa Linh Ứng']),
@@ -21,6 +21,10 @@ LIST = [
     ('dl', 'Đà Lạt', 'Văn hoá', ['Hồ Xuân Hương', 'Ga Đà Lạt', 'Nhà thờ chính tòa Đà Lạt|Nhà thờ Con Gà Đà Lạt', 'Biệt thự Hằng Nga', 'Dinh Bảo Đại (Đà Lạt)|Dinh Bảo Đại', 'Chùa Linh Phước', 'Thiền viện Trúc Lâm Đà Lạt|Thiền viện Trúc Lâm', 'Nhà thờ Domaine de Marie']),
     ('hue', 'Huế', 'Di sản', ['Hoàng thành Huế', 'Chùa Thiên Mụ', 'Lăng Khải Định', 'Lăng Tự Đức', 'Lăng Minh Mạng']),
     ('nt', 'Nha Trang', 'Di sản', ['Tháp Po Nagar|Tháp Bà Ponagar']),
+    ('nt', 'Nha Trang', 'Văn hoá', ['Nhà thờ chính tòa Nha Trang|Nhà thờ Núi', 'Chùa Long Sơn (Nha Trang)|Chùa Long Sơn', 'Viện Hải dương học', 'Hòn Chồng', 'Chợ Đầm']),
+    ('ct', 'Cần Thơ', 'Văn hoá', ['Chợ nổi Cái Răng', 'Nhà cổ Bình Thủy|Nhà cổ Bình Thuỷ', 'Bến Ninh Kiều', 'Đình Bình Thủy|Đình Bình Thuỷ', 'Chùa Ông (Cần Thơ)|Chùa Ông', 'Thiền viện Trúc Lâm Phương Nam', 'Cầu Cần Thơ', 'Chùa Munirensay']),
+    ('hp', 'Hải Phòng', 'Văn hoá', ['Nhà hát Lớn Hải Phòng', 'Đền Nghè', 'Chùa Dư Hàng', 'Đồ Sơn', 'Quần đảo Cát Bà|Cát Bà', 'Bảo tàng Hải Phòng', 'Đình Hàng Kênh', 'Vịnh Lan Hạ', 'Nhà thờ chính tòa Hải Phòng|Nhà thờ lớn Hải Phòng']),
+    ('vt', 'Vũng Tàu', 'Văn hoá', ['Tượng Chúa Kitô Vua (Vũng Tàu)|Tượng Chúa Kitô Vua', 'Bạch Dinh', 'Hải đăng Vũng Tàu', 'Thích Ca Phật Đài', 'Niết Bàn Tịnh Xá', 'Nhà Lớn Long Sơn']),
     ('', 'Nơi khác', 'Di sản', ['Vịnh Hạ Long', 'Quần thể danh thắng Tràng An', 'Thành nhà Hồ', 'Vườn quốc gia Phong Nha – Kẻ Bàng', 'Chùa Bái Đính', 'Địa đạo Vịnh Mốc', 'Núi Bà Đen', 'Đền Hùng', 'Chùa Hương']),
 ]
 # Ảnh chọn tay thay cho ảnh đầu bài: tên -> địa chỉ upload.wikimedia.org

@@ -43,8 +43,8 @@ class Client {
   say = async (agent: string, content: string) => (await this.post(`/agent/${agent}`, { messages: [{ role: 'user', content }] })).body
 }
 let n = 0
-const newbie = async () => { const c = new Client(); const r = await c.post('/register', { phone: '09880000' + String(++n).padStart(2, '0'), name: 'Khách Thử', password: '12345678' }); assert.equal(r.status, 200); return c }
-const ship = { name: 'Khách Thử', phone: '0988000001', address: '1 Lê Lợi, Quận 1' }
+const newbie = async () => { const c = new Client(); const r = await c.post('/register', { phone: '09880000' + String(++n).padStart(2, '0'), name: 'Khách Thử', password: '12345678', agree: true }); assert.equal(r.status, 200); return c }
+const ship = { name: 'Khách Thử', phone: '0988000001', address: '1 Lê Lợi, Quận 1', agree: true }
 const variant = async (c: Client, q: string, i = 0) => (await c.get('/search?q=' + encodeURIComponent(q))).body[0].variants[i]
 const buy = async (c: Client, q: string) => { const v = await variant(c, q); await c.post('/cart', { variant_id: v.id, qty: 1 }); return (await c.post('/orders', ship)).body.ids[0] }
 
@@ -52,7 +52,7 @@ test('giỏ hàng giữ nguyên sau khi đăng ký, đặt đơn trừ kho và �
   const c = new Client(), v = await variant(c, 'phở bò')
   await c.post('/cart', { variant_id: v.id, qty: 2, note: 'Ít hành' })
   assert.equal((await c.post('/orders', ship)).status, 401)
-  await c.post('/register', { phone: '0977000001', name: 'Mai Lan', password: '12345678' })
+  await c.post('/register', { phone: '0977000001', name: 'Mai Lan', password: '12345678', agree: true })
   const vouchers = { 1: 'phomoi' }, q = (await c.post('/quote', { vouchers })).body
   assert.equal(q.groups[0].subtotal, 90000)
   assert.equal(q.groups[0].discount, 13500)
@@ -102,7 +102,7 @@ test('chỉ người đã nhận hàng mới đánh giá, mỗi món một lần
 test('mở shop, đăng hàng, sửa hàng của shop khác bị chặn, chỉ nhận ảnh thật', async () => {
   const c = await newbie()
   assert.equal((await c.get('/shop/stats')).status, 403)
-  const s = (await c.post('/shop', { name: 'Chè Bà Tám', kind: 'food', sign_bg: '#112233', sign_fg: '#ffffff', sign_font: 'bungee' })).body
+  const s = (await c.post('/shop', { name: 'Chè Bà Tám', kind: 'food', sign_bg: '#112233', sign_fg: '#ffffff', sign_font: 'bungee', legal_name: 'HKD Bà Tám', legal_address: '1 Lê Lợi', lead: '30 phút' })).body
   assert.equal(s.slug, 'che-ba-tam')
   const p = { name: 'Chè đậu xanh', category: 'Chè', variants: [{ name: 'Ly', price: 18000, stock: 10 }] }
   const id = (await c.post('/shop/products', p)).body.id
@@ -208,3 +208,53 @@ test('tin tức: đọc RSS, bỏ đường dẫn lạ, tin nhiều báo cùng �
   const l = rank([...a, ...b], now)
   assert.deepEqual(l.map((x) => [x.source, x.also]), [['Tuổi Trẻ', ['Thanh Niên']], ['Thanh Niên', []]])
 })
+
+test('pháp lý: phải đồng ý quy chế, trần khuyến mại 50%, hàng cấm bị chặn, hàng mới chờ duyệt', async () => {
+  const a = new Client()
+  assert.equal((await a.post('/register', { phone: '0977000091', name: 'A', password: '12345678' })).status, 400)
+  const shop = await new Client().login('0900000001'), good = { name: 'Bún riêu', category: 'Món nước', variants: [{ name: 'Tô', price: 40000, stock: 5 }] }
+  assert.equal((await shop.post('/shop/vouchers', { code: 'GIAM60', kind: 'percent', value: 60 })).status, 400)
+  assert.match((await shop.post('/shop/products', { ...good, name: 'Thuốc lá điện tử' })).body.error, /không đăng được/)
+  assert.equal((await shop.post('/shop/products', { ...good, name: 'Cóc non lắc muối' })).status, 200)
+  const id = (await shop.post('/shop/products', good)).body.id
+  assert.equal((await shop.get('/products/' + id)).status, 404)
+  const v = (await shop.get('/shop/products')).body.find((p: any) => p.id === id).variants[0]
+  assert.equal((await a.post('/cart', { variant_id: v.id })).status, 404)
+  assert.equal((await shop.post('/admin/goods/' + id, { ok: true })).status, 403)
+  const boss = await new Client().login('0900000009')
+  assert.equal((await boss.post('/admin/goods/' + id, { ok: true })).status, 200)
+  assert.equal((await shop.get('/products/' + id)).status, 200)
+  await shop.call('PUT', '/shop/products/' + id, { ...good, variants: [{ id: v.id, name: 'Tô', price: 45000, stock: 9 }] })
+  assert.equal((await shop.get('/products/' + id)).status, 200) // đổi giá thì không phải duyệt lại
+  await shop.call('PUT', '/shop/products/' + id, { ...good, name: 'Bún riêu cua', variants: [{ id: v.id, name: 'Tô', price: 45000, stock: 9 }] })
+  assert.equal((await shop.get('/products/' + id)).status, 404)
+})
+test('pháp lý: đặt đơn phải đồng ý, phản ánh có mã theo dõi, quản trị gỡ được', async () => {
+  const c = await newbie(), v = await variant(c, 'gừng')
+  await c.post('/cart', { variant_id: v.id })
+  assert.equal((await c.post('/orders', { ...ship, agree: undefined })).status, 400)
+  const oid = (await c.post('/orders', ship)).body.ids[0]
+  assert.equal((await c.get('/orders')).body[0].lead, 'Trong ngày')
+  assert.equal((await (await newbie()).post('/reports', { kind: 'order', target: String(oid), reason: 'doi-tra', body: 'x' })).status, 404)
+  assert.equal((await new Client().post('/reports', { kind: 'product', target: '1', reason: 'hang-cam', body: 'x' })).status, 400)
+  const pid = (await c.get('/search?q=gừng')).body[0].id, code = (await c.post('/reports', { kind: 'product', target: String(pid), label: 'Gừng', reason: 'sai-su-that', body: 'Không đúng cân nặng' })).body.code
+  assert.equal((await new Client().get('/reports/' + code)).body.status, 'new')
+  assert.equal((await new Client().get('/reports/' + code)).body.contact, undefined)
+  assert.equal((await c.get('/admin/reports')).status, 403)
+  const boss = await new Client().login('0900000009'), r = (await boss.get('/admin/reports')).body.find((x: any) => x.code === code)
+  assert.equal((await boss.post('/admin/reports/' + r.id, { reply: 'Đã gỡ', remove: true })).status, 200)
+  assert.equal((await c.get('/products/' + pid)).status, 404)
+  assert.deepEqual((({ status, reply }) => ({ status, reply }))((await c.get('/reports')).body[0]), { status: 'done', reply: 'Đã gỡ' })
+})
+test('pháp lý: xem, tải và xoá dữ liệu cá nhân', async () => {
+  const c = await newbie(), id = await buy(c, 'mật ong'), phone = (await c.get('/me')).body.user.phone
+  assert.equal((await c.get('/account/data')).body.don_hang[0].id, id)
+  assert.equal((await c.post('/account/delete', { password: 'sai-mat-khau' })).status, 403)
+  assert.equal((await c.post('/account/delete', { password: '12345678' })).status, 409)
+  await c.post('/orders/' + id, { status: 'cancelled' })
+  assert.equal((await c.post('/account/delete', { password: '12345678' })).status, 200)
+  assert.equal((await c.get('/me')).body.user, null)
+  assert.equal((await new Client().post('/login', { phone, password: '12345678' })).status, 401)
+  assert.deepEqual({ ...db.get('SELECT name,phone,address FROM orders WHERE id=?', id) }, { name: 'Người dùng đã xoá', phone: '', address: '' })
+})
+test('tin tức tắt khi chưa có giấy phép', async () => { assert.equal((await new Client().get('/news')).body.off, true) })

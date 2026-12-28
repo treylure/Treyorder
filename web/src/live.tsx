@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { Heart, Mic, MicOff, Pin, Send, Volume2, Video, VideoOff, X } from 'lucide-react'
 import { coverOf, DEMO, useApp, useData, vnd, when, type Row } from './lib.ts'
 import { Err, Load, Pic, Sign, Sure, Ticket, useTitle } from './ui.tsx'
+import { Report } from './legal.tsx'
 import { BuyBox } from './buyer.tsx'
 
 export function Live() {
@@ -95,13 +96,13 @@ function Room({ d }: { d: Row }) {
     <div className="screen">
       <video ref={video} autoPlay playsInline muted={mine || muted} className={showing ? '' : 'off'} />
       {!showing && <div className="wait"><img src={coverOf(l)} alt="" /><Sign s={{ ...l, name: l.shop_name }} /><p>{status === 'ended' ? 'Phiên live đã kết thúc. Hàng vẫn đặt được ở bên cạnh.' : status === 'live' ? (mine ? 'Bật lại camera để phát tiếp.' : 'Đang chờ hình từ shop…') : mine ? 'Bật camera, xem thử, rồi bấm phát.' : `Shop lên sóng ${when(l.starts_at)}`}</p>{mine && status !== 'ended' && <button className="btn sun" onClick={openCam}>Bật camera</button>}</div>}
-      <div className="screen-top"><span className={status === 'live' ? 'live-tag' : 'live-tag idle'}>{status === 'live' ? 'Đang live' : status === 'ended' ? 'Đã tắt' : 'Chưa phát'}</span><span>{viewers} người xem</span></div>
+      {l.warning && <p className="live-warning"><b>Cảnh báo:</b> {l.warning}</p>}<div className="screen-top"><span className={status === 'live' ? 'live-tag' : 'live-tag idle'}>{status === 'live' ? 'Đang live' : status === 'ended' ? 'Đã tắt' : 'Chưa phát'}</span><span>{viewers} người xem</span></div>
       {!mine && watching && muted && <button className="unmute" onClick={() => setMuted(false)}><Volume2 size={20} />Bật tiếng</button>}
       {pin && <div className="pinned"><span className="thumb"><Pic p={pin} /></span><span><b>{pin.name}</b><span>{vnd(pin.price)}</span></span>{!mine && <button className="btn sun" onClick={() => setBuying(pin.id)}>Chốt</button>}</div>}
       {mine && cam && <div className="host-bar"><button className="icon" aria-pressed={on.mic} aria-label="Micro" onClick={() => toggle('mic')}>{on.mic ? <Mic /> : <MicOff />}</button><button className="icon" aria-pressed={on.video} aria-label="Camera" onClick={() => toggle('video')}>{on.video ? <Video /> : <VideoOff />}</button>{status === 'live' ? <Sure className="btn danger" onSure={() => send({ t: 'end' })}>Tắt live</Sure> : <button className="btn sun" onClick={() => send({ t: 'start' })}>Bắt đầu phát</button>}</div>}
       <div className="pops" aria-hidden="true">{pops.map((p) => <Heart key={p} style={{ '--x': `${(p * 37) % 50}px` } as any} />)}</div>
     </div>
-    <section className="live-chat" aria-label="Bình luận"><header><h1>{l.title}</h1><p>{l.shop_name}</p></header><Err>{err}</Err>
+    <section className="live-chat" aria-label="Bình luận"><header><h1>{l.title}</h1><p>{l.shop_name}</p>{!mine && <Report kind="live" target={l.id} label={l.title} text="Phản ánh phiên live" />}</header><Err>{err}</Err>
       <ul ref={log} aria-live="polite">{!chat.length && <li className="muted">Chưa có bình luận. Hỏi shop về size, giá, giao hàng ở đây.</li>}{chat.map((c) => <li key={c.id} className={c.order ? 'order' : c.host ? 'host' : ''}>{!c.order && <b>{c.name}{c.host && ' (chủ shop)'}</b>} {c.text}</li>)}</ul>
       <form onSubmit={say}><input aria-label="Bình luận" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} placeholder={me.user ? 'Viết bình luận' : 'Đăng nhập để bình luận'} disabled={!me.user} /><button className="icon" aria-label="Gửi bình luận" disabled={!text.trim()}><Send size={20} /></button><button type="button" className="icon heart" aria-label={`Thả tim, đã có ${hearts}`} onClick={() => send({ t: 'heart' })}><Heart size={20} />{hearts}</button></form></section>
     <section className="live-goods"><h2>{mine ? 'Ghim món đang nói tới' : 'Hàng trong live'}</h2>

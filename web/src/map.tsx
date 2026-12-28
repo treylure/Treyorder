@@ -5,6 +5,7 @@ import { api, date, DEMO, img, refreshAll, useApp, useData, type Row } from './l
 import { AREAS, directions, far, GROUPS, meters, norm, onGoogle, sample, score, telText, useArea, type Go, type Place } from './places.ts'
 import { Empty, Err, Field, Load, ProductCard, ShopFront, StarInput, StarRow, Stars, uploadImage, useAct, useTitle } from './ui.tsx'
 import { findPath, type Mode, type Path } from './route.ts'
+import { AdminReports, Report } from './legal.tsx'
 import { SIGHTS } from './trip.tsx'
 import type { Box } from './map-view.tsx'
 
@@ -24,7 +25,7 @@ export function Explore() {
   const shops: Row[] = useMemo(() => over.data?.shops ?? [], [over.data])
   const byPlace = useMemo(() => new Map(shops.filter((s) => s.place_id).map((s) => [s.place_id, s])), [shops])
   // Quán đã có chủ thì cộng cả sao của khách mua hàng trên Treyorder
-  const places = useMemo(() => (q.data?.places ?? []).filter((p) => !group || p.group === group).map((p) => {
+  const places = useMemo(() => (q.data?.places ?? []).filter((p) => (!group || p.group === group) && !over.data?.hidden.includes(p.id)).map((p) => {
     const a = over.data?.ratings[p.id], s = byPlace.get(p.id), n = (a?.n ?? 0) + (s?.rating_count ?? 0)
     return n ? { ...p, rate: { n, avg: ((a?.avg ?? 0) * (a?.n ?? 0) + (s?.rating ?? 0) * (s?.rating_count ?? 0)) / n } } : p
   }), [q.data, over.data, byPlace, group])
@@ -121,7 +122,8 @@ function Detail({ area, p, s, dest, back, photo, way }: { area: string; p: Place
     {p && <p className="map-links"><a href={onGoogle(`${p.name} ${addr} ${AREAS[area].name}`)} target="_blank" rel="noreferrer">Xem đánh giá trên Google Maps</a>{p.fb && <a href={'https://www.facebook.com/' + p.fb} target="_blank" rel="noreferrer">Trang Facebook</a>}{p.web && <a href={p.web} target="_blank" rel="noreferrer">Trang web</a>}</p>}
     {s ? <section><h3>Đang bán</h3><Load q={shop}>{(d) => <div className="products">{d.products.slice(0, 6).map((x: Row) => <ProductCard key={x.id} p={x} />)}</div>}</Load></section> : <Claim area={area} p={p!} claim={q.data?.claim} />}
     {p && <section><h3>Khách đã ghé nói gì</h3><RateForm area={area} p={p} mine={reviews.find((r) => r.mine)} />
-      <Load q={q}>{() => reviews.length ? <ul className="reviews">{reviews.map((r, i) => <li key={i}><p><b>{r.name}</b> <StarRow n={r.stars} /> <span className="muted">{date(r.created_at)}</span></p>{r.body && <p>{r.body}</p>}{r.image && <img className="review-pic" src={img(r.image)} alt={`Ảnh ${r.name} gửi`} loading="lazy" />}</li>)}</ul> : <p className="muted">Chưa có nhận xét nào.</p>}</Load></section>}
+      <Load q={q}>{() => reviews.length ? <ul className="reviews">{reviews.map((r, i) => <li key={i}><p><b>{r.name}</b> <StarRow n={r.stars} /> <span className="muted">{date(r.created_at)}</span></p>{r.body && <p>{r.body}</p>}{r.image && <img className="review-pic" src={img(r.image)} alt={`Ảnh ${r.name} gửi`} loading="lazy" />}{!r.mine && <Report kind="photo" target={r.id} label={`Nhận xét của ${r.name} ở ${p.name}`} />}</li>)}</ul> : <p className="muted">Chưa có nhận xét nào.</p>}</Load></section>}
+    {p && <Report kind="place" target={p.id} label={p.name} text="Báo sai, yêu cầu gỡ" />}
   </article>
 }
 
@@ -195,10 +197,20 @@ export function ShopPin() {
 
 /** Quản trị sàn duyệt yêu cầu nhận quán */
 export function Approve() {
-  useTitle('Duyệt chủ quán')
-  const { me, toast } = useApp(), q = useData(me.admin ? '/admin/claims' : null), { busy, error, act } = useAct()
+  useTitle('Quản trị sàn')
+  const { me } = useApp(), [tab, setTab] = useState('hang')
   if (!me.admin) return <main className="wrap page"><Empty title="Trang này dành cho quản trị sàn"><Link className="btn" to="/">Về trang chủ</Link></Empty></main>
+  return <main className="wrap page narrow"><h1>Quản trị sàn</h1><p className="chips" role="group" aria-label="Việc cần làm">{[['hang', 'Hàng chờ duyệt'], ['quan', 'Nhận quán'], ['phan-anh', 'Phản ánh']].map(([k, n]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</p>{tab === 'hang' ? <Goods /> : tab === 'quan' ? <Claims /> : <AdminReports />}</main>
+}
+function Goods() {
+  const q = useData('/admin/goods'), { toast } = useApp(), { busy, error, act } = useAct()
+  const decide = (id: number, ok: boolean) => act(async () => { await api('/admin/goods/' + id, { ok }); toast(ok ? 'Đã duyệt, hàng hiện ở quầy' : 'Đã từ chối'); refreshAll() })
+  return <><p className="lead">Hàng mới hoặc vừa đổi tên, mô tả, ảnh. Từ chối hàng cấm, hàng giả, hàng dùng nhãn hiệu trái phép.</p><Err>{error}</Err>
+    <Load q={q}>{(l) => l.length ? <ul className="orders goods-wait">{l.map((p: Row) => <li key={p.id}>{p.image && <img src={img(p.image)} alt="" />}<header><b>{p.name}</b><span className="num">{Number(p.price ?? 0).toLocaleString('vi-VN')}đ</span></header><p className="muted">{p.category}. Shop <Link to={`/s/${p.slug}`}>{p.shop_name}</Link></p><p>{p.description}</p><footer><span /><button className="btn quiet" disabled={busy} onClick={() => decide(p.id, false)}>Từ chối</button><button className="btn" disabled={busy} onClick={() => decide(p.id, true)}>Duyệt</button></footer></li>)}</ul> : <Empty title="Không có hàng nào chờ duyệt" />}</Load></>
+}
+function Claims() {
+  const { toast } = useApp(), q = useData('/admin/claims'), { busy, error, act } = useAct()
   const decide = (id: number, ok: boolean) => act(async () => { await api('/admin/claims/' + id, { ok }); toast(ok ? 'Đã duyệt, shop hiện trên bản đồ' : 'Đã từ chối'); refreshAll() })
-  return <main className="wrap page narrow"><h1>Duyệt chủ quán</h1><p className="lead">Gọi số đang ghi của quán và hỏi mã. Đúng mã mới duyệt.</p><Err>{error}</Err>
-    <Load q={q}>{(l) => l.length ? <ul className="orders">{l.map((c: Row) => <li key={c.id}><header><b>{c.place_name}</b><span className="code">Mã {c.code}</span></header><p>{c.address}</p><p>Gọi <a href={'tel:' + c.tel}>{telText(c.tel)}</a></p><p className="muted">Shop xin nhận: <Link to={`/s/${c.slug}`}>{c.shop_name}</Link>, {c.owner}, {telText(c.phone)}</p><footer><span /><button className="btn quiet" disabled={busy} onClick={() => decide(c.id, false)}>Từ chối</button><button className="btn" disabled={busy} onClick={() => decide(c.id, true)}>Đúng mã, duyệt</button></footer></li>)}</ul> : <Empty title="Không có yêu cầu nào đang chờ" />}</Load></main>
+  return <><p className="lead">Gọi số đang ghi của quán và hỏi mã. Đúng mã mới duyệt.</p><Err>{error}</Err>
+    <Load q={q}>{(l) => l.length ? <ul className="orders">{l.map((c: Row) => <li key={c.id}><header><b>{c.place_name}</b><span className="code">Mã {c.code}</span></header><p>{c.address}</p><p>Gọi <a href={'tel:' + c.tel}>{telText(c.tel)}</a></p><p className="muted">Shop xin nhận: <Link to={`/s/${c.slug}`}>{c.shop_name}</Link>, {c.owner}, {telText(c.phone)}</p><footer><span /><button className="btn quiet" disabled={busy} onClick={() => decide(c.id, false)}>Từ chối</button><button className="btn" disabled={busy} onClick={() => decide(c.id, true)}>Đúng mã, duyệt</button></footer></li>)}</ul> : <Empty title="Không có yêu cầu nào đang chờ" />}</Load></>
 }

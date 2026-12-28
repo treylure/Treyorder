@@ -11,7 +11,8 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { all, DATA_DIR, get, run, type Row } from './db.ts'
 import * as c from './core.ts'
 import * as places from './places.ts'
-import { news } from './news.ts'
+import { news, newsOn } from './news.ts'
+import * as law from './legal.ts'
 import * as agents from './agents.ts'
 import { announceOrder, endLive } from './live.ts'
 import { Fail } from './core.ts'
@@ -72,7 +73,7 @@ const cartCount = (sid: string) => get('SELECT COALESCE(SUM(qty),0) AS n FROM ca
 const ICE = (() => { try { return JSON.parse(process.env.ICE_SERVERS || '[]') } catch { console.error('ICE_SERVERS không phải JSON hợp lệ'); return [] } })()
 api.get('/me', (ctx) => {
   const user = ctx.get('user'), shop = c.shopOf(user?.id ?? null) ?? null
-  return ctx.json({ user, shop, cart: cartCount(ctx.get('sid')), agents: agents.listAgents(), llm: agents.llm.key ? agents.llm.model : null, ice: ICE, admin: places.isAdmin(user), demo: !!get("SELECT 1 FROM users WHERE phone='0900000001' AND name='Cô Sáu'") })
+  return ctx.json({ user, shop, cart: cartCount(ctx.get('sid')), agents: agents.listAgents(), llm: agents.llm.key ? agents.llm.model : null, ice: ICE, admin: places.isAdmin(user), news: newsOn(), demo: !!get("SELECT 1 FROM users WHERE phone='0900000001' AND name='Cô Sáu'") })
 })
 api.post('/register', async (ctx) => { limit('reg:' + ctx.get('sid'), 10, 36e5); newSession(ctx, c.register(await json(ctx)), ctx.get('sid')); return ctx.json(ok) })
 api.post('/login', async (ctx) => { const b = await json(ctx); limit('login:' + String(b.phone).slice(0, 20), 8, 10 * 6e4); newSession(ctx, c.login(b), ctx.get('sid')); return ctx.json(ok) })
@@ -83,7 +84,7 @@ api.get('/home', (ctx) => ctx.json({ shops: c.shops().map((s) => ({ ...s, goods:
 api.get('/search', (ctx) => ctx.json(c.search({ q: ctx.req.query('q')?.slice(0, 100), kind: ctx.req.query('kind'), max: Number(ctx.req.query('max')) || undefined, sort: ctx.req.query('sort') })))
 api.get('/shops/:slug', (ctx) => {
   const s = c.shopBySlug(ctx.req.param('slug'))
-  if (!s) throw new Fail('Không tìm thấy shop này', 404)
+  if (!s || s.closed) throw new Fail('Không tìm thấy shop này', 404)
   return ctx.json({ shop: s, products: c.productsOfShop(s.id), vouchers: c.vouchers(s.id).filter((v) => v.shop_id), lives: c.lives().filter((l) => l.shop_id === s.id) })
 })
 api.get('/products/:id', (ctx) => { const p = c.product(idOf(ctx)); return ctx.json({ product: p, shop: c.shopBySlug(p.shop_slug), reviews: c.reviewsOfProduct(p.id), vouchers: c.vouchers(p.shop_id) }) })
@@ -98,6 +99,15 @@ api.post('/reviews', async (ctx) => { c.review(need(ctx).id, await json(ctx)); r
 
 api.get('/news', async (ctx) => ctx.json(await news()))
 
+/* ---------- pháp lý ---------- */
+api.get('/legal', (ctx) => ctx.json({ ...law.operator(), llm: agents.llm.key ? agents.llm.model : '' }))
+api.put('/account', async (ctx) => { law.updateMe(need(ctx).id, await json(ctx)); return ctx.json(ok) })
+api.get('/account/data', (ctx) => ctx.json(law.exportMe(need(ctx).id)))
+api.post('/account/delete', async (ctx) => { const u = need(ctx); limit('xoa:' + u.id, 8, 10 * 6e4); law.deleteMe(u.id, (await json(ctx)).password); newSession(ctx, null); return ctx.json(ok) })
+api.get('/reports', (ctx) => ctx.json(law.myReports(need(ctx).id)))
+api.get('/reports/:code', (ctx) => { limit('tra-ma:' + ctx.get('sid'), 20, 10 * 6e4); return ctx.json(law.reportByCode(ctx.req.param('code'))) })
+api.post('/reports', async (ctx) => { const u = ctx.get('user'); limit('phan-anh:' + (u?.id ?? ctx.get('sid')), 10, 36e5); if (!u) limit('phan-anh:khach', 200, 36e5); return ctx.json(law.report(u, await json(ctx))) })
+
 /* ---------- bản đồ ---------- */
 const areaIn = (ctx: C) => places.areaOf(ctx.req.param('area'))
 api.get('/places/:area', (ctx) => ctx.json(places.overlay(areaIn(ctx))))
@@ -110,6 +120,11 @@ const admin = (ctx: C) => { if (!places.isAdmin(need(ctx))) throw new Fail('Ch�
 api.get('/admin/claims', (ctx) => { admin(ctx); return ctx.json(places.claims()) })
 api.post('/admin/claims/:id', async (ctx) => { admin(ctx); places.decide(idOf(ctx), (await json(ctx)).ok === true); return ctx.json(ok) })
 
+api.get('/admin/goods', (ctx) => { admin(ctx); return ctx.json(law.pendingGoods()) })
+api.post('/admin/goods/:id', async (ctx) => { admin(ctx); law.decideGood(idOf(ctx), (await json(ctx)).ok === true); return ctx.json(ok) })
+api.get('/admin/reports', (ctx) => { admin(ctx); return ctx.json(law.reports()) })
+api.post('/admin/reports/:id', async (ctx) => { admin(ctx); law.settle(idOf(ctx), await json(ctx)); return ctx.json(ok) })
+
 /* ---------- livestream ---------- */
 api.get('/lives', (ctx) => ctx.json(c.lives()))
 api.get('/lives/:id', (ctx) => { const { owner_id, ...l } = c.live(idOf(ctx)); return ctx.json({ live: l, mine: owner_id === ctx.get('user')?.id, products: c.productsOfShop(l.shop_id), vouchers: c.vouchers(l.shop_id).filter((v) => v.shop_id) }) })
@@ -118,6 +133,7 @@ api.get('/lives/:id', (ctx) => { const { owner_id, ...l } = c.live(idOf(ctx)); r
 api.post('/shop', async (ctx) => ctx.json(c.openShop(need(ctx).id, await json(ctx))))
 api.put('/shop', async (ctx) => { c.updateShop(myShop(ctx).id, await json(ctx)); return ctx.json(ok) })
 api.get('/shop/stats', (ctx) => ctx.json(c.stats(myShop(ctx).id, 7)))
+api.get('/shop/data', (ctx) => ctx.json(law.exportShop(myShop(ctx).id)))
 api.get('/shop/orders', (ctx) => ctx.json(c.ordersOfShop(myShop(ctx).id)))
 api.post('/shop/orders/:id', async (ctx) => { c.moveOrder(idOf(ctx), String((await json(ctx)).status), { shopId: myShop(ctx).id }); return ctx.json(ok) })
 api.get('/shop/products', (ctx) => ctx.json(c.productsOfShop(myShop(ctx).id, true)))

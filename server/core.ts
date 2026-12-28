@@ -38,7 +38,7 @@ const phoneOf = (v: unknown) => {
 }
 
 /* ---------- tài khoản ---------- */
-const hash = (pw: string, salt = randomBytes(16).toString('hex')) => `${salt}:${scryptSync(pw, salt, 32).toString('hex')}`
+export const hash = (pw: string, salt = randomBytes(16).toString('hex')) => `${salt}:${scryptSync(pw, salt, 32).toString('hex')}`
 const check = (pw: string, stored: string) => {
   const [salt, h] = stored.split(':')
   return timingSafeEqual(scryptSync(pw, salt, 32), Buffer.from(h, 'hex'))
@@ -48,9 +48,11 @@ export function register(b: Row): number {
   const name = str(b.name, 'tên', 60)
   const pass = str(b.password, 'mật khẩu', 100)
   if (pass.length < 8) throw new Fail('Mật khẩu cần ít nhất 8 ký tự')
+  if (b.agree !== true) throw new Fail('Bạn cần đọc và đồng ý quy chế, chính sách bảo mật trước khi tạo tài khoản')
   if (get('SELECT 1 FROM users WHERE phone=?', phone)) throw new Fail('Số điện thoại này đã có tài khoản, hãy đăng nhập', 409)
-  return run('INSERT INTO users (phone,name,pass,created_at) VALUES (?,?,?,?)', phone, name, hash(pass), Date.now()).id
+  return run('INSERT INTO users (phone,name,pass,created_at,agreed_at) VALUES (?,?,?,?,?)', phone, name, hash(pass), Date.now(), Date.now()).id
 }
+export const checkPassword = (id: number, pw: string) => { const u = get('SELECT pass FROM users WHERE id=?', id); return !!u && check(pw, u.pass) }
 const dummy = hash('khong-ai-dung')
 export function login(b: Row): number {
   const phone = phoneOf(b.phone)
@@ -71,7 +73,7 @@ const SHOP_SELECT = `SELECT s.*,
   (SELECT COUNT(*) FROM reviews r JOIN products p ON p.id=r.product_id WHERE p.shop_id=s.id) AS rating_count,
   (SELECT id FROM lives l WHERE l.shop_id=s.id AND l.status='live') AS live_id
   FROM shops s`
-export const shops = () => all(`${SHOP_SELECT} ORDER BY live_id IS NULL, s.is_open DESC, s.id`)
+export const shops = () => all(`${SHOP_SELECT} WHERE s.closed=0 ORDER BY live_id IS NULL, s.is_open DESC, s.id`)
 export const shopBySlug = (slug: string) => get(`${SHOP_SELECT} WHERE s.slug=?`, slug)
 export const shopOf = (userId: number | null) => (userId ? get(`${SHOP_SELECT} WHERE s.owner_id=?`, userId) : undefined)
 
@@ -81,12 +83,15 @@ export function imageOf(v: unknown) {
   if (s && !/^\/(uploads\/[a-f0-9]{32}\.(png|jpg|webp)|photos\/[a-z-]+\.webp)$/.test(s)) throw new Fail('Ảnh không hợp lệ')
   return s
 }
+const taxOf = (v: unknown) => { const t = String(v ?? '').trim(); if (t && !/^\d{10}(-?\d{3})?$|^\d{12}$/.test(t)) throw new Fail('Mã số thuế gồm 10, 12 hoặc 13 số'); return t }
 function shopFields(b: Row) {
   return [
     str(b.name, 'tên shop', 40), oneOf(b.kind, 'Ngành hàng', KINDS), str(b.slogan ?? '', 'câu giới thiệu', 90, 0),
     str(b.address ?? '', 'địa chỉ', 160, 0), str(b.hours ?? '', 'giờ mở cửa', 40, 0),
     color(b.sign_bg), color(b.sign_fg), oneOf(b.sign_font, 'Kiểu chữ', FONTS),
     int(b.ship_fee ?? 15000, 'Phí giao hàng', 0, 1_000_000), int(b.free_ship_min ?? 0, 'Mức miễn phí giao', 0, 100_000_000), imageOf(b.cover), imageOf(b.logo),
+    // Pháp luật buộc công khai người bán là ai, ở đâu
+    str(b.legal_name, 'tên hộ kinh doanh hoặc họ tên người bán', 120), str(b.legal_address, 'địa chỉ đăng ký', 200), taxOf(b.tax_code), str(b.lead, 'thời gian giao hàng', 60),
   ]
 }
 export function openShop(userId: number, b: Row) {
@@ -95,12 +100,12 @@ export function openShop(userId: number, b: Row) {
   const base = norm(String(f[0])).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'shop'
   let slug = base
   for (let i = 2; get('SELECT 1 FROM shops WHERE slug=?', slug); i++) slug = `${base}-${i}`
-  run(`INSERT INTO shops (name,kind,slogan,address,hours,sign_bg,sign_fg,sign_font,ship_fee,free_ship_min,cover,logo,owner_id,slug,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...f, userId, slug, Date.now())
+  run(`INSERT INTO shops (name,kind,slogan,address,hours,sign_bg,sign_fg,sign_font,ship_fee,free_ship_min,cover,logo,legal_name,legal_address,tax_code,lead,owner_id,slug,created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...f, userId, slug, Date.now())
   return shopOf(userId)!
 }
 export function updateShop(shopId: number, b: Row) {
-  run(`UPDATE shops SET name=?,kind=?,slogan=?,address=?,hours=?,sign_bg=?,sign_fg=?,sign_font=?,ship_fee=?,free_ship_min=?,cover=?,logo=?,is_open=? WHERE id=?`,
+  run(`UPDATE shops SET name=?,kind=?,slogan=?,address=?,hours=?,sign_bg=?,sign_fg=?,sign_font=?,ship_fee=?,free_ship_min=?,cover=?,logo=?,legal_name=?,legal_address=?,tax_code=?,lead=?,is_open=? WHERE id=?`,
     ...shopFields(b), b.is_open ? 1 : 0, shopId)
 }
 
@@ -117,9 +122,9 @@ const variantsOf = (id: number) => all('SELECT id,name,price,stock FROM variants
 const withVariants = (p: Row) => ({ ...p, variants: variantsOf(p.id) }) as Row
 
 export const productsOfShop = (shopId: number, includeHidden = false) =>
-  all(`${PRODUCT_SELECT} WHERE p.shop_id=? ${includeHidden ? '' : 'AND p.active=1'} ORDER BY p.id`, shopId).map(withVariants)
+  all(`${PRODUCT_SELECT} WHERE p.shop_id=? ${includeHidden ? '' : "AND p.active=1 AND p.review='ok'"} ORDER BY p.id`, shopId).map(withVariants)
 export function product(id: number) {
-  const p = get(`${PRODUCT_SELECT} WHERE p.id=? AND p.active=1`, id)
+  const p = get(`${PRODUCT_SELECT} WHERE p.id=? AND p.active=1 AND p.review='ok'`, id)
   if (!p) throw new Fail('Không tìm thấy sản phẩm này', 404)
   return withVariants(p)
 }
@@ -128,7 +133,7 @@ const STOP = new Set('toi minh em anh chi ban cho lay mua dat them tim kiem muon
 export const words = (q: string) =>
   norm(q).replace(/\d+\s*(k|nghin|ngan|dong|d|kg|cm)\b|1m\d+/g, ' ').split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w) && !/^\d+$/.test(w))
 export function search(o: { q?: string; kind?: string; max?: number; sort?: string } = {}) {
-  let list = all(`${PRODUCT_SELECT} WHERE p.active=1`).filter((p) => p.price != null)
+  let list = all(`${PRODUCT_SELECT} WHERE p.active=1 AND p.review='ok'`).filter((p) => p.price != null)
   if (o.kind) list = list.filter((p) => p.shop_kind === o.kind)
   if (o.max) list = list.filter((p) => p.price <= o.max!)
   const ws = words(o.q ?? '')
@@ -147,10 +152,19 @@ export function search(o: { q?: string; kind?: string; max?: number; sort?: stri
   return list.map(withVariants)
 }
 
+// Lọc trước khi hiện; quản trị còn xem lại từng món. Thêm từ khoá theo khuyến cáo của cơ quan quản lý qua BANNED_WORDS
+const BANNED = ['thuoc la', 'thuoc lao', 'xi ga', 'vape', 'pod chill', 'ma tuy', 'can sa', 'thuoc lac', 'bong cuoi', 'shisha', 'phao no', 'phao hoa no', 'thuoc no', 'khau sung', 'sung san', 'sung hoi', 'dan duoc', 'dao gam', 'kiem nhat', 'nga voi', 'sung te giac', 'vay te te', 'thuoc ke don', 'thuoc khang sinh', 'thuoc pha thai', 'tien gia', 'super fake', 'hang fake', 'hang nhai', 'rep 1:1', ...(process.env.BANNED_WORDS ?? '').split(',').map(norm).filter(Boolean)]
+export function checkGoods(text: string) {
+  const t = ` ${norm(text).replace(/[^a-z0-9:]+/g, ' ')} `, bad = BANNED.find((w) => t.includes(` ${w} `))
+  if (bad) throw new Fail(`Mặt hàng này có từ "${bad}", thuộc nhóm hàng cấm, hàng giả hoặc cần giấy phép riêng nên không đăng được. Nếu bị chặn nhầm, gửi phản ánh cho sàn`)
+}
+/** Có quản trị thì hàng mới phải được duyệt rồi mới hiện */
+const PREVIEW = !!process.env.ADMIN_PHONES
 export function saveProduct(shopId: number, b: Row, id?: number): number {
   const name = str(b.name, 'tên sản phẩm', 80), category = str(b.category, 'nhóm hàng', 40)
   const description = str(b.description ?? '', 'mô tả', 1500, 0)
   const image = imageOf(b.image)
+  checkGoods(`${name} ${category} ${description}`)
   if (!Array.isArray(b.variants) || !b.variants.length) throw new Fail('Cần ít nhất một phân loại có giá')
   if (b.variants.length > 30) throw new Fail('Tối đa 30 phân loại')
   const vs = b.variants.map((v: Row) => ({
@@ -159,11 +173,14 @@ export function saveProduct(shopId: number, b: Row, id?: number): number {
   }))
   return tx(() => {
     if (id) {
+      // Đổi tên, mô tả hay ảnh thì quản trị xem lại; chỉ đổi giá, tồn kho thì không
+      const old = get('SELECT name,category,description,image FROM products WHERE id=? AND shop_id=?', id, shopId)
+      if (PREVIEW && old && (old.name !== name || old.category !== category || old.description !== description || old.image !== image)) run("UPDATE products SET review='wait' WHERE id=?", id)
       if (!run('UPDATE products SET name=?,category=?,description=?,image=?,active=? WHERE id=? AND shop_id=?',
         name, category, description, image, b.active === false || b.active === 0 ? 0 : 1, id, shopId).changes) throw new Fail('Không tìm thấy sản phẩm', 404)
     } else {
-      id = run('INSERT INTO products (shop_id,name,category,description,image,created_at) VALUES (?,?,?,?,?,?)',
-        shopId, name, category, description, image, Date.now()).id
+      id = run('INSERT INTO products (shop_id,name,category,description,image,review,created_at) VALUES (?,?,?,?,?,?,?)',
+        shopId, name, category, description, image, PREVIEW ? 'wait' : 'ok', Date.now()).id
     }
     run('UPDATE variants SET active=0 WHERE product_id=?', id)
     for (const v of vs) {
@@ -202,7 +219,7 @@ export function voucherInput(b: Row) {
   if (!/^[A-Z0-9]{4,16}$/.test(code)) throw new Fail('Mã gồm 4 đến 16 chữ cái không dấu hoặc số')
   return {
     code, kind,
-    value: kind === 'ship' ? 0 : kind === 'percent' ? int(b.value, 'Phần trăm giảm', 1, 90) : int(b.value, 'Số tiền giảm', 1000, 10_000_000),
+    value: kind === 'ship' ? 0 : kind === 'percent' ? int(b.value, 'Phần trăm giảm', 1, 50) : int(b.value, 'Số tiền giảm', 1000, 10_000_000),
     max_discount: int(b.max_discount ?? 0, 'Giảm tối đa', 0, 10_000_000), min_spend: int(b.min_spend ?? 0, 'Đơn tối thiểu', 0, 100_000_000),
     quantity: int(b.quantity ?? 50, 'Số lượng', 1, 100_000), live_only: b.live_only ? 1 : 0, days: int(b.days ?? 7, 'Số ngày', 1, 365),
   }
@@ -224,7 +241,8 @@ function applyVoucher(v: Row, o: { shopId: number; subtotal: number; ship: numbe
   if (v.kind === 'ship') return o.ship > 0 ? { ok: true, discount: o.ship, reason: '' } : no('Đơn này đã miễn phí giao')
   let d = v.kind === 'percent' ? Math.floor((o.subtotal * v.value) / 100) : v.value
   if (v.max_discount) d = Math.min(d, v.max_discount)
-  return { ok: true, discount: Math.min(d, o.subtotal), reason: '' }
+  // Mức giảm khuyến mại không quá 50% giá hàng (Nghị định 81/2018/NĐ-CP)
+  return { ok: true, discount: Math.min(d, Math.floor(o.subtotal / 2)), reason: '' }
 }
 
 /* ---------- giỏ hàng và đặt đơn ---------- */
@@ -232,7 +250,7 @@ export function addToCart(sid: string, b: Row) {
   const vid = int(b.variant_id, 'Mã phân loại', 1, 1e12), qty = int(b.qty ?? 1, 'Số lượng', 1, 999)
   const note = str(b.note ?? '', 'ghi chú', 120, 0)
   const v = get(`SELECT v.stock, v.name, p.name AS product_name, s.id AS shop_id, s.name AS shop_name, s.is_open FROM variants v JOIN products p ON p.id=v.product_id JOIN shops s ON s.id=p.shop_id
-    WHERE v.id=? AND v.active=1 AND p.active=1`, vid)
+    WHERE v.id=? AND v.active=1 AND p.active=1 AND p.review='ok'`, vid)
   if (!v) throw new Fail('Sản phẩm này không còn bán', 404)
   if (!v.is_open) throw new Fail(`${v.shop_name} đang đóng cửa`, 409)
   const had = get('SELECT COALESCE(SUM(qty),0) AS n FROM cart WHERE sid=? AND variant_id=?', sid, vid)!.n
@@ -252,8 +270,8 @@ export function setCartQty(sid: string, id: number, qty: number) {
 
 export function quote(sid: string, userId: number | null, codes: Record<string, string> = {}) {
   const rows = all(`SELECT c.id,c.qty,c.note,c.live_id,v.id AS variant_id,v.name AS variant_name,v.price,v.stock,v.active AS v_active,
-      p.id AS product_id,p.name AS product_name,p.art,p.image,p.active AS p_active,
-      s.id AS shop_id,s.name AS shop_name,s.slug AS shop_slug,s.ship_fee,s.free_ship_min,s.is_open
+      p.id AS product_id,p.name AS product_name,p.art,p.image,(p.active=1 AND p.review='ok') AS p_active,
+      s.id AS shop_id,s.name AS shop_name,s.slug AS shop_slug,s.ship_fee,s.free_ship_min,s.is_open,s.lead,s.legal_name
     FROM cart c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id JOIN shops s ON s.id=p.shop_id WHERE c.sid=? ORDER BY s.id,c.id`, sid)
   const byShop = new Map<number, Row[]>()
   for (const r of rows) byShop.set(r.shop_id, [...(byShop.get(r.shop_id) ?? []), r])
@@ -276,7 +294,7 @@ export function quote(sid: string, userId: number | null, codes: Record<string, 
     }
     const problem = !s.is_open ? 'Shop đang đóng cửa'
       : items.map((i) => !i.v_active || !i.p_active ? `${i.product_name} không còn bán` : i.stock < i.qty ? `${i.product_name} chỉ còn ${i.stock}` : '').find(Boolean) ?? ''
-    return { shop_id: s.shop_id, shop_name: s.shop_name, shop_slug: s.shop_slug, items, subtotal, ship, discount, total: subtotal + ship - discount, voucher, voucherError, options, problem }
+    return { shop_id: s.shop_id, shop_name: s.shop_name, shop_slug: s.shop_slug, lead: s.lead, legal_name: s.legal_name, items, subtotal, ship, discount, total: subtotal + ship - discount, voucher, voucherError, options, problem }
   })
   return { groups, count: rows.reduce((n, r) => n + r.qty, 0), total: groups.reduce((t, g) => t + g.total, 0) }
 }
@@ -284,6 +302,7 @@ export function quote(sid: string, userId: number | null, codes: Record<string, 
 export function placeOrder(sid: string, userId: number, b: Row) {
   const name = str(b.name, 'tên người nhận', 60), phone = phoneOf(b.phone), address = str(b.address, 'địa chỉ giao hàng', 200)
   const pay = oneOf(b.pay ?? 'cod', 'Cách thanh toán', ['cod', 'transfer'] as const)
+  if (b.agree !== true) throw new Fail('Bạn cần xem lại đơn và đồng ý điều kiện mua bán trước khi đặt')
   return tx(() => {
     const q = quote(sid, userId, b.vouchers ?? {})
     if (!q.groups.length) throw new Fail('Giỏ hàng đang trống')
@@ -292,8 +311,8 @@ export function placeOrder(sid: string, userId: number, b: Row) {
     // Giá có thể đổi sau lúc khách xem. Không âm thầm thu số tiền khác.
     if (b.expected_total != null && b.expected_total !== q.total) throw new Fail(`Tổng tiền vừa đổi thành ${vnd(q.total)}. Xem lại rồi đặt nhé`, 409)
     const ids = q.groups.map((g) => {
-      const o = run(`INSERT INTO orders (user_id,shop_id,name,phone,address,pay,subtotal,discount,ship,total,voucher_id,live_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        userId, g.shop_id, name, phone, address, pay, g.subtotal, g.discount, g.ship, g.total, g.voucher?.id ?? null, g.items.find((i) => i.live_id)?.live_id ?? null, Date.now()).id
+      const o = run(`INSERT INTO orders (user_id,shop_id,name,phone,address,pay,subtotal,discount,ship,total,voucher_id,live_id,lead,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        userId, g.shop_id, name, phone, address, pay, g.subtotal, g.discount, g.ship, g.total, g.voucher?.id ?? null, g.items.find((i) => i.live_id)?.live_id ?? null, g.lead, Date.now()).id
       for (const i of g.items) {
         if (!run('UPDATE variants SET stock=stock-? WHERE id=? AND stock>=?', i.qty, i.variant_id, i.qty).changes) throw new Fail(`${i.product_name} vừa hết hàng`, 409)
         run('INSERT INTO order_items (order_id,product_id,variant_id,product_name,variant_name,price,qty,note) VALUES (?,?,?,?,?,?,?,?)',
@@ -316,8 +335,8 @@ const withItems = (o: Row) => ({
 }) as Row
 export const ordersOfUser = (uid: number) =>
   all('SELECT o.*, s.name AS shop_name, s.slug AS shop_slug FROM orders o JOIN shops s ON s.id=o.shop_id WHERE o.user_id=? ORDER BY o.id DESC', uid).map(withItems)
-export const ordersOfShop = (shopId: number, status = '') =>
-  all(`SELECT * FROM orders WHERE shop_id=? ${status ? 'AND status=?' : ''} ORDER BY id DESC LIMIT 200`, ...(status ? [shopId, status] : [shopId])).map(withItems)
+export const ordersOfShop = (shopId: number, status = '', max = 200) =>
+  all(`SELECT * FROM orders WHERE shop_id=? ${status ? 'AND status=?' : ''} ORDER BY id DESC LIMIT ?`, ...(status ? [shopId, status, max] : [shopId, max])).map(withItems)
 export function moveOrder(id: number, to: string, who: { userId?: number; shopId?: number }) {
   return tx(() => {
     const o = get('SELECT * FROM orders WHERE id=?', id)
@@ -330,7 +349,7 @@ export function moveOrder(id: number, to: string, who: { userId?: number; shopId
 }
 
 /* ---------- đánh giá ---------- */
-const maskName = (n: string) => n.split(' ').map((w, i, a) => (i === a.length - 1 ? w : w[0] + '.')).join(' ')
+export const maskName = (n: string) => n.split(' ').map((w, i, a) => (i === a.length - 1 ? w : w[0] + '.')).join(' ')
 export const reviewsOfProduct = (pid: number) =>
   all(`SELECT r.id,r.stars,r.body,r.reply,r.created_at,u.name,i.variant_name FROM reviews r JOIN users u ON u.id=r.user_id JOIN order_items i ON i.id=r.order_item_id WHERE r.product_id=? ORDER BY r.id DESC LIMIT 200`, pid)
     .map((r) => ({ ...r, name: maskName(r.name) }))
@@ -384,4 +403,4 @@ export function live(id: number) {
   return l
 }
 export const createLive = (shopId: number, b: Row) =>
-  run('INSERT INTO lives (shop_id,title,starts_at) VALUES (?,?,?)', shopId, str(b.title, 'tên phiên live', 80), int(b.starts_at ?? Date.now(), 'Giờ live', Date.now() - 36e5, Date.now() + 90 * 864e5)).id
+  run('INSERT INTO lives (shop_id,title,warning,starts_at) VALUES (?,?,?,?)', shopId, str(b.title, 'tên phiên live', 80), str(b.warning ?? '', 'cảnh báo', 200, 0), int(b.starts_at ?? Date.now(), 'Giờ live', Date.now() - 36e5, Date.now() + 90 * 864e5)).id

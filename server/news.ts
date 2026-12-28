@@ -43,7 +43,10 @@ export async function pull() {
   return { at: Date.now(), items: rank(got.flat()) }
 }
 let last: { at: number; items: Row[] } | null = null, busy: Promise<void> | null = null, tried = 0
+/** Trang tổng hợp tin phải có giấy phép (Nghị định 147/2024/NĐ-CP), nên máy chủ thật chỉ bật khi đã khai số giấy phép */
+export const newsOn = () => !!process.env.NEWS_LICENSE
 export async function news() {
+  if (!newsOn()) return { at: 0, items: [], off: true }
   if (Date.now() - tried > 10 * 6e4 && !process.env.NEWS_OFF) {
     tried = Date.now()
     busy = pull().then((n) => { if (n.items.length) last = n }).finally(() => { busy = null })
@@ -51,5 +54,6 @@ export async function news() {
   if (!last) await busy
   // Bản xem trên web không gọi được trang báo, nên đọc bản tin đã lấy sẵn
   if (!last || process.env.NEWS_OFF) try { return JSON.parse(await readFile('web/public/news.json', 'utf8')) } catch { return { at: 0, items: [] } }
-  return last
+  // Dẫn lại tin không sớm hơn 1 giờ so với báo gốc
+  return { ...last, items: last.items.filter((x) => x.at < Date.now() - 36e5) }
 }

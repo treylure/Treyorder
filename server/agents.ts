@@ -65,7 +65,7 @@ const TOOLS: Record<string, Tool> = {
       if (bad) throw new Fail(`${bad.shop_name}: ${bad.problem}`, 409)
       const saved = q.groups.reduce((t, g) => t + g.discount, 0)
       return propose(x, 'place_order', { name: a.name || x.user.name, phone: a.phone || x.user.phone, address, pay: 'cod', vouchers, expected_total: q.total },
-        `Đặt ${q.count} món, tổng ${vnd(q.total)}${saved ? ` (đã giảm ${vnd(saved)})` : ''}, trả tiền khi nhận, giao tới ${address}`)
+        `Đặt ${q.count} món: ${q.groups.flatMap((g) => g.items.map((i) => `${i.qty} ${i.product_name} (${i.variant_name})`)).join(', ')}. Tổng ${vnd(q.total)}, gồm phí giao ${vnd(q.groups.reduce((t, g) => t + g.ship, 0))}${saved ? `, đã giảm ${vnd(saved)}` : ''}. Trả tiền khi nhận, giao tới ${address}. ${q.groups.map((g) => `${g.shop_name} giao trong: ${g.lead || 'shop báo khi nhận đơn'}`).join('. ')}. Bấm xác nhận là bạn đồng ý điều kiện mua bán, đổi trả của sàn.`)
     },
   },
   my_orders: { description: 'Đơn gần đây của khách', params: {}, run: (_, x) => { if (!x.user) throw new Fail('Bạn đăng nhập để xem đơn nhé', 401); return c.ordersOfUser(x.user.id).slice(0, 5).map((o) => ({ ma_don: o.id, shop: o.shop_name, trang_thai: o.status_text, tong: o.total, mon: o.items.map((i: Row) => `${i.qty} ${i.product_name}`) })) } },
@@ -141,7 +141,7 @@ export function confirm(id: string, user: Row, shop?: Row) {
   const p = JSON.parse(a.payload)
   const s = () => { if (!shop) throw new Fail('Bạn chưa mở shop', 403); return shop.id as number }
   let text = '', orders: number[] | undefined
-  if (a.kind === 'place_order') { const r = c.placeOrder(a.sid, user.id, p); orders = r.ids; text = `Đã đặt đơn ${r.ids.map((i) => '#' + i).join(', ')}, tổng ${vnd(r.total)}.` }
+  if (a.kind === 'place_order') { const r = c.placeOrder(a.sid, user.id, { ...p, agree: true }); orders = r.ids; text = `Đã đặt đơn ${r.ids.map((i) => '#' + i).join(', ')}, tổng ${vnd(r.total)}.` }
   else if (a.kind === 'stock') { const v = c.ownVariant(s(), p.variant_id); run('UPDATE variants SET stock=? WHERE id=?', p.stock, v.id); text = `Đã đổi tồn kho ${v.product_name} thành ${p.stock}.` }
   else if (a.kind === 'price') { const v = c.ownVariant(s(), p.variant_id); run('UPDATE variants SET price=? WHERE id=?', p.price, v.id); text = `Đã đổi giá ${v.product_name} thành ${vnd(p.price)}.` }
   else if (a.kind === 'voucher') { c.createVoucher(s(), p); text = `Đã tạo voucher ${String(p.code).toUpperCase()}.` }

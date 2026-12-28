@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { all, get, run, tx, type Row } from './db.ts'
-import { Fail, imageOf, int, oneOf, shops, str } from './core.ts'
+import { Fail, imageOf, int, maskName, oneOf, shops, str } from './core.ts'
 
 export const AREAS = ['hcm', 'hn', 'dn', 'ha', 'dl', 'hue', 'nt', 'ct', 'hp', 'vt'] as const
 type Area = (typeof AREAS)[number]
@@ -19,20 +19,21 @@ const load = (a: Area) => {
 /** Chỉ nhận quán có trong dữ liệu, không tin tên hay số điện thoại do trình duyệt gửi lên */
 async function find(area: Area, id: string) {
   const x = (await load(area)).get(id)
-  if (!x) throw new Fail('Không tìm thấy quán này trên bản đồ', 404)
+  if (!x || get('SELECT 1 FROM hidden_places WHERE place_id=?', id)) throw new Fail('Không tìm thấy quán này trên bản đồ', 404)
   return { id: x[0] as string, name: x[1] as string, address: [x[4], x[5]].filter(Boolean).join(', '), tel: x[6] as string, lng: x[9] as number, lat: x[10] as number }
 }
 
 export const overlay = (area: Area) => ({
   ratings: Object.fromEntries(all('SELECT place_id, COUNT(*) AS n, AVG(stars) AS avg FROM place_reviews WHERE area=? GROUP BY place_id', area).map((r) => [r.place_id, { n: r.n, avg: r.avg }])),
   photos: Object.fromEntries(all("SELECT place_id, image FROM place_reviews WHERE area=? AND image!='' ORDER BY created_at", area).map((r) => [r.place_id, r.image])),
+  hidden: all('SELECT place_id FROM hidden_places').map((r) => r.place_id),
   shops: shops().filter((s) => s.area === area && s.lat !== null),
 })
 
 export async function place(area: Area, id: string, userId: number | null) {
   const p = await find(area, id)
   return {
-    reviews: all('SELECT r.stars, r.body, r.image, r.created_at, u.name, r.user_id=? AS mine FROM place_reviews r JOIN users u ON u.id=r.user_id WHERE r.place_id=? ORDER BY r.created_at DESC LIMIT 50', userId ?? 0, p.id),
+    reviews: all('SELECT r.rowid AS id, r.stars, r.body, r.image, r.created_at, u.name, r.user_id=? AS mine FROM place_reviews r JOIN users u ON u.id=r.user_id WHERE r.place_id=? ORDER BY r.created_at DESC LIMIT 50', userId ?? 0, p.id).map((r) => ({ ...r, name: maskName(r.name) })),
     claim: userId ? get("SELECT c.status, c.code FROM place_claims c JOIN shops s ON s.id=c.shop_id WHERE c.place_id=? AND s.owner_id=? ORDER BY c.id DESC", p.id, userId) ?? null : null,
   }
 }

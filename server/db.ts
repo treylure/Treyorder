@@ -74,6 +74,11 @@ CREATE TABLE IF NOT EXISTS place_claims (
   id INTEGER PRIMARY KEY, place_id TEXT NOT NULL, area TEXT NOT NULL, place_name TEXT NOT NULL, address TEXT NOT NULL, tel TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
   shop_id INTEGER NOT NULL REFERENCES shops(id), code TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL, user_id INTEGER REFERENCES users(id), kind TEXT NOT NULL, target TEXT NOT NULL, label TEXT NOT NULL,
+  reason TEXT NOT NULL, body TEXT NOT NULL, contact TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', reply TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, done_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS hidden_places (place_id TEXT PRIMARY KEY);
 CREATE INDEX IF NOT EXISTS i_products_shop ON products(shop_id);
 CREATE INDEX IF NOT EXISTS i_variants_product ON variants(product_id);
 CREATE INDEX IF NOT EXISTS i_orders_shop ON orders(shop_id, created_at);
@@ -82,9 +87,16 @@ CREATE INDEX IF NOT EXISTS i_reviews_product ON reviews(product_id);
 `)
 
 // Cơ sở dữ liệu tạo từ bản trước chưa có các cột này
-const has = new Set((raw.prepare('PRAGMA table_info(shops)').all() as { name: string }[]).map((c) => c.name))
-for (const [c, type] of [['logo', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT ''"], ['area', 'TEXT'], ['lat', 'REAL'], ['lng', 'REAL'], ['place_id', 'TEXT']]) if (!has.has(c)) raw.exec(`ALTER TABLE shops ADD COLUMN ${c} ${type}`)
-if (!(raw.prepare('PRAGMA table_info(place_reviews)').all() as { name: string }[]).some((c) => c.name === 'image')) raw.exec("ALTER TABLE place_reviews ADD COLUMN image TEXT NOT NULL DEFAULT ''")
+const T0 = "TEXT NOT NULL DEFAULT ''"
+const LATER: Record<string, Record<string, string>> = {
+  shops: { logo: T0, cover: T0, area: 'TEXT', lat: 'REAL', lng: 'REAL', place_id: 'TEXT', legal_name: T0, legal_address: T0, tax_code: T0, lead: T0, closed: 'INTEGER NOT NULL DEFAULT 0' },
+  place_reviews: { image: T0 }, users: { agreed_at: 'INTEGER' }, orders: { lead: T0 }, lives: { warning: T0 },
+  products: { review: "TEXT NOT NULL DEFAULT 'ok'" },
+}
+for (const [t, cols] of Object.entries(LATER)) {
+  const has = new Set((raw.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).map((c) => c.name))
+  for (const [c, type] of Object.entries(cols)) if (!has.has(c)) raw.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${type}`)
+}
 raw.exec('CREATE UNIQUE INDEX IF NOT EXISTS i_shops_place ON shops(place_id)')
 
 export type Row = Record<string, any>

@@ -69,7 +69,7 @@ export function Agent({ side, req, clear }: { side: 'buyer' | 'seller'; req: { t
       {busy && <p className="busy" role="status">{busy}</p>}
     </div>
     <form onSubmit={(e: FormEvent) => { e.preventDefault(); send(text) }}><input ref={input} aria-label="Nhắn trợ lý" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Nhắn như nói chuyện bình thường" disabled={cur === PAGE && (!me.llm || !me.user)} />{busy && cur === PAGE ? <button type="button" aria-label="Dừng" onClick={() => pa.current?.stop()}><Square size={18} /></button> : <button aria-label="Gửi" disabled={!text.trim() || !!busy}><ArrowUp size={20} /></button>}</form>
-    <p className="engine">{me.llm ? `Dùng mô hình ${me.llm}` : 'Đang chạy bằng câu lệnh có sẵn, chưa nối mô hình AI'}</p>
+    <p className="engine">Đây là trợ lý AI, có thể nói sai. {me.llm ? `Dùng mô hình ${me.llm}` : 'Đang chạy bằng câu lệnh có sẵn, chưa nối mô hình AI'}</p>
   </aside>
 }
 function Action({ a }: { a: Row }) {
