@@ -22,6 +22,9 @@ export const join = (...p: string[]) => p.join('/')
 const files: Map<string, string> = ((globalThis as any).demoFiles = new Map())
 export const writeFile = async (path: string, b: Uint8Array) => { files.set('/uploads/' + path.split('/').at(-1), URL.createObjectURL(new Blob([b as BlobPart]))) }
 
+/** Dữ liệu bản đồ nằm cạnh trang web */
+export const readFile = async (path: string) => { const r = await fetch('./' + path.replace('web/public/', '')); if (!r.ok) throw new Error('Không tải được ' + path); return r.text() }
+
 const SQL = await initSqlJs()
 type Value = string | number | null
 export type SQLInputValue = Value

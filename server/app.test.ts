@@ -1,10 +1,11 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer, type Server } from 'node:http'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+process.env.ADMIN_PHONES = '0900000009'
 process.env.DB_PATH = ':memory:'
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'trey-'))
 // Mô hình giả, nói đúng giao thức OpenAI. `script` là các câu trả lời lần lượt.
@@ -160,4 +161,28 @@ test('trợ lý qua mô hình: gọi công cụ, chặn công cụ ngoài quyề
   await c.post('/llm/chat/completions', { model: 'dat-tien', messages: [{ role: 'user', content: 'x' }] })
   assert.equal(seen[0].model, llm.model)
   llm.key = ''
+})
+test('bản đồ: chấm sao quán thật, nhận quán phải có mã và quản trị duyệt', async () => {
+  const [id, name] = JSON.parse(readFileSync('web/public/map/hcm.json', 'utf8')).places[0], at = `/places/hcm/${id}`
+  const c = await newbie()
+  assert.equal((await new Client().post(at + '/review', { stars: 5 })).status, 401)
+  assert.equal((await c.post('/places/hcm/khong-co/review', { stars: 5 })).status, 404)
+  assert.equal((await c.post(at + '/review', { stars: 6 })).status, 400)
+  for (const stars of [2, 4]) assert.equal((await c.post(at + '/review', { stars, body: 'Ngon' })).status, 200)
+  assert.deepEqual((await c.get('/places/hcm')).body.ratings[id], { n: 1, avg: 4 })
+
+  assert.equal((await c.post(at + '/claim', {})).status, 403)
+  const shop = await new Client().login('0900000001'), code = (await shop.post(at + '/claim', {})).body.code
+  assert.match(code, /^\d{4}$/)
+  assert.equal((await shop.post(at + '/review', { stars: 5 })).status, 403)
+  assert.equal((await c.get(at)).body.claim, null)
+  assert.ok(!(await c.get('/places/hcm')).body.shops.some((s: any) => s.place_id === id))
+
+  assert.equal((await shop.get('/admin/claims')).status, 403)
+  const boss = await new Client().login('0900000009'), l = (await boss.get('/admin/claims')).body
+  assert.equal(l[0].place_name, name); assert.equal(l[0].code, code)
+  assert.equal((await boss.post('/admin/claims/' + l[0].id, { ok: true })).status, 200)
+  assert.equal((await boss.post('/admin/claims/' + l[0].id, { ok: true })).status, 409)
+  assert.ok((await c.get('/places/hcm')).body.shops.some((s: any) => s.place_id === id))
+  assert.equal((await (await new Client().login('0900000002')).post(at + '/claim', {})).status, 409)
 })

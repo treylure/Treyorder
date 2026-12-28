@@ -5,10 +5,12 @@ import { join } from 'node:path'
 import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { getCookie, setCookie } from 'hono/cookie'
+import { compress } from 'hono/compress'
 import { secureHeaders } from 'hono/secure-headers'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { all, DATA_DIR, get, run, type Row } from './db.ts'
 import * as c from './core.ts'
+import * as places from './places.ts'
 import * as agents from './agents.ts'
 import { announceOrder, endLive } from './live.ts'
 import { Fail } from './core.ts'
@@ -69,7 +71,7 @@ const cartCount = (sid: string) => get('SELECT COALESCE(SUM(qty),0) AS n FROM ca
 const ICE = (() => { try { return JSON.parse(process.env.ICE_SERVERS || '[]') } catch { console.error('ICE_SERVERS không phải JSON hợp lệ'); return [] } })()
 api.get('/me', (ctx) => {
   const user = ctx.get('user'), shop = c.shopOf(user?.id ?? null) ?? null
-  return ctx.json({ user, shop, cart: cartCount(ctx.get('sid')), agents: agents.listAgents(), llm: agents.llm.key ? agents.llm.model : null, ice: ICE, demo: !!get("SELECT 1 FROM users WHERE phone='0900000001' AND name='Cô Sáu'") })
+  return ctx.json({ user, shop, cart: cartCount(ctx.get('sid')), agents: agents.listAgents(), llm: agents.llm.key ? agents.llm.model : null, ice: ICE, admin: places.isAdmin(user), demo: !!get("SELECT 1 FROM users WHERE phone='0900000001' AND name='Cô Sáu'") })
 })
 api.post('/register', async (ctx) => { limit('reg:' + ctx.get('sid'), 10, 36e5); newSession(ctx, c.register(await json(ctx)), ctx.get('sid')); return ctx.json(ok) })
 api.post('/login', async (ctx) => { const b = await json(ctx); limit('login:' + String(b.phone).slice(0, 20), 8, 10 * 6e4); newSession(ctx, c.login(b), ctx.get('sid')); return ctx.json(ok) })
@@ -92,6 +94,18 @@ api.post('/orders', async (ctx) => { const r = c.placeOrder(ctx.get('sid'), need
 api.get('/orders', (ctx) => ctx.json(c.ordersOfUser(need(ctx).id)))
 api.post('/orders/:id', async (ctx) => { c.moveOrder(idOf(ctx), String((await json(ctx)).status), { userId: need(ctx).id }); return ctx.json(ok) })
 api.post('/reviews', async (ctx) => { c.review(need(ctx).id, await json(ctx)); return ctx.json(ok) })
+
+/* ---------- bản đồ ---------- */
+const areaIn = (ctx: C) => places.areaOf(ctx.req.param('area'))
+api.get('/places/:area', (ctx) => ctx.json(places.overlay(areaIn(ctx))))
+api.get('/places/:area/:id', async (ctx) => ctx.json(await places.place(areaIn(ctx), ctx.req.param('id'), ctx.get('user')?.id ?? null)))
+api.post('/places/:area/:id/review', async (ctx) => { const u = need(ctx); limit('danh-gia:' + u.id, 20, 36e5); await places.reviewPlace(areaIn(ctx), ctx.req.param('id'), u.id, await json(ctx)); return ctx.json(ok) })
+api.post('/places/:area/:id/claim', async (ctx) => { const s = myShop(ctx); limit('nhan-quan:' + s.id, 10, 864e5); return ctx.json(await places.claim(areaIn(ctx), ctx.req.param('id'), s)) })
+api.get('/shop/place', (ctx) => ctx.json(places.claimOf(myShop(ctx).id)))
+api.put('/shop/place', async (ctx) => { places.pin(myShop(ctx), await json(ctx)); return ctx.json(ok) })
+const admin = (ctx: C) => { if (!places.isAdmin(need(ctx))) throw new Fail('Chỉ quản trị sàn mới vào được', 403) }
+api.get('/admin/claims', (ctx) => { admin(ctx); return ctx.json(places.claims()) })
+api.post('/admin/claims/:id', async (ctx) => { admin(ctx); places.decide(idOf(ctx), (await json(ctx)).ok === true); return ctx.json(ok) })
 
 /* ---------- livestream ---------- */
 api.get('/lives', (ctx) => ctx.json(c.lives()))
@@ -151,6 +165,7 @@ api.post('/llm/chat/completions', async (ctx) => {
 api.all('*', () => { throw new Fail('Không có đường dẫn này', 404) })
 
 app.route('/api', api)
+app.use('/map/*', compress())
 app.use('/uploads/*', serveStatic({ root: DATA_DIR }))
 app.use('/assets/*', async (ctx, next) => { await next(); if (ctx.res.ok) ctx.header('Cache-Control', 'public, max-age=31536000, immutable') })
 app.use('*', serveStatic({ root: './dist' }))

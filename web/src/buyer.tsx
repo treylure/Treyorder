@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, ArrowRight, ArrowUp, Minus, Plus, Trash2 } from 'lucide-react'
-import { api, coverOf, date, img, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
+import { api, coverOf, date, DEMO, img, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
 import { Empty, Err, Field, Load, Pic, ProductCard, ShopFront, Sign, SignFields, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
 import CREDITS from './credits.json'
 
@@ -28,6 +28,8 @@ export function Home() {
       <header className="block-head"><h2>Đang bán</h2><nav aria-label="Ngành hàng">{Object.entries(KINDS).map(([k, n]) => <Link key={k} to={`/tim?kind=${k}`}>{n}</Link>)}</nav></header>
       <div className="products">{(d?.products ?? []).map((p: Row) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
+
+    <section className="to-map"><img src={img('/photos/ban-do.webp')} alt="" loading="lazy" /><div className="wrap"><h2>Sắp đi đâu? Xem quán quanh đó</h2><p>Hơn 11.000 quán thật ở TP.HCM, Hà Nội, Đà Nẵng, Hội An và Đà Lạt. Tìm nơi muốn đến, xem quán nào được chấm tốt, rồi gọi hoặc mua ngay ở quầy của họ.</p><p><Link className="btn" to="/ban-do">Mở bản đồ</Link></p></div></section>
 
     <section className="order-by-talk"><img src={img('/photos/pho.webp')} alt="" loading="lazy" /><div>
       <h2>Nhắn một câu, trợ lý bỏ giỏ giúp</h2>
@@ -196,12 +198,12 @@ export function Login() {
       <Field label="Mật khẩu" hint={isNew && 'Ít nhất 8 ký tự'}><input required type="password" autoComplete={isNew ? 'new-password' : 'current-password'} minLength={isNew ? 8 : undefined} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
       <Err>{error}</Err><button className="btn full" disabled={busy}>{isNew ? 'Tạo tài khoản' : 'Đăng nhập'}</button></form>
     <button className="link" onClick={() => { setNew(!isNew); setError('') }}>{isNew ? 'Đã có tài khoản, đăng nhập' : 'Chưa có tài khoản, tạo mới'}</button>
-    {me.demo && !isNew && <section className="demo"><h2>Vào thử bằng tài khoản mẫu</h2><p className="row"><button className="btn quiet" onClick={() => go({ phone: '0911000001', password: 'treyorder' })}>Khách mua</button><button className="btn quiet" onClick={() => go({ phone: '0900000001', password: 'treyorder' })}>Chủ quán ăn</button><button className="btn quiet" onClick={() => go({ phone: '0900000002', password: 'treyorder' })}>Chủ shop quần áo</button></p></section>}
+    {me.demo && !isNew && <section className="demo"><h2>Vào thử bằng tài khoản mẫu</h2><p className="row"><button className="btn quiet" onClick={() => go({ phone: '0911000001', password: 'treyorder' })}>Khách mua</button><button className="btn quiet" onClick={() => go({ phone: '0900000001', password: 'treyorder' })}>Chủ quán ăn</button><button className="btn quiet" onClick={() => go({ phone: '0900000002', password: 'treyorder' })}>Chủ shop quần áo</button>{DEMO && <button className="btn quiet" onClick={() => go({ phone: '0900000009', password: 'treyorder' })}>Quản trị sàn</button>}</p></section>}
   </main>
 }
 
 export function Credits() {
   useTitle('Nguồn ảnh')
-  return <main className="wrap page narrow credits"><h1>Nguồn ảnh</h1><p className="lead">Ảnh mẫu trên Treyorder là ảnh chụp thật, chia sẻ theo giấy phép <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Một số ảnh đã được cắt cúp. Người chụp không liên quan tới các shop mẫu.</p>
+  return <main className="wrap page narrow credits"><h1>Nguồn ảnh</h1><p className="lead">Ảnh mẫu trên Treyorder là ảnh chụp thật, chia sẻ theo giấy phép <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Một số ảnh đã được cắt cúp. Người chụp không liên quan tới các shop mẫu.</p><p className="lead">Bản đồ: đường phố © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">người đóng góp OpenStreetMap</a>, danh sách quán từ <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps Foundation</a> (CDLA Permissive 2.0, gồm dữ liệu của Meta, Microsoft và Foursquare).</p>
     <ul>{CREDITS.map((c) => <li key={c.file}><img src={img(`/photos/${c.file}.webp`)} alt="" loading="lazy" /><span><a href={c.url} target="_blank" rel="noreferrer">{c.title}</a><span className="muted">{c.author}</span></span></li>)}</ul></main>
 }

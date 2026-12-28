@@ -14,8 +14,8 @@ export function seed() {
 
   const s1 = openShop(user('0900000001', 'Cô Sáu'), { name: 'Bếp Cô Sáu', kind: 'food', slogan: 'Phở, cơm gà, bánh mì nấu mỗi sáng', address: '45 Nguyễn Trãi, Quận 5, TP.HCM', hours: '6:00 đến 21:00', sign_bg: '#c8281c', sign_fg: '#FFE98A', sign_font: 'pacifico', ship_fee: 15000, free_ship_min: 200000, cover: '/photos/shop-food.webp' })
   const s2 = openShop(user('0900000002', 'Hạnh Dung'), { name: 'May Mặc Hạnh Dung', kind: 'fashion', slogan: 'Đồ mặc mỗi ngày, may tại nhà', address: '112 Lê Văn Sỹ, Quận 3, TP.HCM', hours: '9:00 đến 21:30', sign_bg: '#1d3f8f', sign_fg: '#ffffff', sign_font: 'lobster', ship_fee: 25000, free_ship_min: 500000, cover: '/photos/shop-fashion.webp' })
-  const s3 = openShop(user('0900000003', 'Chú Bảy'), { name: 'Tạp Hoá Chú Bảy', kind: 'grocery', slogan: 'Thiếu gì chạy qua chú Bảy', address: '8 Phan Đình Phùng, Đà Lạt', hours: '5:30 đến 22:00', sign_bg: '#ffffff', sign_fg: '#c8281c', sign_font: 'bungee', ship_fee: 12000, free_ship_min: 150000, cover: '/photos/shop-grocery.webp' })
-  const s4 = openShop(user('0900000004', 'Anh Lư'), { name: 'Gốm Nhà Lư', kind: 'craft', slogan: 'Chén, ấm, bình men tro nung củi', address: 'Xóm lò, Lái Thiêu, Bình Dương', hours: '8:00 đến 18:00', sign_bg: '#17606b', sign_fg: '#f7f1d5', sign_font: 'paytone', ship_fee: 35000, free_ship_min: 600000, cover: '/photos/shop-craft.webp' })
+  const s3 = openShop(user('0900000003', 'Chú Bảy'), { name: 'Tạp Hoá Chú Bảy', kind: 'grocery', slogan: 'Thiếu gì chạy qua chú Bảy', address: '8 Phan Đình Phùng, Đà Nẵng', hours: '5:30 đến 22:00', sign_bg: '#ffffff', sign_fg: '#c8281c', sign_font: 'bungee', ship_fee: 12000, free_ship_min: 150000, cover: '/photos/shop-grocery.webp' })
+  const s4 = openShop(user('0900000004', 'Anh Lư'), { name: 'Gốm Nhà Lư', kind: 'craft', slogan: 'Chén, ấm, bình men tro nung củi', address: 'Xóm lò, Hội An', hours: '8:00 đến 18:00', sign_bg: '#17606b', sign_fg: '#f7f1d5', sign_font: 'paytone', ship_fee: 35000, free_ship_min: 600000, cover: '/photos/shop-craft.webp' })
 
   add(s1.id, 'pho', 'Phở bò tái', 'Món nước', 'Nước dùng ninh xương bò từ 3 giờ sáng. Bánh phở tươi, thịt bò tái, kèm rau thơm và chanh ớt gói riêng.', [['Tô thường', 45000, 60], ['Tô lớn', 60000, 40]])
   add(s1.id, 'com-tam', 'Cơm gà nướng trứng', 'Cơm', 'Đùi gà ướp sả nướng than, trứng ốp la, rau tươi và nước mắm pha.', [['Phần thường', 42000, 45], ['Thêm gà', 65000, 20]])
@@ -80,5 +80,8 @@ export function seed() {
     order(3, 'am-tra', 0, 1, 7, 'done', [5, 'Men lên đẹp, gói rất kỹ, không sứt.'])
     order(0, 'to-gom', 1, 1, 2, 'done', [5, 'Men mỗi tô chảy một kiểu, nhìn thích mắt.'])
   })
+  // Shop mẫu nằm trên bản đồ thật để xem thử; địa chỉ của chúng là hư cấu
+  for (const [id, area, lat, lng] of [[s1.id, 'hcm', 10.75722, 106.67988], [s2.id, 'hcm', 10.78836, 106.67862], [s3.id, 'dn', 16.06772, 108.22214], [s4.id, 'ha', 15.87842, 108.32596]] as const) run('UPDATE shops SET area=?, lat=?, lng=? WHERE id=?', area, lat, lng, id)
+  user('0900000009', 'Quản trị thử')
   if (!shopOf(1)) throw new Error('Tạo dữ liệu mẫu thất bại')
 }

@@ -7,7 +7,7 @@ export const Pic = ({ p }: { p: Row }) => (p.image ? <img src={img(p.image)} alt
 
 export function Stars({ n, count }: { n: number | null; count?: number }) {
   if (n == null) return <span className="muted">Chưa có đánh giá</span>
-  return <span className="stars"><Star size={15} aria-hidden="true" /><span><span className="sr">Điểm </span>{n.toLocaleString('vi-VN', { minimumFractionDigits: count == null ? 0 : 1 })}<span className="sr"> trên 5 sao</span></span>{count != null && <span className="muted">({count})</span>}</span>
+  return <span className="stars"><Star size={15} aria-hidden="true" /><span><span className="sr">Điểm </span>{n.toLocaleString('vi-VN', { minimumFractionDigits: count == null ? 0 : 1, maximumFractionDigits: 1 })}<span className="sr"> trên 5 sao</span></span>{count != null && <span className="muted">({count})</span>}</span>
 }
 export function StarRow({ n }: { n: number }) {
   return <span className="star-row" role="img" aria-label={`${n} trên 5 sao`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} className={i <= n ? 'on' : ''} />)}</span>

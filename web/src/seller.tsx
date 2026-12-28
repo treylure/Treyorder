@@ -3,14 +3,15 @@ import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-rout
 import { ImagePlus, Trash2 } from 'lucide-react'
 import { api, coverOf, date, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
 import { Empty, Err, Field, Load, Pic, ShopFront, SignFields, StarRow, Stars, Sure, uploadImage, useAct, useTitle } from './ui.tsx'
+import { ShopPin } from './map.tsx'
 
-const TABS = [['', 'Hôm nay'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['bien-hieu', 'Biển hiệu, cài đặt']]
+const TABS = [['', 'Hôm nay'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['ban-do', 'Vị trí bản đồ'], ['bien-hieu', 'Biển hiệu, cài đặt']]
 export function Seller() {
   const { me } = useApp()
   if (!me.user) return <main className="wrap page"><Empty title="Đăng nhập để bán hàng"><p>Tạo tài khoản bằng số điện thoại, đặt tên biển hiệu là có quầy.</p><p className="row"><Link className="btn" to="/dang-nhap?moi&ve=/ban-hang">Tạo tài khoản</Link><Link className="btn quiet" to="/dang-nhap?ve=/ban-hang">Đăng nhập</Link></p></Empty></main>
   if (!me.shop) return <OpenShop />
   return <div className="seller"><nav aria-label="Quản lý shop"><Link className="to-shop" to={`/s/${me.shop.slug}`}>{me.shop.name}<span>Xem như khách</span></Link>{TABS.map(([p, n]) => <NavLink key={p} end={!p} to={`/ban-hang/${p}`}>{n}</NavLink>)}</nav>
-    <main><Routes><Route index element={<Today />} /><Route path="don" element={<ShopOrders />} /><Route path="hang" element={<Goods />} /><Route path="hang/:id" element={<EditGood />} /><Route path="voucher" element={<ShopVouchers />} /><Route path="danh-gia" element={<ShopReviews />} /><Route path="live" element={<ShopLives />} /><Route path="bien-hieu" element={<Settings />} /></Routes></main></div>
+    <main><Routes><Route index element={<Today />} /><Route path="don" element={<ShopOrders />} /><Route path="hang" element={<Goods />} /><Route path="hang/:id" element={<EditGood />} /><Route path="voucher" element={<ShopVouchers />} /><Route path="danh-gia" element={<ShopReviews />} /><Route path="live" element={<ShopLives />} /><Route path="ban-do" element={<ShopPin />} /><Route path="bien-hieu" element={<Settings />} /></Routes></main></div>
 }
 function Head({ t, children }: { t: string; children?: ReactNode }) { useTitle(t); return <header className="seller-head"><h1>{t}</h1>{children}</header> }
 

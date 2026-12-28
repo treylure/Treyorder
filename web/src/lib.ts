@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
 export type Row = Record<string, any>
-export type Me = { user: Row | null; shop: Row | null; cart: number; agents: Row[]; llm: string | null; ice: RTCIceServer[]; demo: boolean }
+export type Me = { user: Row | null; shop: Row | null; cart: number; agents: Row[]; llm: string | null; ice: RTCIceServer[]; demo: boolean; admin: boolean }
 export class ApiError extends Error { status: number; constructor(m: string, s: number) { super(m); this.status = s } }
 
 /** true ở bản xem trên web: máy chủ chạy ngay trong trình duyệt, không có backend */
@@ -55,8 +55,9 @@ export const coverOf = (s: Row) => img(s.cover || `/photos/shop-${s.kind || 'foo
 export function pageData(path: string, search: string): string | null {
   const m = path.match(/^\/(p|s|live)\/([^/]+)$/)
   if (m) return { p: '/products/', s: '/shops/', live: '/lives/' }[m[1]] + m[2]
+  if (path === '/ban-do') return '/places/' + (new URLSearchParams(search).get('khu') ?? 'hcm')
   if (path === '/tim') return '/search?' + new URLSearchParams(search)
-  return ({ '/': '/home', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
+  return ({ '/': '/home', '/duyet-quan': '/admin/claims', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
 }
 
 export const vnd = (n: number) => Number(n).toLocaleString('vi-VN') + 'đ'

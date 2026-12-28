@@ -49,6 +49,13 @@ Chép `.env.example` thành `.env` rồi điền `LLM_API_KEY`. Mặc định d�
 - Livestream đông người: hình đi thẳng từ điện thoại của shop tới từng người xem, tối đa 30 người. Chạy thật cần HTTPS và máy chủ TURN (`ICE_SERVERS`); đông hơn cần máy chủ phát (SFU).
 - Xác minh số điện thoại, quên mật khẩu, trang quản trị sàn.
 
+## Bản đồ quán
+
+- Trang `/ban-do` hiện hơn 11.000 quán thật ở TP.HCM, Hà Nội, Đà Nẵng, Hội An, Đà Lạt, lấy từ dữ liệu mở [Overture Maps](https://overturemaps.org) và OpenStreetMap. Không sao chép từ Google Maps vì điều khoản của Google cấm; mỗi quán có nút mở đánh giá và chỉ đường trên Google Maps.
+- Sao trên bản đồ là do khách Treyorder chấm, cộng với đánh giá mua hàng nếu quán đã mở quầy.
+- Chủ quán bấm nhận quán và có một mã 4 số. Quản trị vào `/duyet-quan`, gọi số đang ghi của quán, đúng mã thì duyệt. Đặt số điện thoại quản trị trong biến `ADMIN_PHONES` (nhiều số cách nhau bằng dấu phẩy).
+- Cập nhật dữ liệu: `pip install pyarrow shapely && python scripts/map_data.py <bản phát hành>`. Thêm thành phố thì sửa `AREAS` trong script, `web/src/places.ts` và `server/places.ts`.
+
 ## Nguồn ảnh
 
 Ảnh mẫu theo giấy phép CC BY 2.0, tác giả ghi trong `web/src/credits.json` và trang `/nguon-anh`.

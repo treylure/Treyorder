@@ -66,6 +66,14 @@ CREATE TABLE IF NOT EXISTS agent_actions (
   id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), sid TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL,
   summary TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS place_reviews (
+  place_id TEXT NOT NULL, area TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id), stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  body TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, PRIMARY KEY (place_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS place_claims (
+  id INTEGER PRIMARY KEY, place_id TEXT NOT NULL, area TEXT NOT NULL, place_name TEXT NOT NULL, address TEXT NOT NULL, tel TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
+  shop_id INTEGER NOT NULL REFERENCES shops(id), code TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
+);
 CREATE INDEX IF NOT EXISTS i_products_shop ON products(shop_id);
 CREATE INDEX IF NOT EXISTS i_variants_product ON variants(product_id);
 CREATE INDEX IF NOT EXISTS i_orders_shop ON orders(shop_id, created_at);
@@ -73,8 +81,10 @@ CREATE INDEX IF NOT EXISTS i_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS i_reviews_product ON reviews(product_id);
 `)
 
-// Cơ sở dữ liệu tạo từ bản trước chưa có cột ảnh bìa
-if (!(raw.prepare('PRAGMA table_info(shops)').all() as { name: string }[]).some((c) => c.name === 'cover')) raw.exec("ALTER TABLE shops ADD COLUMN cover TEXT NOT NULL DEFAULT ''")
+// Cơ sở dữ liệu tạo từ bản trước chưa có các cột này
+const has = new Set((raw.prepare('PRAGMA table_info(shops)').all() as { name: string }[]).map((c) => c.name))
+for (const [c, type] of [['cover', "TEXT NOT NULL DEFAULT ''"], ['area', 'TEXT'], ['lat', 'REAL'], ['lng', 'REAL'], ['place_id', 'TEXT']]) if (!has.has(c)) raw.exec(`ALTER TABLE shops ADD COLUMN ${c} ${type}`)
+raw.exec('CREATE UNIQUE INDEX IF NOT EXISTS i_shops_place ON shops(place_id)')
 
 export type Row = Record<string, any>
 export const all = (sql: string, ...p: SQLInputValue[]) => raw.prepare(sql).all(...p) as Row[]
