@@ -28,7 +28,7 @@ LIST = [
     ('hl', 'Hạ Long', 'Di sản', ['Vịnh Hạ Long', 'Hang Sửng Sốt', 'Núi Bài Thơ', 'Cầu Bãi Cháy', 'Bảo tàng Quảng Ninh', 'Yên Tử', 'Vịnh Bái Tử Long']),
     ('nb', 'Ninh Bình', 'Di sản', ['Quần thể danh thắng Tràng An|Tràng An', 'Tam Cốc – Bích Động', 'Chùa Bái Đính', 'Nhà thờ chính tòa Phát Diệm|Nhà thờ Phát Diệm', 'Vườn quốc gia Cúc Phương', 'Chùa Bích Động']),
     ('sp', 'Sa Pa', 'Cảnh đẹp', ['Phan Xi Păng|Fansipan', 'Nhà thờ Đức Mẹ Mân Côi (Sa Pa)|Nhà thờ đá Sa Pa', 'Thác Bạc (Sa Pa)|Thác Bạc', 'Cát Cát|Bản Cát Cát', 'Đèo Ô Quy Hồ', 'Vườn quốc gia Hoàng Liên', 'Bãi đá cổ Sa Pa']),
-    ('vi', 'Vinh', 'Lịch sử', ['Quảng trường Hồ Chí Minh', 'Khu di tích Kim Liên', 'Thành cổ Vinh', 'Cửa Lò', 'Đền Cuông']),
+    ('vi', 'Vinh', 'Lịch sử', ['Quảng trường Hồ Chí Minh', 'Khu di tích Kim Liên', 'Cửa Lò', 'Đền Cuông']),
     ('qn', 'Quy Nhơn', 'Di sản', ['Tháp Đôi', 'Tháp Bánh Ít', 'Tháp Dương Long', 'Ghềnh Ráng', 'Eo Gió', 'Bảo tàng Quang Trung', 'Cầu Thị Nại', 'Thành Đồ Bàn']),
     ('bmt', 'Buôn Ma Thuột', 'Văn hoá', ['Nhà đày Buôn Ma Thuột', 'Chùa Sắc Tứ Khải Đoan', 'Thác Dray Nur', 'Hồ Lắk', 'Buôn Đôn', 'Bảo tàng Đắk Lắk', 'Nhà thờ chính tòa Buôn Ma Thuột|Nhà thờ Thánh Tâm']),
     ('pt', 'Phan Thiết', 'Cảnh đẹp', ['Mũi Né', 'Tháp Po Sah Inư', 'Hải đăng Kê Gà', 'Trường Dục Thanh', 'Bàu Trắng', 'Đảo Phú Quý', 'Tháp nước Phan Thiết']),

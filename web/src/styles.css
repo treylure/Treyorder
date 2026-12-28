@@ -273,3 +273,4 @@ body:has(.vids) .agent-open { display: none; }
 .vid-from { position: absolute; z-index: 2; left: 16px; top: 16px; padding: 7px 12px; border-radius: 16px; background: #14151ccc; color: #fff; font: 600 .8125rem/1.2 var(--dau); pointer-events: none; } .vid-from.is-youtube { background: #c4001a; } .vid-from.is-facebook { background: #0b5fcc; } .vid-from.is-instagram { background: #b3246f; }
 @media (max-width: 860px) { .vid-from { top: 68px; } }
 .story > p { margin-top: 14px; } .story section p { margin-top: 6px; }
+@media (max-width: 860px) { .page.product-page { padding-top: 0; } .product-page { grid-template-columns: minmax(0, 1fr); gap: 20px; } .product-page > .pic { margin-inline: -16px; border-radius: 0; } .product-page > .pic img { aspect-ratio: 4 / 3; } .product-page .info > .row .btn { flex: 1; } }
