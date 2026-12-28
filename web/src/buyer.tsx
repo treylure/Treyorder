@@ -19,7 +19,10 @@ export function Home() {
   const all = playable(clips.data), top = [...all.filter((v) => v.poster), ...all.filter((v) => !v.poster)].slice(0, 8)
   return <main className="home">
     <section className="be">
-      <header className="wrap"><h1>Hôm nay mua gì?</h1><p>Đồ ăn, quần áo, đồ thủ công của hộ kinh doanh và shop nhỏ khắp Việt Nam.</p></header>
+      <header className="wrap"><h1>Hôm nay cần gì?</h1>
+        <form className="ask" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { ask(text.trim(), 'trey'); setText('') } }}><input aria-label="Nhắn cho trợ lý" value={text} onChange={(e) => setText(e.target.value)} placeholder="Hỏi món, quán, tin, video…" /><button aria-label="Gửi cho trợ lý"><ArrowUp /></button></form>
+      </header>
+      <p className="ask-try" role="group" aria-label="Câu hỏi gợi ý">{['Hôm nay có gì hay?', 'Quán phở gần Chợ Bến Thành', 'Cho 2 tô phở bò tái, ít hành', ...(me.news ? ['Tin nóng hôm nay'] : []), 'Đà Nẵng đi đâu chơi?', 'Video món ăn', 'Giỏ của mình dùng mã nào lợi nhất?'].map((t) => <button key={t} onClick={() => ask(t, 'trey')}>{t}</button>)}</p>
       <div className="be-row" tabIndex={0} role="group" aria-label="Món bán chạy">{d ? d.stage.map((p: Row) => <Link key={p.id} className={`be-mon k-${p.shop_kind}`} to={`/p/${p.id}`}><span className="be-pic"><Pic p={p} /></span><span className="be-tag"><span className="be-name">{p.name}</span><span className="be-price">{p.price_max > p.price && <small>từ </small>}{vnd(p.price)}</span><span className="be-shop">{p.shop_name}</span></span></Link>) : [1, 2, 3].map((n) => <span key={n} className="be-mon" aria-hidden="true" />)}</div>
     </section>
 
@@ -40,15 +43,6 @@ export function Home() {
     </section>
 
     {me.news && <HotNews />}
-
-    <section className="order-by-talk"><div className="wrap"><div>
-      <h2>Nhắn một câu, trợ lý bỏ giỏ giúp</h2>
-      <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) { ask(text.trim(), 'shopping'); setText('') } }}>
-        <input aria-label="Nhắn cho trợ lý" value={text} onChange={(e) => setText(e.target.value)} placeholder="Cho 2 tô phở bò tái, ít hành" /><button aria-label="Gửi cho trợ lý"><ArrowUp /></button>
-      </form>
-      <p className="tries">{['Mình cao 1m62, nặng 52kg mặc size gì?', 'Nước mắm dưới 100k', 'Giỏ của mình dùng mã nào lợi nhất?'].map((t) => <button key={t} onClick={() => ask(t, 'shopping')}>{t}</button>)}</p>
-      <p>Trợ lý AI soạn đơn, còn đặt hay không là bạn bấm.</p></div><img src={img('/photos/pho.webp')} alt="" loading="lazy" />
-    </div></section>
 
     <HomeSights />
 

@@ -164,6 +164,29 @@ test('trợ lý qua mô hình: gọi công cụ, chặn công cụ ngoài quyề
   assert.equal(seen[0].model, llm.model)
   llm.key = ''
 })
+test('trợ lý chung (bộ luật): mua hàng, quán, tin, video, nơi đi chơi trong một chỗ', async () => {
+  const c = await newbie(), kinds = (r: any) => [...new Set(r.links.map((l: any) => l.kind))]
+  const p = await c.say('trey', 'Quán phở gần Chợ Bến Thành')
+  assert.match(p.text, /gần Chợ Bến Thành/i); assert.deepEqual(kinds(p), ['place']); assert.ok(p.links.every((l: any) => /phở|pho/i.test(l.title + l.sub) && l.to.startsWith('/ban-do?khu=hcm&quan=')), JSON.stringify(p.links))
+  assert.match((await c.say('trey', 'quán gần đây')).text, /không biết bạn đang ở đâu/)
+  const s = await c.say('trey', 'Đà Nẵng đi đâu chơi?')
+  assert.deepEqual(kinds(s), ['sight']); assert.ok(s.links.every((l: any) => l.sub === 'Đà Nẵng'))
+  assert.deepEqual(kinds(await c.say('trey', 'video món ăn')), ['video'])
+  // Tin chỉ có khi đã khai giấy phép
+  assert.match((await c.say('trey', 'tin nóng hôm nay')).text, /đang tắt/)
+  process.env.NEWS_LICENSE = 'thu'
+  try { const n = await c.say('trey', 'tin nóng hôm nay'); assert.deepEqual(kinds(n), ['news']); assert.ok(n.links.every((l: any) => /Tuổi Trẻ|Thanh Niên/.test(l.sub))); const d = await c.say('trey', 'Hôm nay có gì hay?'); assert.ok(d.products.length); assert.deepEqual(kinds(d), ['news', 'video']) } finally { delete process.env.NEWS_LICENSE }
+  // Chữ dễ lẫn: quần, quận, chơi, gần không được hiểu thành tìm quán
+  assert.ok((await c.say('trey', 'quần jean')).products.length)
+  assert.ok((await c.say('trey', 'váy đi chơi')).products.length)
+  assert.equal((await c.say('trey', 'bún bò Huế')).products[0].name, 'Bún bò Huế')
+  assert.deepEqual(kinds(await c.say('trey', 'hải sản Nha Trang')), ['place'])
+  assert.deepEqual(kinds(await c.say('trey', 'bún chả Hà Nội')), ['place'])
+  assert.ok((await c.say('trey', 'nhà hàng ở quận 1')).links.every((l: any) => l.sub.endsWith('Quận 1')))
+  assert.doesNotMatch((await c.say('trey', 'cơm tấm gần chỗ không có thật')).text, /^Quán gần/)
+  assert.ok((await c.say('trey', 'Cho 2 tô phở bò tái, ít hành')).cart)
+  assert.equal((await c.say('trey', 'giao tới 12 Lê Lợi, gần chợ, Quận 1')).actions.length, 1)
+})
 test('bản đồ: chấm sao quán thật, nhận quán phải có mã và quản trị duyệt', async () => {
   const [id, name] = JSON.parse(readFileSync('web/public/map/hcm.json', 'utf8')).places[0], at = `/places/hcm/${id}`
   const c = await newbie()

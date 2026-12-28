@@ -16,6 +16,8 @@ delegated: React + Vite (giao diện), Node 22 + Hono + SQLite có sẵn trong N
 - **Khách mua**: đặt món, mua quần áo và đồ dùng từ shop, săn voucher, xem live (suy luận: phần lớn dùng điện thoại).
 
 ## Product Purpose
+Chủ dự án nói rõ: gộp cái hay của bốn nền tảng thành một nền tảng khác, có agent phục vụ. Quầy riêng như Shopify, voucher và đánh giá như Shopee, video ngắn và live như YouTube, TikTok, thêm món ăn và tin tức. Trợ lý là lớp nối các phần đó: khách hỏi một câu, không phải nhớ vào mục nào.
+
 Cho hộ kinh doanh một cửa hàng online riêng kiểu Shopify, kèm công cụ bán hàng quen thuộc của Shopee và TikTok Shop: voucher, đánh giá sao, livestream chốt đơn. AI agent làm bớt việc cho cả chủ shop lẫn khách.
 
 ## Positioning
@@ -28,7 +30,7 @@ Mỗi shop giữ được logo và quầy riêng, khách và chủ shop có th�
 - Đánh giá 1 đến 5 sao, chỉ người đã nhận hàng được đánh giá; shop trả lời được.
 - Video ngắn từ TikTok, YouTube, Facebook, Instagram, gắn được món đang bán.
 - Livestream từ trình duyệt, ghim sản phẩm, bình luận, chốt đơn ngay trong live.
-- Agent cho khách (tìm, tư vấn, bỏ giỏ, đặt đơn) và agent cho shop (số liệu, kho, voucher, nội dung, trả lời đánh giá), cùng Page Agent thao tác trực tiếp trên trang.
+- Trợ lý chung cho khách (mua hàng, quán trên bản đồ, tin trong ngày, video, nơi đi chơi) và agent cho shop (số liệu, kho, voucher, nội dung, trả lời đánh giá), cùng Page Agent thao tác trực tiếp trên trang.
 - Chưa quyết định: cổng thanh toán, đơn vị vận chuyển, phí nền tảng, máy chủ livestream quy mô lớn.
 
 ## Brand Commitments
@@ -38,6 +40,7 @@ Tên: Treyorder. Chủ dự án chê bản đèn lồng, sơn mài là quá truy
 Chưa có shop, đánh giá hay số liệu thật. Dữ liệu trong bản chạy thử là dữ liệu mẫu và phải ghi rõ như vậy. Không bịa lời khen, số người dùng hay giá gói.
 
 ## Product Principles
+0. Trợ lý chỉ nói điều tra được: không có thì nói không có, chưa ai chấm sao thì không khen quán ngon.
 1. Chủ shop không rành công nghệ vẫn mở được quầy trong vài phút.
 2. Agent phải làm được việc thật và luôn hỏi lại trước khi tốn tiền của người dùng.
 3. Giá, phí ship, giảm giá luôn hiện rõ trước khi bấm đặt.

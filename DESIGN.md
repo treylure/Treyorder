@@ -9,7 +9,7 @@ App mua sắm hiện đại, hàng đi trước: mở ra là thấy món và gi�
 | `--chinh` / `--nhat` | `#2637f5` / `#e9ebff` | Nút chính, mục đang chọn / nền nhạt, voucher shop |
 | `--gia` / `--cam` | `#cf3510` / `#ffeade` | Giá tiền / voucher toàn sàn |
 | `--live` | `#e11d48` | Đang live, số trong giỏ, việc không hoàn lại |
-| `--dam` | `#14151c` | Dải trợ lý, chân trang |
+| `--dam` | `#14151c` | Chân trang |
 | `--ink` / `--ink-2` | `#14151c` / `#595c6b` | Chữ chính / chữ phụ |
 | `--nen-2` / `--ke` | `#f5f6f9` / `#eceef4` | Ô tìm, vùng form / nền ảnh |
 
@@ -24,6 +24,7 @@ Tiêu đề và tên shop: Lexend 600, 700. Còn lại: Be Vietnam Pro 400, 600,
 - **Bệ bày hàng** (`.be`): đầu trang chủ, vuốt ngang, mỗi ngành góp món bán chạy. Giá là chữ to nhất trên thẻ. Lưới bên dưới không lặp lại các món này.
 - **Nút +** (`QuickAdd`): bỏ vào giỏ ngay; món nhiều phân loại thì mở trang món.
 - **Thanh mua** (`.buy-bar`): trên điện thoại luôn nằm trên thanh dưới ở trang món.
+- **Ô hỏi** (`.ask`): đầu trang chủ, kèm câu gợi ý vuốt ngang. Đây là lối vào chính của cả nền tảng. Kết quả hiện thành thẻ theo nhóm: món, tin, video, quán, nơi đi chơi; thẻ nào cũng ghi nguồn và mở ngay trong trang.
 - **Nút trợ lý** trên điện thoại nằm ở thanh đầu cạnh giỏ, không nổi đè lên nội dung.
 - **Video ngắn** (`video.tsx`): mỗi video một màn hình, lướt dọc. Món gắn kèm nằm ngay trên video. Trình phát của TikTok, YouTube... chỉ nạp sau khi người xem bấm đồng ý.
 - **Ảnh đại diện shop** (`Mark`): logo thật chủ shop tải lên; chưa có thì hai chữ cái đầu trên màu shop chọn. Không vẽ logo thay shop.

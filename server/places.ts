@@ -8,21 +8,23 @@ export const AREAS = ['hcm', 'hn', 'dn', 'ha', 'dl', 'hue', 'nt', 'ct', 'hp', 'v
 type Area = (typeof AREAS)[number]
 export const areaOf = (v: unknown) => oneOf(v, 'Khu vực', AREAS)
 
-const files = new Map<Area, Promise<Map<string, any[]>>>()
-const load = (a: Area) => {
+type AreaFile = { places: any[][]; go: any[][]; byId: Map<string, any[]> }
+const files = new Map<Area, Promise<AreaFile>>()
+export const readArea = (a: Area) => {
   if (!files.has(a)) {
-    const p = readFile(`web/public/map/${a}.json`, 'utf8').then((t) => new Map<string, any[]>(JSON.parse(t).places.map((x: any[]) => [x[0], x])))
+    const p = readFile(`web/public/map/${a}.json`, 'utf8').then((t): AreaFile => { const d = JSON.parse(t); return { places: d.places, go: d.go, byId: new Map(d.places.map((x: any[]) => [x[0], x])) } })
     p.catch(() => files.delete(a)); files.set(a, p)
   }
   return files.get(a)!
 }
 /** Chỉ nhận quán có trong dữ liệu, không tin tên hay số điện thoại do trình duyệt gửi lên */
 async function find(area: Area, id: string) {
-  const x = (await load(area)).get(id)
+  const x = (await readArea(area)).byId.get(id)
   if (!x || get('SELECT 1 FROM hidden_places WHERE place_id=?', id)) throw new Fail('Không tìm thấy quán này trên bản đồ', 404)
   return { id: x[0] as string, name: x[1] as string, address: [x[4], x[5]].filter(Boolean).join(', '), tel: x[6] as string, lng: x[9] as number, lat: x[10] as number }
 }
 
+export const hiddenIds = () => new Set(all('SELECT place_id FROM hidden_places').map((r) => r.place_id as string))
 export const overlay = (area: Area) => ({
   ratings: Object.fromEntries(all('SELECT place_id, COUNT(*) AS n, AVG(stars) AS avg FROM place_reviews WHERE area=? GROUP BY place_id', area).map((r) => [r.place_id, { n: r.n, avg: r.avg }])),
   photos: Object.fromEntries(all("SELECT place_id, image FROM place_reviews WHERE area=? AND image!='' ORDER BY created_at", area).map((r) => [r.place_id, r.image])),
