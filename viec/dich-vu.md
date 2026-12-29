@@ -1,6 +1,6 @@
 # Đang bán gì
 
-**Sản phẩm trưng ra cho khách: Chốt** (`viec/san-pham/chot/`). Cửa hàng online có người bán AI đứng quầy. Khách nói cần gì, AI chọn món, đưa lên đầu kệ, bỏ vào giỏ. Khách tự đặt hàng. Chủ shop đưa ảnh và giá, AI viết bài rồi đưa lên kệ. Câu nào AI không biết thì hỏi chủ shop.
+**Sản phẩm trưng ra cho khách: Chốt** (`viec/san-pham/chot/`). Cửa hàng online có một agent làm việc ngay trước mắt khách. Khách sai một câu, agent có con trỏ riêng tự đi tới món, bấm nút, bỏ vào giỏ, mở giỏ, chỉ chỗ cần điền. Khách chỉ thấy agent này. Agent viết bài, soát tin và phần chủ shop chạy ẩn.
 
 Bản trên claude.ai chạy bằng tài khoản Claude của người xem. Muốn khách dùng không cần tài khoản Claude và thu phí thì phải có máy chủ, khoá Claude API, đăng nhập và cổng thanh toán.
 
