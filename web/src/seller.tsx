@@ -1,21 +1,21 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ImagePlus, Trash2 } from 'lucide-react'
+import { ClipboardList, ImagePlus, LayoutDashboard, MapPin, Package, Radio, Settings as Gear, Star, Store, TicketPercent, Trash2 } from 'lucide-react'
 import { api, coverOf, date, refreshAll, storeHref, useApp, useData, vnd, when, type Row } from './lib.ts'
-import { Empty, Err, Field, Load, Pic, ShopFront, SignFields, StarRow, Stars, Sure, uploadImage, useAct, useTitle } from './ui.tsx'
+import { Empty, Err, Field, Load, Mark, Pic, ShopFront, SignFields, StarRow, Stars, Sure, uploadImage, useAct, useTitle } from './ui.tsx'
 import { Studio, Todo } from './studio.tsx'
 import { SlugField } from './store.tsx'
 import { saveLogo } from './logo.tsx'
 import { saveFile } from './legal.tsx'
 import { ShopPin } from './map.tsx'
 
-const TABS = [['', 'Hôm nay'], ['cua-hang', 'Cửa hàng riêng'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['ban-do', 'Vị trí bản đồ'], ['bien-hieu', 'Cài đặt shop']]
+const TABS = [['', 'Hôm nay', LayoutDashboard], ['cua-hang', 'Cửa hàng riêng', Store], ['don', 'Đơn hàng', ClipboardList], ['hang', 'Sản phẩm', Package], ['voucher', 'Voucher', TicketPercent], ['danh-gia', 'Đánh giá', Star], ['live', 'Livestream', Radio], ['ban-do', 'Vị trí bản đồ', MapPin], ['bien-hieu', 'Cài đặt shop', Gear]] as const
 export function Seller() {
   const { me } = useApp(), [sp] = useSearchParams(), ve = encodeURIComponent('/ban-hang' + (sp.get('ten') ? '?ten=' + encodeURIComponent(sp.get('ten')!) : ''))
   const nav = useNavigate()
   if (!me.user) return <main className="wrap page"><Empty title={sp.get('ten') ? `Mở cửa hàng ${sp.get('ten')}` : 'Mở cửa hàng riêng'}><p>Tạo tài khoản bằng số điện thoại, đặt tên shop là có cửa hàng trên tên miền phụ của bạn.</p><p className="row"><Link className="btn" to={`/dang-nhap?moi&ve=${ve}`}>Tạo tài khoản</Link><Link className="btn quiet" to={`/dang-nhap?ve=${ve}`}>Đăng nhập</Link></p></Empty></main>
   if (!me.shop) return <OpenShop />
-  return <div className="seller"><nav aria-label="Quản lý shop"><a className="to-shop" href={storeHref(me, me.shop.slug)} onClick={(e) => { const h = storeHref(me, me.shop!.slug); if (h.startsWith('/')) { e.preventDefault(); nav(h) } }}>{me.shop.name}<span>Xem như khách</span></a>{TABS.map(([p, n]) => <NavLink key={p} end={!p} to={`/ban-hang/${p}`}>{n}</NavLink>)}</nav>
+  return <div className="seller"><nav aria-label="Quản lý shop"><a className="to-shop" href={storeHref(me, me.shop.slug)} onClick={(e) => { const h = storeHref(me, me.shop!.slug); if (h.startsWith('/')) { e.preventDefault(); nav(h) } }}><Mark s={me.shop} /><span>{me.shop.name}<small>Xem như khách</small></span></a>{TABS.map(([p, n, I]) => <NavLink key={p} end={!p} to={p ? `/ban-hang/${p}` : '/ban-hang'}><I size={20} aria-hidden="true" />{n}</NavLink>)}</nav>
     <main><Routes><Route index element={<Today />} /><Route path="cua-hang" element={<Studio />} /><Route path="don" element={<ShopOrders />} /><Route path="hang" element={<Goods />} /><Route path="hang/:id" element={<EditGood />} /><Route path="voucher" element={<ShopVouchers />} /><Route path="danh-gia" element={<ShopReviews />} /><Route path="live" element={<ShopLives />} /><Route path="ban-do" element={<ShopPin />} /><Route path="bien-hieu" element={<Settings />} /></Routes></main></div>
 }
 function Head({ t, children }: { t: string; children?: ReactNode }) { useTitle(t); return <header className="seller-head"><h1>{t}</h1>{children}</header> }
@@ -41,12 +41,16 @@ function OpenShop() {
 function Today() {
   const q = useData('/shop/stats'), { ask, me } = useApp()
   return <><Head t="Hôm nay" /><Load q={q}>{(s) => { const max = Math.max(1, ...s.daily.map((d: Row) => d.revenue)); return <>
-    <p className="today"><b>{vnd(s.today.revenue)}</b> từ {s.today.orders} đơn hôm nay</p>
-    <ul className="todo">{s.pending > 0 && <li><Link to="don">{s.pending} đơn chờ bạn nhận</Link></li>}{s.unanswered > 0 && <li><Link to="danh-gia">{s.unanswered} đánh giá chưa trả lời</Link></li>}{s.low.length > 0 && <li><Link to="hang">{s.low.length} phân loại sắp hết: {s.low.slice(0, 2).map((l: Row) => `${l.product_name} (${l.variant_name}) còn ${l.stock}`).join('; ')}</Link></li>}{!s.pending && !s.unanswered && !s.low.length && <li>Không có việc nào đang chờ.</li>}</ul>
+    <ul className="tiles">
+      <li><div className="tile-main"><span>Doanh thu hôm nay</span><b>{vnd(s.today.revenue)}<small>từ {s.today.orders} đơn</small></b></div></li>
+      <li><Link to="don"><span>Đơn chờ nhận</span><b>{s.pending}<small>{s.pending ? 'Khách đang đợi' : 'Không có đơn chờ'}</small></b></Link></li>
+      <li><Link to="danh-gia"><span>Đánh giá chưa trả lời</span><b>{s.unanswered}<small>{s.unanswered ? 'Xem và trả lời' : 'Đã trả lời hết'}</small></b></Link></li>
+      <li><Link to="hang"><span>Phân loại sắp hết</span><b>{s.low.length}<small>{s.low.length ? `${s.low[0].product_name} còn ${s.low[0].stock}` : 'Kho còn đủ'}</small></b></Link></li>
+    </ul>
     <Todo />
-    <section><h2>Doanh thu 7 ngày: {vnd(s.revenue)}, {s.orders} đơn{s.live_orders > 0 && `, ${s.live_orders} đơn từ live`}</h2>
+    <section className="panel"><h2>Doanh thu 7 ngày: {vnd(s.revenue)}, {s.orders} đơn{s.live_orders > 0 && `, ${s.live_orders} đơn từ live`}</h2>
       <ol className="bars">{s.daily.map((d: Row, i: number) => <li key={d.day} className={i === 6 ? 'now' : ''}><span className="num">{d.revenue ? `${Math.round(d.revenue / 1000).toLocaleString('vi-VN')}k` : '0'}</span><i style={{ height: (d.revenue / max) * 160 }} /><span>{i === 6 ? 'Hôm nay' : new Date(d.day).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}</span></li>)}</ol></section>
-    {!!s.top.length && <section><h2>Bán chạy trong tuần</h2><table><thead><tr><th>Món</th><th>Số lượng</th><th>Tiền hàng</th></tr></thead><tbody>{s.top.map((t: Row) => <tr key={t.name}><td>{t.name}</td><td className="num">{t.qty}</td><td className="num">{vnd(t.revenue)}</td></tr>)}</tbody></table></section>}
+    {!!s.top.length && <section className="panel"><h2>Bán chạy trong tuần</h2><table><thead><tr><th>Món</th><th>Số lượng</th><th>Tiền hàng</th></tr></thead><tbody>{s.top.map((t: Row) => <tr key={t.name}><td>{t.name}</td><td className="num">{t.qty}</td><td className="num">{vnd(t.revenue)}</td></tr>)}</tbody></table></section>}
     <section><h2>Giao bớt việc cho trợ lý</h2><ul className="helpers">{me.agents.filter((a) => a.side === 'seller').map((a) => <li key={a.id}><span><b>{a.name}</b><span className="muted">{a.job}</span></span><button className="btn quiet" onClick={() => ask(a.try[0], a.id)}>{a.try[0]}</button></li>)}</ul></section></> }}</Load></>
 }
 

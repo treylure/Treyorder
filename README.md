@@ -1,6 +1,6 @@
 # Treyorder
 
-Quầy online cho hộ kinh doanh và shop nhỏ: có video ngắn, voucher, đánh giá sao, livestream chốt đơn và trợ lý AI.
+Cửa hàng online riêng cho hộ kinh doanh và shop nhỏ, mỗi shop một tên miền phụ: có trợ lý dựng cửa hàng, video ngắn, voucher, đánh giá sao, livestream chốt đơn và trợ lý AI.
 
 ## Chạy thử
 
@@ -28,19 +28,28 @@ Lần chạy đầu tự tạo dữ liệu mẫu (shop, khách và đánh giá �
 
 Đừng đưa các tài khoản này lên bản chạy thật. Đặt `NODE_ENV=production` thì dữ liệu mẫu không được tạo.
 
+## Cửa hàng riêng và tên miền phụ
+
+- Mỗi shop có trang riêng ở `<tên>.<ROOT_DOMAIN>`. Chạy thử trên máy: `http://bep-co-sau.localhost:8787` (Chrome, Edge, Firefox tự hiểu `*.localhost`).
+- Chạy thật: có tên miền của bạn, thêm bản ghi DNS `*` trỏ về máy chủ, chứng chỉ TLS cho cả `*.tenmien` và `tenmien`, proxy giữ nguyên tiêu đề `Host`, rồi đặt `ROOT_DOMAIN=tenmien`. Chưa đặt thì cửa hàng nằm ở `/s/<tên>`.
+- Chủ shop dựng trang ở `/ban-hang/cua-hang`: bấm chọn hoặc nhắn trợ lý, xem trước trên điện thoại và máy tính, vừa ý mới lưu.
+- Đổi tên tối đa 5 lần. Tên cũ vẫn dẫn về shop và shop khác không lấy được.
+- Đăng nhập và giỏ dùng chung giữa các tên miền phụ khi `ROOT_DOMAIN` là tên miền thật. Trên `localhost` mỗi cửa hàng đăng nhập riêng.
+
 ## Trợ lý AI
 
 Chép `.env.example` thành `.env` rồi điền `LLM_API_KEY`. Mặc định dùng Qwen qua API tương thích OpenAI, đổi `LLM_BASE_URL` và `LLM_MODEL` để dùng nơi khác.
 
 | Cho khách | Cho shop |
 |---|---|
-| Đặt món, mua sắm | Quản lý shop |
+| Đặt món, mua sắm | Dựng cửa hàng |
+| | Quản lý shop |
 | Tư vấn size | Viết bài bán hàng |
 | Săn voucher | Chăm sóc khách (trả lời đánh giá) |
 | Làm giúp trên trang (Page Agent) | Trợ lý livestream |
 
 - Trợ lý chỉ soạn đơn, voucher, giá hay câu trả lời. Người dùng bấm xác nhận thì mới có hiệu lực.
-- Chưa có khoá: trợ lý chạy bằng câu lệnh có sẵn, chỉ hiểu các câu thường gặp. Page Agent tắt.
+- Chưa có khoá: trợ lý chạy bằng câu lệnh có sẵn, chỉ hiểu các câu thường gặp; trợ lý dựng cửa hàng vẫn đổi giao diện, viết giới thiệu và kiểm tra được. Page Agent tắt.
 - Page Agent gửi nội dung trang đang mở (đã che số điện thoại) tới nhà cung cấp mô hình.
 
 ## Chưa có
@@ -62,7 +71,7 @@ Chép `.env.example` thành `.env` rồi điền `LLM_API_KEY`. Mặc định d�
 - `/video`: lướt dọc video TikTok, YouTube, Facebook, Instagram. Sàn chỉ giữ đường dẫn, video phát bằng trình phát nhúng của nền tảng và chỉ nạp khi người xem đồng ý.
 - Ai có tài khoản cũng đăng được bằng cách dán đường dẫn; chủ shop gắn thêm được một món đang bán. Có `ADMIN_PHONES` thì video phải chờ duyệt ở `/duyet-quan`.
 - Danh sách để sẵn nằm ở `web/public/video.json`. Muốn sàn tự lấy video mới mỗi 6 giờ thì điền `YOUTUBE_API_KEY` (YouTube Data API v3). TikTok, Facebook, Instagram không có kênh tìm kiếm mở cho trang ngoài, nên phải dán đường dẫn.
-- Bản xem trên web chặn trang ngoài: chỉ liệt kê và phát video giấy phép mở để sẵn.
+- Bản xem trên web chặn trang ngoài, nên có thể không phát được video nhúng.
 
 ## Pháp lý
 Đọc `PHAP-LY.md` trước khi cho người khác dùng. Thông tin chủ sàn điền ở các biến `OPERATOR_*`.

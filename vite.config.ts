@@ -23,6 +23,6 @@ export default defineConfig(({ mode }) => {
     }],
     define: { __DEMO__: JSON.stringify(demo), ...(demo && { 'process.env': '({ADMIN_PHONES:"0900000009",OFFLINE:"1",ROOT_DOMAIN:"treyorder.vn"})' }) },
     build: { outDir: demo ? '../dist-demo' : '../dist', emptyOutDir: true, chunkSizeWarningLimit: 1600 },
-    server: { port: 5173, proxy: { '/api': api, '/uploads': api, '/ws': { target: api, ws: true } } },
+    server: { port: 5173, proxy: { '/api': { target: api, changeOrigin: false }, '/uploads': { target: api, changeOrigin: false }, '/ws': { target: api, ws: true } } },
   }
 })
