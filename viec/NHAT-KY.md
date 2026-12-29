@@ -11,3 +11,4 @@ Tiền đã nhận: 0đ
 - 2026-12-29: bỏ hẳn cách trưng "tổ agent" vì người dùng không ưng. Dựng lại thành Chốt: ảnh vào, gian hàng có người bán AI. Đã thử với AI thật: mở gian hàng 11 giây, trả lời 2 đến 4 giây. Chưa thử trong claude.ai, chưa có khách.
 - 2026-12-29: Chốt bị chê giống web giới thiệu. Làm lại thành cửa hàng thật: 12 món, giỏ, chọn size, đặt hàng, trang chủ shop. AI tự xếp kệ và bỏ món vào giỏ. Đơn chưa lưu lâu dài, chưa có máy chủ.
 - 2026-12-29: agent của Chốt giờ hiện rõ bằng con trỏ, tự thao tác trên cửa hàng. Ẩn các agent khác và phần chủ shop khỏi mắt khách.
+- 2026-12-29: Chốt có thêm trạm chủ shop với 6 agent: gian hàng, viết bài, video, marketing, quảng cáo, bảo trì. Agent phía khách không còn tự chạy. Đã thử từng agent với AI thật. Chưa thử trong claude.ai.

@@ -1,6 +1,8 @@
 # Đang bán gì
 
-**Sản phẩm trưng ra cho khách: Chốt** (`viec/san-pham/chot/`). Cửa hàng online có một agent làm việc ngay trước mắt khách. Khách sai một câu, agent có con trỏ riêng tự đi tới món, bấm nút, bỏ vào giỏ, mở giỏ, chỉ chỗ cần điền. Khách chỉ thấy agent này. Agent viết bài, soát tin và phần chủ shop chạy ẩn.
+**Sản phẩm trưng ra cho khách: Chốt** (`viec/san-pham/chot/`). Cửa hàng online có một agent làm việc ngay trước mắt khách. Khách sai một câu, agent có con trỏ riêng tự đi tới món, bấm nút, bỏ vào giỏ, mở giỏ, chỉ chỗ cần điền. Khách chỉ thấy agent này. Agent đứng yên cho tới khi khách bảo làm.
+
+Chủ shop có 6 agent riêng, khách không thấy: dựng gian hàng (ảnh và chữ ra cửa hàng), viết bài (Facebook, Zalo, sàn), làm video (dọc 13 giây, có chữ và nhạc), marketing (lịch 7 ngày), quảng cáo (3 mẫu ảnh và chữ), bảo trì (dò lỗi cửa hàng).
 
 Bản trên claude.ai chạy bằng tài khoản Claude của người xem. Muốn khách dùng không cần tài khoản Claude và thu phí thì phải có máy chủ, khoá Claude API, đăng nhập và cổng thanh toán.
 
