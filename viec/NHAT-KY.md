@@ -9,3 +9,4 @@ Tiền đã nhận: 0đ
 - 2026-12-29: làm Tổ bán hàng AI, agent chạy ngay trong trang. Đã chạy với agent thật 4 lần; agent tự phát hiện ảnh đồng hồ là gỗ trong khi mô tả ghi thép. Chưa thử nút chạy thật trong claude.ai, chưa có khách.
 - 2026-12-29: làm lại giao diện Tổ bán hàng AI vì bản đầu bị chê phèn. Ảnh món hàng làm nền, agent ghim nhận xét lên ảnh.
 - 2026-12-29: bỏ hẳn cách trưng "tổ agent" vì người dùng không ưng. Dựng lại thành Chốt: ảnh vào, gian hàng có người bán AI. Đã thử với AI thật: mở gian hàng 11 giây, trả lời 2 đến 4 giây. Chưa thử trong claude.ai, chưa có khách.
+- 2026-12-29: Chốt bị chê giống web giới thiệu. Làm lại thành cửa hàng thật: 12 món, giỏ, chọn size, đặt hàng, trang chủ shop. AI tự xếp kệ và bỏ món vào giỏ. Đơn chưa lưu lâu dài, chưa có máy chủ.
