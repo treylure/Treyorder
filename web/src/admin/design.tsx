@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, Eye, EyeOff, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react'
-import { api, useAct, useApp, useData, useTitle, type Row } from '../lib.ts'
+import { api, img, useAct, useApp, useData, useTitle, type Row } from '../lib.ts'
 import { Ask, Err, Field, ImageIn, Load, Wait } from '../ui.tsx'
 import { Frame, Front, Mini } from '../store.tsx'
 import { LinkIn } from './more.tsx'
 import { useForm } from './products.tsx'
+import { COVERS, PHOTOS } from '../../../server/photos.ts'
 import { FONTS, PRESETS, SECTIONS, type FontId, type PresetId, type Section, type SectionType, type Theme } from '../../../server/theme.ts'
 
 export function Design() { const { me } = useApp(), q = useData<Row>('/s/' + me.shop!.slug); return <Load q={q}>{(s) => <Editor shop={s} />}</Load> }
@@ -27,7 +28,7 @@ function Editor({ shop }: { shop: Row }) {
 function Fields({ s, shop, back, set, del }: { s: Section; shop: Row; back: () => void; set: (k: string, v: unknown) => void; del: () => void }) {
   const d = SECTIONS[s.type]
   return <><button type="button" className="text" onClick={back}><ArrowLeft size={16} aria-hidden="true" />Các khối</button><h2>{d.name}</h2>{d.fields.map((x) => { const v = s.set[x.k]
-    if (x.kind === 'image') return <div className="field" key={x.k}><span>{x.n}</span><ImageIn value={v} set={(u) => set(x.k, u)} /></div>
+    if (x.kind === 'image') return <div className="field" key={x.k}><span>{x.n}</span><ImageIn value={v} set={(u) => set(x.k, u)} /><details className="lib"><summary>Ảnh có sẵn</summary><ul>{COVERS.map((c) => <li key={c}><button type="button" aria-label={PHOTOS[c].name} aria-pressed={v === '/anh/' + c} onClick={() => set(x.k, '/anh/' + c)}><img src={img('/anh/' + c)} alt="" loading="lazy" /></button></li>)}</ul><small>Ảnh miễn phí chụp năm 2026. Tên người chụp hiện ở chân web.</small></details></div>
     if (x.k === 'link') return <div className="field" key={x.k}><span>{x.n}</span><LinkIn label={x.n} value={v} set={(u) => set(x.k, u)} /></div>
     if (x.kind === 'faq') return <div className="faq-ed" key={x.k}>{v.map((q: Row, i: number) => <fieldset key={i}><legend className="sr">Câu {i + 1}</legend><Field label={`Câu ${i + 1}`}><input maxLength={200} value={q.q} onChange={(e) => set(x.k, v.map((o: Row, j: number) => (j === i ? { ...o, q: e.target.value } : o)))} /></Field><Field label="Trả lời"><textarea rows={3} maxLength={1000} value={q.a} onChange={(e) => set(x.k, v.map((o: Row, j: number) => (j === i ? { ...o, a: e.target.value } : o)))} /></Field><button type="button" className="text bad-t" onClick={() => set(x.k, v.filter((_: Row, j: number) => j !== i))}>Bỏ câu này</button></fieldset>)}{v.length < 20 && <button type="button" className="btn" onClick={() => set(x.k, [...v, { q: '', a: '' }])}><Plus size={17} aria-hidden="true" />Thêm câu hỏi</button>}</div>
     return <Field key={x.k} label={x.n}>{x.kind === 'text' ? <textarea rows={4} maxLength={2000} value={v} onChange={(e) => set(x.k, e.target.value)} /> : x.kind === 'pick' ? <select value={String(v)} onChange={(e) => set(x.k, typeof d.set[x.k] === 'number' ? Number(e.target.value) : e.target.value)}>{x.opts!.map(([o, n]) => <option key={o} value={o}>{n}</option>)}</select> : x.kind === 'collection' ? <select value={v} onChange={(e) => set(x.k, Number(e.target.value))}><option value={0}>Tất cả sản phẩm</option>{shop.collections.map((c: Row) => <option key={c.id} value={c.id}>{c.title}</option>)}</select> : <input maxLength={120} value={v} onChange={(e) => set(x.k, e.target.value)} />}</Field> })}

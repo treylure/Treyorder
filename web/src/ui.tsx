@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ImagePlus, LoaderCircle, X } from 'lucide-react'
 import { api, img, num } from './lib.ts'
 
-export const Logo = () => <span className="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--do)" /><path d="M6 10h20v5H18.6v11h-5.2V15H6z" fill="#fff" /><path d="M6 6h20v2.6H6z" fill="#cfe8ff" /></svg>Treyorder</span>
+export const Logo = () => <span className="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h26v7a4.3 4.3 0 0 1-8.6 0 4.3 4.3 0 0 1-8.8 0A4.3 4.3 0 0 1 3 12z" fill="var(--nghe)" /><path d="M12.4 17.6a7 7 0 0 0 7.2 0V28h-7.2z" fill="currentColor" /></svg>Treyorder</span>
 export const Err = ({ children }: { children?: ReactNode }) => (children ? <p className="err" role="alert">{children}</p> : null)
 export const Wait = () => <p className="wait" role="status"><LoaderCircle aria-hidden="true" />Đang tải</p>
 export function Load<T = any>({ q, children }: { q: { data?: T; error?: string; reload: () => void }; children: (d: T) => ReactNode }) {
@@ -38,7 +38,5 @@ export function ImageIn({ value, set, label = 'Tải ảnh lên', fit }: { value
   const [busy, setBusy] = useState(false), [err, setErr] = useState('')
   return <div className="image-in"><label className={fit ? 'drop fit' : 'drop'}>{value ? <img src={img(value)} alt="" /> : <span>{busy ? <LoaderCircle className="spin" /> : <ImagePlus />}{busy ? 'Đang tải' : label}</span>}<input type="file" accept="image/*" aria-label={label} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setBusy(true); setErr(''); try { set(await upload(f)) } catch (x) { setErr((x as Error).message) } finally { setBusy(false) } }} /></label>{value && <button type="button" className="text" onClick={() => set('')}>Bỏ ảnh</button>}<Err>{err}</Err></div>
 }
-const ART = [<path key="a" d="M34 28 50 20q10 9 20 0l16 8 10 18-14 7v42H38V53l-14-7z" />, <><path d="M30 44h60l5 52H25z" /><path d="M44 52V36a16 16 0 0 1 32 0v16" fill="none" /></>, <><path d="M50 20h20v16l8 12v50H42V48l8-12z" /><path d="M42 62h36v20H42z" fill="var(--art2)" /></>, <><path d="M30 40h48v38a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" /><path d="M78 48h8a10 10 0 0 1 0 24h-8" fill="none" /></>]
-/** Hình thay chỗ khi chưa có ảnh */
-export const Art = ({ n = 0 }: { n?: number }) => <span className="art" aria-hidden="true"><svg viewBox="0 0 120 120">{ART[n % 4]}</svg></span>
-export const Pic = ({ src, n, alt = '' }: { src?: string; n?: number; alt?: string }) => (src && img(src) ? <img src={img(src)} alt={alt} loading="lazy" /> : <Art n={n} />)
+/** Chưa có ảnh thì hiện chữ đầu của tên trên nền màu nhạt */
+export const Pic = ({ src, name = '', alt = '' }: { src?: string; name?: string; alt?: string }) => (src && img(src) ? <img src={img(src)} alt={alt} loading="lazy" /> : <span className="art" aria-hidden="true">{name.trim().slice(0, 1).toUpperCase()}</span>)

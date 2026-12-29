@@ -1,46 +1,43 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
-import { api, DEMO, useAct, useApp, useTitle, webOf } from './lib.ts'
-import { Art, Err, Field, Logo } from './ui.tsx'
-import { FONTS, PRESETS, slugify, type PresetId } from '../../server/theme.ts'
+import { api, DEMO, img, useAct, useApp, useTitle, webOf } from './lib.ts'
+import { Err, Field, Logo } from './ui.tsx'
+import { Frame, Front, Mini } from './store.tsx'
+import { SAMPLES } from './samples.ts'
+import { PHOTOS } from '../../server/photos.ts'
+import { PRESETS, SECTIONS, slugify, type PresetId, type Theme } from '../../server/theme.ts'
 
-/** Web mẫu thu nhỏ, đổi theo tên và mẫu người xem đang chọn */
-function Sample({ name, preset }: { name: string; preset: PresetId }) {
-  const p = PRESETS[preset]
-  return <div className="mock" style={{ '--bg': p.bg, '--ink': p.ink, '--acc': p.accent, '--on': preset === 'dem' ? '#111' : '#fff', fontFamily: FONTS[p.font].css } as CSSProperties} aria-hidden="true">
-    <div className="mock-bar"><b>{name}</b><span>Trang chủ</span><span>Sản phẩm</span></div>
-    <div className="mock-hero"><div><strong>{name}</strong><span>Cửa hàng vừa mở</span><em>Xem hàng</em></div><Art n={0} /></div>
-    <div className="mock-grid">{[0, 1, 3].map((n) => <div key={n}><Art n={n} /><i /><i /></div>)}</div>
-  </div>
+const store = (name: string, k: PresetId) => {
+  const { name: _, note: __, ...look } = PRESETS[k], s = SAMPLES[k], b = SECTIONS
+  const theme: Theme = { preset: k, ...look, notice: '', sections: [{ id: 'a', type: 'banner', set: { ...b.banner.set, title: name, text: s.text, image: `/anh/${k}-bia.webp` } }, { id: 'b', type: 'products', set: { ...b.products.set, title: 'Hàng mới' } }] }
+  return { theme, items: s.items, shop: { id: 0, slug: 'mau', name, logo: '', email: '', phone: '', address: '', collections: [], pages: [], menu: [{ label: 'Trang chủ', link: '/' }, { label: 'Sản phẩm', link: '/tat-ca' }, { label: 'Liên hệ', link: '/' }] } }
+}
+/** Web cửa hàng thật, thu nhỏ, đổi theo tên và mẫu người xem đang chọn */
+function Stage({ name, preset, url }: { name: string; preset: PresetId; url: string }) {
+  const s = store(name, preset), view = <Frame shop={s.shop} theme={s.theme} base="" preview samples={s.items}><Front theme={s.theme} /></Frame>
+  return <div className="stage" inert aria-hidden="true"><div className="stage-web"><p>{url}</p><Mini width={1280}>{view}</Mini></div><div className="stage-phone"><Mini width={390}>{view}</Mini></div></div>
 }
 export function Landing() {
   const { me } = useApp(), nav = useNavigate(), [name, setName] = useState(''), [preset, setPreset] = useState<PresetId>('pho'), slug = slugify(name) || 'ten-shop-cua-ban', shown = name.trim() || 'Tên shop của bạn'
   useTitle('Treyorder: tự mở web bán hàng')
   const go = (e: React.FormEvent) => { e.preventDefault(); nav('/dang-ky' + (name.trim() ? '?shop=' + encodeURIComponent(name.trim()) : '')) }
-  return <div className="land">
-    <div className="land-hero"><header><Logo /><nav>{me.user ? <Link className="btn light" to="/quan-tri">Vào quản trị</Link> : <><Link to="/dang-nhap">Đăng nhập</Link><Link className="btn light" to="/dang-ky">Mở shop</Link></>}</nav></header>
-      <main><div className="land-say"><h1>Đặt tên shop, có ngay web bán hàng</h1><p>Đăng sản phẩm, chọn giao diện, nhận đơn và theo dõi giao hàng ở cùng một chỗ. Khách đặt mua không cần tạo tài khoản.</p>
-        <form onSubmit={go}><label htmlFor="ten">Tên shop</label><div><input id="ten" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Tiệm Nhà Mây" autoComplete="off" /><button className="btn dark">Mở shop</button></div></form></div>
-        <div className="land-show"><p className="land-url">{webOf(me, slug)}</p><Sample name={shown} preset={preset} /><div className="land-pick" role="group" aria-label="Thử mẫu giao diện">{(Object.keys(PRESETS) as PresetId[]).map((k) => <button key={k} aria-pressed={k === preset} onClick={() => setPreset(k)}><i style={{ background: `linear-gradient(135deg, ${PRESETS[k].bg} 50%, ${PRESETS[k].accent} 50%)` }} />{PRESETS[k].name}</button>)}</div></div></main></div>
-    <section className="land-how"><h2>Từ tên shop tới đơn đầu tiên</h2><ol>
-      <li><h3>Đăng hàng</h3><p>Chụp ảnh, ghi giá, thêm size và màu. Mỗi loại có giá, mã và số tồn riêng.</p></li>
-      <li><h3>Dựng web</h3><p>Chọn một trong bốn mẫu, đổi màu và phông, kéo thêm khối. Bạn thấy kết quả ngay bên cạnh.</p></li>
-      <li><h3>Nhận đơn</h3><p>Đặt phí giao theo tỉnh, nhận tiền mặt khi giao hoặc chuyển khoản. Đơn về thì kho tự trừ.</p></li></ol></section>
-    <section className="land-list"><h2>Những việc bạn làm được trong trang quản trị</h2><dl>
-      <div><dt>Đơn hàng</dt><dd>Lọc đơn chờ gửi, ghi đã nhận tiền, dán mã vận đơn, huỷ và trả hàng về kho.</dd></div>
-      <div><dt>Sản phẩm</dt><dd>Nhiều ảnh, tới ba thuộc tính, giá gạch, bản nháp, nhóm thành bộ sưu tập.</dd></div>
-      <div><dt>Khách hàng</dt><dd>Danh sách tự có từ đơn đặt, kèm số lần mua và ghi chú riêng.</dd></div>
-      <div><dt>Mã giảm giá</dt><dd>Giảm phần trăm, giảm tiền hoặc miễn phí giao, có hạn và số lượt.</dd></div>
-      <div><dt>Số liệu</dt><dd>Doanh thu, số đơn, lượt vào web và món bán chạy theo 7, 30 hoặc 90 ngày.</dd></div>
-      <div><dt>Trang và menu</dt><dd>Viết trang giới thiệu, đổi trả, liên hệ rồi xếp vào menu.</dd></div></dl><Link className="btn dark" to="/dang-ky">Mở shop</Link></section>
-    <footer><Logo /><p>{DEMO ? 'Bản xem thử: mọi thứ bạn nhập nằm trong trình duyệt này, không gửi đi đâu.' : 'Công cụ mở web bán hàng cho shop Việt Nam.'}</p></footer></div>
+  return <div className="land"><header className="land-top"><Logo /><nav>{me.user ? <Link className="btn main" to="/quan-tri">Vào quản trị</Link> : <><Link to="/dang-nhap">Đăng nhập</Link><Link className="btn main" to="/dang-ky">Mở shop</Link></>}</nav></header>
+    <main><section className="land-say"><h1>Web bán hàng mang tên shop của bạn</h1><div><p>Đăng hàng, chọn giao diện, nhận đơn và theo dõi giao hàng ở cùng một chỗ.</p>
+      <form onSubmit={go}><label htmlFor="ten" className="sr">Tên shop</label><input id="ten" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Gõ tên shop của bạn" autoComplete="off" /><button className="btn main">Mở shop</button></form></div></section>
+      <section className="land-stage" style={{ '--anh': `url(${img('/anh/san-khau.webp')})` } as CSSProperties}><Stage name={shown} preset={preset} url={webOf(me, slug)} />
+        <div className="land-pick" role="group" aria-label="Thử mẫu giao diện">{(Object.keys(PRESETS) as PresetId[]).map((k) => <button key={k} aria-pressed={k === preset} onClick={() => setPreset(k)}><img src={img(`/anh/${k}-1.webp`)} alt="" /><span><b>{PRESETS[k].name}</b>{SAMPLES[k].name}</span></button>)}</div></section>
+      <section className="land-row"><div><h2>Đăng một món trong vài phút</h2><p>Chụp ảnh, ghi giá, thêm size và màu. Mỗi loại có giá và số tồn riêng, bán hết thì web tự ngừng nhận đơn.</p></div><img src={img('/anh/man-san-pham.webp')} width={1200} height={860} alt="Màn hình danh sách sản phẩm trong trang quản trị" loading="lazy" /></section>
+      <section className="land-row dao"><div><h2>Sửa web, thấy ngay kết quả</h2><p>Chọn mẫu, đổi màu và phông, thêm ảnh bìa, xếp lại các khối. Bản xem trước đổi theo từng lần bấm.</p></div><img src={img('/anh/man-giao-dien.webp')} width={1200} height={860} alt="Màn hình sửa giao diện web" loading="lazy" /></section>
+      <section className="land-row"><div><h2>Đơn về là biết phải làm gì</h2><p>Xem đơn chờ gửi, dán mã vận đơn, ghi đã nhận tiền. Khách theo dõi đơn trên web mà không cần tài khoản.</p></div><img src={img('/anh/man-don.webp')} width={1200} height={860} alt="Màn hình một đơn hàng" loading="lazy" /></section>
+      <section className="land-end" style={{ '--anh': `url(${img('/anh/ket.webp')})` } as CSSProperties}><div><h2>Shop của bạn tên gì?</h2><Link className="btn light" to="/dang-ky">Mở shop</Link></div></section></main>
+    <footer><Logo /><p>{DEMO ? 'Bản xem thử: mọi thứ bạn nhập nằm trong trình duyệt này, không gửi đi đâu.' : 'Công cụ mở web bán hàng cho shop Việt Nam.'}</p><details><summary>Nguồn ảnh</summary><ul>{Object.entries(PHOTOS).map(([k, p]) => <li key={k}><a href={p.page} target="_blank" rel="noreferrer">{p.name}</a>, {p.by}, {p.lic}</li>)}</ul><p>Tên hàng và giá trong web mẫu chỉ để minh hoạ.</p></details></footer></div>
 }
 export function Account({ login }: { login?: boolean }) {
   const { me, reload } = useApp(), [sp] = useSearchParams(), { busy, error, act } = useAct(), [shop, setShop] = useState(sp.get('shop') ?? ''), [chk, setChk] = useState<{ slug: string; error: string }>()
   useTitle(login ? 'Đăng nhập | Treyorder' : 'Mở shop | Treyorder')
   useEffect(() => { if (login || !shop.trim()) { setChk(undefined); return } let live = true; const t = setTimeout(() => api('/slug?name=' + encodeURIComponent(shop)).then((d) => live && setChk(d), () => {}), 300); return () => { live = false; clearTimeout(t) } }, [shop, login])
   if (me.user) return <Navigate to="/quan-tri" replace />
-  return <div className="acc"><Link to="/" aria-label="Về trang đầu"><Logo /></Link><form onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); act(async () => { await api(login ? '/login' : '/register', f); await reload() }) }}>
+  return <div className="acc" style={{ '--anh': `url(${img('/anh/san-khau.webp')})` } as CSSProperties}><Link to="/" aria-label="Về trang đầu"><Logo /></Link><form onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); act(async () => { await api(login ? '/login' : '/register', f); await reload() }) }}>
     <h1>{login ? 'Đăng nhập' : 'Mở shop'}</h1>
     {!login && <Field label="Tên shop" hint={chk ? chk.error ? <span className="bad-t">{chk.error}</span> : <>Web của bạn: <b>{webOf(me, chk.slug)}</b></> : 'Đổi được sau này'}><input name="shop" required maxLength={60} value={shop} onChange={(e) => setShop(e.target.value)} autoFocus={!shop} /></Field>}
     <Field label="Email"><input name="email" type="email" required autoComplete="email" autoFocus={login || !!sp.get('shop')} /></Field>

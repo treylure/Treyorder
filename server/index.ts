@@ -9,6 +9,7 @@ app.use(async (c, next) => { await next(); c.header('X-Content-Type-Options', 'n
 app.use('/uploads/*', serveStatic({ root: UPLOADS, rewriteRequestPath: (p) => p.replace('/uploads', ''), onFound: (_, c) => c.header('Cache-Control', 'public, max-age=31536000, immutable') }))
 app.get('/uploads/*', (c) => c.text('Không có ảnh này', 404))
 app.use('/assets/*', serveStatic({ root: 'dist', onFound: (_, c) => c.header('Cache-Control', 'public, max-age=31536000, immutable') }))
+app.use('/anh/*', serveStatic({ root: 'dist', onFound: (_, c) => c.header('Cache-Control', 'public, max-age=604800') }))
 app.use('/icon.svg', serveStatic({ path: 'dist/icon.svg' }))
 const page = existsSync('dist/index.html') ? readFileSync('dist/index.html', 'utf8') : '<!doctype html><p>Chạy npm run build trước.'
 app.get('*', (c) => {

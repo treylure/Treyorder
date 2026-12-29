@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 export type Row = Record<string, any>
 export const DEMO = __DEMO__
 if (DEMO) await import('./demo/server.ts')
-export const img = (u: string) => (DEMO ? ((globalThis as any).demoFiles?.get(u) ?? '') : u)
+export const img = (u: string) => (u.startsWith('/anh/') ? (DEMO ? '.' + u : u) : DEMO ? ((globalThis as any).demoFiles?.get(u) ?? '') : u)
 
 export class ApiError extends Error { status: number; constructor(m: string, s: number) { super(m); this.status = s } }
 export async function api(path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST'): Promise<any> {

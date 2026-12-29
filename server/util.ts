@@ -1,4 +1,5 @@
 import { get, type Row } from './db.ts'
+import { PHOTOS } from './photos.ts'
 import { slugify } from './theme.ts'
 
 export class Fail extends Error { status: 400 | 401 | 403 | 404 | 409 | 413 | 429; constructor(status: Fail['status'], m: string) { super(m); this.status = status } }
@@ -12,7 +13,7 @@ export const str = (v: unknown, name: string, max: number, need = false) => {
 export const int = (v: unknown, name: string, min = 0, max = 1e9) => { const n = Number(v ?? 0); if (!Number.isInteger(n) || n < min || n > max) bad(`${name[0].toUpperCase() + name.slice(1)} phải là số từ ${min.toLocaleString('vi-VN')} đến ${max.toLocaleString('vi-VN')}`); return n }
 export const phone = (v: unknown, need = true) => { const s = str(v, 'số điện thoại', 20, need).replace(/[\s.-]/g, '').replace(/^\+84/, '0'); if (s && !/^0\d{9,10}$/.test(s)) bad('Số điện thoại chưa đúng, ví dụ 0901234567'); return s }
 export const email = (v: unknown, need = false) => { const s = str(v, 'email', 120, need).toLowerCase(); if (s && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) bad('Email chưa đúng'); return s }
-export const image = (v: unknown) => (typeof v === 'string' && /^\/uploads\/[\w-]+\.(jpg|png|webp|gif)$/.test(v) ? v : '')
+export const image = (v: unknown) => ((typeof v === 'string' && /^\/uploads\/[\w-]+\.(jpg|png|webp|gif)$/.test(v)) || (typeof v === 'string' && v.startsWith('/anh/') && Object.hasOwn(PHOTOS, v.slice(5))) ? v as string : '')
 export const list = (v: unknown, max: number): any[] => { if (!Array.isArray(v)) return []; if (v.length > max) bad(`Nhiều nhất ${max} mục`); return v }
 /** Đường dẫn trong web của shop, chưa ai dùng trong cùng shop */
 export function handleFor(table: 'products' | 'collections' | 'pages', shop: number, title: string, id = 0) {

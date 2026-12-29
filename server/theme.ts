@@ -1,3 +1,4 @@
+import { COVERS } from './photos.ts'
 // Giao diện web của shop. Dùng chung cho máy chủ và trình duyệt, nên không gọi hàm nào của Node.
 export type Section = { id: string; type: SectionType; hidden?: boolean; set: Record<string, any> }
 export type Theme = { preset: PresetId; bg: string; ink: string; accent: string; font: FontId; notice: string; sections: Section[] }
@@ -12,10 +13,10 @@ export const FONTS: Record<FontId, { name: string; css: string }> = {
   playfair: { name: 'Playfair Display, sang và mảnh', css: "'Playfair Display Variable', Georgia, serif" },
 }
 export const PRESETS: Record<PresetId, { name: string; note: string; bg: string; ink: string; accent: string; font: FontId }> = {
-  pho: { name: 'Phố', note: 'Chữ lớn, mảng màu mạnh. Hợp thời trang, giày, phụ kiện.', bg: '#ffffff', ink: '#17181c', accent: '#1746d1', font: 'archivo' },
-  lua: { name: 'Lụa', note: 'Nhiều khoảng trắng, ảnh đứng. Hợp mỹ phẩm, trang sức, đồ thiết kế.', bg: '#f7f5f8', ink: '#2c2430', accent: '#7a3b5d', font: 'playfair' },
-  cho: { name: 'Chợ', note: 'Bày được nhiều hàng, giá nổi. Hợp đồ ăn, tạp hoá, đồ gia dụng.', bg: '#ffffff', ink: '#1c2a1e', accent: '#0d7a3f', font: 'nunito' },
-  dem: { name: 'Đêm', note: 'Nền tối, sản phẩm nổi bật. Hợp đồ điện tử, cà phê, đồ nam.', bg: '#15171c', ink: '#f2f3f5', accent: '#f2b632', font: 'archivo' },
+  pho: { name: 'Phố', note: 'Chữ lớn, đen trắng, để ảnh nói. Hợp thời trang, giày, phụ kiện.', bg: '#ffffff', ink: '#16181d', accent: '#16181d', font: 'archivo' },
+  lua: { name: 'Lụa', note: 'Nhiều khoảng trắng, ảnh đứng. Hợp mỹ phẩm, trang sức, đồ thiết kế.', bg: '#fbf9fa', ink: '#2b2127', accent: '#6b3450', font: 'playfair' },
+  cho: { name: 'Chợ', note: 'Bày được nhiều hàng, giá nổi. Hợp đồ ăn, tạp hoá, đồ gia dụng.', bg: '#ffffff', ink: '#2a1a12', accent: '#c23b12', font: 'nunito' },
+  dem: { name: 'Đêm', note: 'Nền tối, sản phẩm nổi bật. Hợp đồ điện tử, cà phê, đồ nam.', bg: '#14161a', ink: '#f1efe9', accent: '#e9b44c', font: 'archivo' },
 }
 type Kind = 'line' | 'text' | 'image' | 'collection' | 'pick' | 'faq'
 export const SECTIONS: Record<SectionType, { name: string; fields: { k: string; n: string; kind: Kind; opts?: [string, string][] }[]; set: Record<string, any> }> = {
@@ -33,7 +34,7 @@ export const SECTIONS: Record<SectionType, { name: string; fields: { k: string; 
 export function newTheme(shop: string): Theme {
   const { name: _, note: __, ...look } = PRESETS.pho
   return { preset: 'pho', ...look, notice: '', sections: [
-    { id: 'a1', type: 'banner', set: { ...SECTIONS.banner.set, title: shop, text: 'Cửa hàng vừa mở. Mời bạn xem hàng.' } },
+    { id: 'a1', type: 'banner', set: { ...SECTIONS.banner.set, title: shop, text: 'Cửa hàng vừa mở. Mời bạn xem hàng.', image: '/anh/' + COVERS[0] } },
     { id: 'a2', type: 'products', set: { ...SECTIONS.products.set } },
     { id: 'a3', type: 'contact', set: { ...SECTIONS.contact.set } }] }
 }
@@ -46,6 +47,6 @@ function readable(c: string, on: string, min = 4.5) { const to = lum(on) > .18 ?
 export function vars(t: Theme): Record<string, string> {
   const ink = readable(t.ink, t.bg, 7), on = contrast('#ffffff', t.accent) >= contrast('#111111', t.accent) ? '#ffffff' : '#111111'
   const acc = readable(t.accent, on), bg2 = mix(t.bg, ink, .05)
-  return { '--bg': t.bg, '--bg2': bg2, '--line': mix(t.bg, ink, .14), '--ink': ink, '--ink2': readable(mix(ink, t.bg, .35), bg2), '--acc': acc, '--on': on, '--acct': readable(t.accent, bg2), '--font': FONTS[t.font].css, '--body': FONTS[t.font === 'playfair' ? 'lora' : t.font].css }
+  return { '--bg': t.bg, '--bg2': bg2, '--line': mix(t.bg, ink, .14), '--tint': mix(t.bg, t.accent, lum(t.bg) < .2 ? .1 : .12), '--ink': ink, '--ink2': readable(mix(ink, t.bg, .35), bg2), '--acc': acc, '--on': on, '--acct': readable(t.accent, bg2), '--font': FONTS[t.font].css, '--body': FONTS[t.font === 'playfair' ? 'lora' : t.font].css }
 }
 export const slugify = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '')
