@@ -8,3 +8,4 @@ Tiền đã nhận: 0đ
 - 2026-12-29: làm bản có agent, "Đội agent cho shop". Đã soi thật 3 web shop, 12 trang mỗi web. Đã chạy trọn quy trình với một shop giả: ra hồ sơ, 2 agent riêng, 1 bài mô tả, 1 câu trả lời khách. Chưa thử với chủ shop thật, chưa bán.
 - 2026-12-29: làm Tổ bán hàng AI, agent chạy ngay trong trang. Đã chạy với agent thật 4 lần; agent tự phát hiện ảnh đồng hồ là gỗ trong khi mô tả ghi thép. Chưa thử nút chạy thật trong claude.ai, chưa có khách.
 - 2026-12-29: làm lại giao diện Tổ bán hàng AI vì bản đầu bị chê phèn. Ảnh món hàng làm nền, agent ghim nhận xét lên ảnh.
+- 2026-12-29: bỏ hẳn cách trưng "tổ agent" vì người dùng không ưng. Dựng lại thành Chốt: ảnh vào, gian hàng có người bán AI. Đã thử với AI thật: mở gian hàng 11 giây, trả lời 2 đến 4 giây. Chưa thử trong claude.ai, chưa có khách.

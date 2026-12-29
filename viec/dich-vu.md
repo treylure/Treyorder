@@ -1,6 +1,6 @@
 # Đang bán gì
 
-**Sản phẩm trưng ra cho khách: Tổ bán hàng AI** (`viec/san-pham/to-ban-hang/`). Khách đưa ảnh và thông tin món hàng, tổ trưởng AI tự tuyển agent riêng cho món đó. Các agent viết, đóng vai khách để chê, soát tin bịa, sửa bài, rồi trực tin nhắn, tất cả hiện trên màn hình.
+**Sản phẩm trưng ra cho khách: Chốt** (`viec/san-pham/chot/`). Chủ shop đưa một tấm ảnh và giá, có ngay gian hàng với người bán AI. AI trả lời khách, lia ảnh tới đúng chỗ đang nói và lên đơn. Câu nào không biết thì hỏi chủ shop.
 
 Bản trên claude.ai chạy bằng tài khoản Claude của người xem. Muốn khách dùng không cần tài khoản Claude và thu phí thì phải có máy chủ, khoá Claude API, đăng nhập và cổng thanh toán.
 
