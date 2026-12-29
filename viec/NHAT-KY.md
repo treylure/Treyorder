@@ -6,3 +6,4 @@ Tiền đã nhận: 0đ
 - 2026-12-29: mở web 5 shop, giữ 3, loại 2. Đã soạn tin riêng và bài viết thử cho Xí Cũn Design, MaxMessi, Gốm Sứ 247. Chưa gửi tin nào.
 - 2026-12-29: làm xong sản phẩm đầu tiên, bộ viết mô tả sản phẩm cho shop quần áo (Excel). Đã thử công thức bằng LibreOffice, chưa thử trên Excel và Google Sheets. Tạm hoãn gửi 3 tin chào để bạn xem sản phẩm trước.
 - 2026-12-29: làm bản có agent, "Đội agent cho shop". Đã soi thật 3 web shop, 12 trang mỗi web. Đã chạy trọn quy trình với một shop giả: ra hồ sơ, 2 agent riêng, 1 bài mô tả, 1 câu trả lời khách. Chưa thử với chủ shop thật, chưa bán.
+- 2026-12-29: làm Tổ bán hàng AI, agent chạy ngay trong trang. Đã chạy với agent thật 4 lần; agent tự phát hiện ảnh đồng hồ là gỗ trong khi mô tả ghi thép. Chưa thử nút chạy thật trong claude.ai, chưa có khách.
