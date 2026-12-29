@@ -1,0 +1,3 @@
+Cơ thể, giày, áo và quần 3D lấy từ dữ liệu MakeHuman (http://www.makehumancommunity.org),
+phát hành theo CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) bởi Data Collection AB, Joel Palmius, Jonas Hauquier.
+Đã chỉnh dáng đứng, tách món, đổi màu. Nón, chân váy, đai, balo, kính, đồng hồ do dự án này tự dựng.

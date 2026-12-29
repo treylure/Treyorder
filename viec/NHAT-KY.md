@@ -14,3 +14,4 @@ Tiền đã nhận: 0đ
 - 2026-12-29: Chốt có thêm trạm chủ shop với 6 agent: gian hàng, viết bài, video, marketing, quảng cáo, bảo trì. Agent phía khách không còn tự chạy. Đã thử từng agent với AI thật. Chưa thử trong claude.ai.
 - 2026-12-29: Chốt có agent tư vấn: phối đồ, bày phòng trống, đồ uống theo tâm trạng, mua cho con, mua lại đồ cũ. Thêm 19 món mẫu. Đã thử 5 tình huống với AI thật. Chưa thử trong claude.ai.
 - 2026-12-29: Bày phòng chuyển sang 3D (three.js 0.180, MIT). Có 6 món 3D: sofa, ghế bành, ghế đẩu, đèn, sen đá, xương rồng. Máy không chạy được 3D thì về cách dán lên ảnh.
+- 2026-12-29: Phối đồ có người mẫu 3D nam và nữ, dáng theo chiều cao, cân nặng khách nhập. Mặc thử được 11 món mẫu. Cơ thể và quần áo gốc từ MakeHuman (CC0), mã dựng ở `viec/san-pham/dung-nguoi/`. Đồ của shop thật phải dựng thêm. Chưa thử trong claude.ai và điện thoại thật.
