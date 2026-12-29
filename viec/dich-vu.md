@@ -1,12 +1,13 @@
-# Dịch vụ đang thử bán
+# Đang bán gì
 
-**Viết lại nội dung bán hàng cho shop nhỏ, gói 10 sản phẩm.**
+**Sản phẩm chính: Đội agent cho shop** (`viec/san-pham/doi-agent-shop.zip`). Agent soi web, viết mô tả, soát tin bịa, soạn trả lời khách, và tự tạo agent riêng cho từng shop.
 
-- Bán cho: shop nhỏ bán quần áo, đồ gia dụng, đồ thủ công có mô tả sản phẩm sơ sài. Lúc đầu tránh thuốc, thực phẩm chức năng, mỹ phẩm.
-- Khách nhận: tên, mô tả, thông số và câu hỏi thường gặp của 10 sản phẩm, cùng một đoạn giới thiệu shop.
-- Giá thử: 300.000đ một gói. Giá này tự đặt, chưa có khách nào xác nhận.
-- Giao: 2 ngày từ lúc shop gửi đủ thông tin. Sửa miễn phí 1 lần.
-- Thử trước: viết miễn phí 1 sản phẩm để shop xem.
+Có hai cách bán, đều chưa có khách nào xác nhận giá:
+1. **Cài và chỉnh cho shop:** bạn cài, chạy `/shop:bat-dau`, giao shop bộ agent đã chỉnh riêng. Shop cần có tài khoản Claude trả phí.
+2. **Làm hộ:** shop không cần biết agent là gì. Bạn chạy đội agent, giao bài viết hoặc báo cáo. Đang thử giá 300.000đ cho 10 món.
 
-## Cần hỏi shop
-Chất liệu, kích thước, màu, cách dùng và bảo quản, thời gian giao, đổi trả, câu khách hay hỏi. Shop không trả lời thì để trống, không đoán.
+Nên bắt đầu bằng cách 2: khách mua kết quả, không phải học công cụ mới.
+
+**Vì sao khách không tự làm:** ai có Claude Code cũng dựng được thứ tương tự. Thứ bán được là đã có sẵn, đã thử trên shop thật, có máy soát tin bịa, và có người chỉnh theo shop.
+
+Quà kèm: bộ Excel viết mô tả (`viec/san-pham/bo-mo-ta/`).

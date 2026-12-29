@@ -1,0 +1,5 @@
+{
+  "name": "treyorder",
+  "owner": { "name": "Treyorder" },
+  "plugins": [{ "name": "shop", "source": "./", "description": "Đội agent cho shop Việt Nam" }]
+}
