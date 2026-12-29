@@ -15,3 +15,5 @@ Tiền đã nhận: 0đ
 - 2026-12-29: Chốt có agent tư vấn: phối đồ, bày phòng trống, đồ uống theo tâm trạng, mua cho con, mua lại đồ cũ. Thêm 19 món mẫu. Đã thử 5 tình huống với AI thật. Chưa thử trong claude.ai.
 - 2026-12-29: Bày phòng chuyển sang 3D (three.js 0.180, MIT). Có 6 món 3D: sofa, ghế bành, ghế đẩu, đèn, sen đá, xương rồng. Máy không chạy được 3D thì về cách dán lên ảnh.
 - 2026-12-29: Phối đồ có người mẫu 3D nam và nữ, dáng theo chiều cao, cân nặng khách nhập. Mặc thử được 11 món mẫu. Cơ thể và quần áo gốc từ MakeHuman (CC0), mã dựng ở `viec/san-pham/dung-nguoi/`. Đồ của shop thật phải dựng thêm. Chưa thử trong claude.ai và điện thoại thật.
+- 2026-12-29: Chốt có agent Quản lý cho chủ shop: báo đơn chờ giao, hàng sắp hết, món bán chậm, soạn sẵn tin và giá, chủ duyệt mới làm. Đã thử với AI thật. Chưa thử trong claude.ai.
+- 2026-12-29: làm bộ máy chạy AI cho nhiều shop ở `viec/san-pham/may-chu/`. Mỗi câu còn 287 token vào thay vì 3.435. Giả lập 4 shop trên Mac mini M4 16 GB: 95% khách chờ dưới 7 giây. Chưa đo trên Mac thật, chưa nối vào trang Chốt.
