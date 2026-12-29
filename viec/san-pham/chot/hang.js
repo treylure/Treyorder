@@ -29,6 +29,6 @@ window.HANG=[
 {id:'gau',ten:'Gấu bông phi công',gia:220000,loai:'Trẻ em',tuoi:1,mo:'Gấu bông mềm đội kính phi công, quàng khăn. Ôm ngủ được.',tt:['Cao 30cm','Từ 1 tuổi','Giặt tay được']},
 {id:'ao-be',ten:'Áo thun trắng cho bé',gia:89000,loai:'Trẻ em',size:['1-2 tuổi','3-4 tuổi','5-6 tuổi'],mo:'Áo thun mềm, cổ tròn, bé trai bé gái đều mặc được.',tt:['Cotton 100%','Size 1-2, 3-4, 5-6 tuổi','Giặt máy được']},
 {id:'sofa',ten:'Sofa hai chỗ xanh lá đậm',gia:6900000,loai:'Đồ nhà',cat:1,cao:84,mo:'Ghế dài bọc nhung, chân gỗ nâu. Làm điểm nhấn cho phòng khách tường sáng.',tt:['Dài 190cm, sâu 85cm, cao 84cm','Vải nhung, chân gỗ','Giao và lắp tận nhà']},
-{id:'ghe-banh',ten:'Ghế bành trắng chần nút',gia:1890000,loai:'Đồ nhà',cat:1,cao:78,mo:'Ghế đơn lưng ôm, đặt cạnh cửa sổ hoặc trong phòng ngủ.',tt:['Rộng 68cm, cao 78cm','Nệm bọc vải']},
+{id:'ghe-banh',ten:'Ghế bành trắng chần nút',gia:1890000,loai:'Đồ nhà',cat:1,cao:80,mo:'Ghế đơn lưng ôm, đặt cạnh cửa sổ hoặc trong phòng ngủ.',tt:['Rộng 70cm, cao 80cm','Nệm bọc vải']},
 {id:'ghe',ten:'Ghế đẩu gỗ trắng ngà',gia:350000,loai:'Đồ nhà',cat:1,cao:60,mo:'Ghế cao gọn, ngồi bàn bếp hoặc làm kệ đặt chậu cây.',tt:['Cao 60cm','Gỗ sơn trắng ngà']},
 {id:'xuong-rong',ten:'Xương rồng chậu đất cam',gia:85000,loai:'Đồ nhà',cat:1,cao:28,mo:'Cây nhỏ, chậu đất nung, đặt bệ cửa sổ có nắng.',tt:['Cao cả chậu 28cm','Tưới 2 tuần 1 lần']}]

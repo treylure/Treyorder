@@ -13,3 +13,4 @@ Tiền đã nhận: 0đ
 - 2026-12-29: agent của Chốt giờ hiện rõ bằng con trỏ, tự thao tác trên cửa hàng. Ẩn các agent khác và phần chủ shop khỏi mắt khách.
 - 2026-12-29: Chốt có thêm trạm chủ shop với 6 agent: gian hàng, viết bài, video, marketing, quảng cáo, bảo trì. Agent phía khách không còn tự chạy. Đã thử từng agent với AI thật. Chưa thử trong claude.ai.
 - 2026-12-29: Chốt có agent tư vấn: phối đồ, bày phòng trống, đồ uống theo tâm trạng, mua cho con, mua lại đồ cũ. Thêm 19 món mẫu. Đã thử 5 tình huống với AI thật. Chưa thử trong claude.ai.
+- 2026-12-29: Bày phòng chuyển sang 3D (three.js 0.180, MIT). Có 6 món 3D: sofa, ghế bành, ghế đẩu, đèn, sen đá, xương rồng. Máy không chạy được 3D thì về cách dán lên ảnh.
