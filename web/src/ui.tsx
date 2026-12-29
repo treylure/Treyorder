@@ -1,107 +1,44 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { Package, Plus, Star } from 'lucide-react'
-import { LogoField, logoSrc } from './logo.tsx'
-import { api, brand, coverOf, img, KINDS, useApp, vnd, type Row } from './lib.ts'
-import { shrinkPhoto } from './pic.ts'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ImagePlus, LoaderCircle, X } from 'lucide-react'
+import { api, img, num } from './lib.ts'
 
-export const Pic = ({ p }: { p: Row }) => (p.image ? <img src={img(p.image)} alt="" /> : <span className="no-pic"><Package aria-hidden="true" /></span>)
-
-export function Stars({ n, count }: { n: number | null; count?: number }) {
-  if (n == null) return <span className="muted">Chưa có đánh giá</span>
-  return <span className="stars"><Star size={15} aria-hidden="true" /><span><span className="sr">Điểm </span>{n.toLocaleString('vi-VN', { minimumFractionDigits: count == null ? 0 : 1, maximumFractionDigits: 1 })}<span className="sr"> trên 5 sao</span></span>{count != null && <span className="muted">({count})</span>}</span>
+export const Logo = () => <span className="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--do)" /><path d="M6 10h20v5H18.6v11h-5.2V15H6z" fill="#fff" /><path d="M6 6h20v2.6H6z" fill="#cfe8ff" /></svg>Treyorder</span>
+export const Err = ({ children }: { children?: ReactNode }) => (children ? <p className="err" role="alert">{children}</p> : null)
+export const Wait = () => <p className="wait" role="status"><LoaderCircle aria-hidden="true" />Đang tải</p>
+export function Load<T = any>({ q, children }: { q: { data?: T; error?: string; reload: () => void }; children: (d: T) => ReactNode }) {
+  if (q.error) return <div className="empty"><p>{q.error}</p><button className="btn" onClick={q.reload}>Tải lại</button></div>
+  return q.data === undefined ? <Wait /> : <>{children(q.data)}</>
 }
-export function StarRow({ n }: { n: number }) {
-  return <span className="star-row" role="img" aria-label={`${n} trên 5 sao`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} className={i <= n ? 'on' : ''} />)}</span>
+export const Field = ({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) => <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>
+/** Ô nhập số có dấu chấm hàng nghìn */
+export function Num({ value, onChange, unit, ...rest }: { value: number; onChange: (n: number) => void; unit?: string } & Omit<React.ComponentProps<'input'>, 'value' | 'onChange'>) {
+  return <span className="num-in"><input {...rest} inputMode="numeric" value={value ? num(value) : ''} placeholder="0" onChange={(e) => onChange(Math.min(999999999, Number(e.target.value.replace(/\D/g, '')) || 0))} />{unit && <i>{unit}</i>}</span>
 }
-export function StarInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
-  const id = useId()
-  return <fieldset className="star-input"><legend>Bạn chấm mấy sao?</legend>{[1, 2, 3, 4, 5].map((i) => <label key={i}><input type="radio" name={id} checked={value === i} onChange={() => onChange(i)} /><Star size={28} className={i <= value ? 'on' : ''} aria-hidden="true" /><span className="sr">{i} sao</span></label>)}</fieldset>
+export const Check = ({ on, set, children }: { on: boolean; set: (b: boolean) => void; children: ReactNode }) => <label className="check"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} /><span>{children}</span></label>
+export function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+  const r = useRef<HTMLDialogElement>(null)
+  useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); return () => d.close() }, [])
+  return <dialog ref={r} aria-label={title} onCancel={(e) => { e.preventDefault(); close() }} onClick={(e) => e.target === r.current && close()}><div><header><h2>{title}</h2><button type="button" className="ico" aria-label="Đóng" onClick={close}><X size={20} /></button></header>{children}</div></dialog>
 }
-
-/** Dấu hiệu của sàn: túi mua hàng có nút phát video */
-export const Logo = () => <span className="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path className="brand-bag" d="M6.2 10.5h19.6a1.6 1.6 0 0 1 1.6 1.45l1.35 14.2A3.5 3.5 0 0 1 25.27 30H6.73a3.5 3.5 0 0 1-3.48-3.85l1.35-14.2a1.6 1.6 0 0 1 1.6-1.45Z" /><path className="brand-handle" d="M10.8 10.5V8a5.2 5.2 0 0 1 10.4 0v2.5" /><path className="brand-play" d="M13.2 15.9a.9.9 0 0 1 1.36-.78l6.5 3.86a.9.9 0 0 1 0 1.55l-6.5 3.86a.9.9 0 0 1-1.36-.78Z" /></svg><span>treyorder</span></span>
-
-/** Ảnh đại diện của shop: logo thật nếu có, chưa có thì hai chữ cái đầu trên màu shop chọn */
-export const Mark = ({ s }: { s: Row }) => <span className={s.logo ? 'mark has-logo' : 'mark'} style={s.logo ? undefined : { background: s.sign_bg, color: s.sign_fg }} aria-hidden="true">{s.logo ? <img src={logoSrc(s.logo)} alt="" /> : String(s.name || 'Tên shop').trim().split(/\s+/).slice(-2).map((x) => x[0]).join('').toUpperCase()}</span>
-export const Sign = ({ s }: { s: Row }) => <span className="sign"><Mark s={s} /><span>{s.name || 'Tên shop'}</span></span>
-
-/** Thẻ shop: ảnh, ảnh đại diện và tên */
-export function ShopFront({ s, plain }: { s: Row; plain?: boolean }) {
-  const front = <><span className="front-pic"><img src={coverOf(s)} alt="" loading="lazy" />{s.live_id ? <span className="live-tag">Đang live</span> : s.is_open === 0 && <span className="live-tag idle">Đóng cửa</span>}</span><Sign s={s} /></>
-  if (plain) return <div className="front">{front}</div>
-  return <Link className="front" to={s.live_id ? `/live/${s.live_id}` : `/s/${s.slug}`} aria-label={s.live_id ? `${s.name}, đang live` : s.name}>{front}</Link>
+/** Nút cho việc không lấy lại được: hỏi trong hộp thoại rồi mới làm */
+export function Ask({ title, text, yes, act, children, className = 'btn' }: { title: string; text: ReactNode; yes: string; act: () => unknown; children: ReactNode; className?: string }) {
+  const [on, set] = useState(false)
+  return <><button type="button" className={className} onClick={() => set(true)}>{children}</button>{on && <Dialog title={title} close={() => set(false)}><p>{text}</p><p className="row end"><button type="button" className="btn" onClick={() => set(false)}>Không</button><button type="button" className="btn bad" onClick={async () => { await act(); set(false) }}>{yes}</button></p></Dialog>}</>
 }
-
-/** Bấm + là vào giỏ ngay. Món có nhiều phân loại thì mở trang món để chọn */
-export function QuickAdd({ p }: { p: Row }) {
-  const { reload, toast, store } = useApp(), nav = useNavigate(), [busy, setBusy] = useState(false)
-  const add = async () => {
-    setBusy(true)
-    try {
-      const { product } = await api('/products/' + p.id)
-      if (product.variants.length !== 1) return nav(`${store?.base ?? ''}/p/${p.id}`)
-      await api('/cart', { variant_id: product.variants[0].id, qty: 1, note: '' }); await reload(); toast(`Đã bỏ ${p.name} vào giỏ`)
-    } catch (e) { toast((e as Error).message) } finally { setBusy(false) }
-  }
-  return <button className="quick" disabled={busy} aria-label={`Bỏ ${p.name} vào giỏ`} onClick={add}><Plus size={20} aria-hidden="true" /></button>
+async function shrink(f: File): Promise<Blob> {
+  if (!/^image\//.test(f.type) || f.type === 'image/gif') return f
+  try {
+    const b = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(b.width, b.height)); if (k === 1 && f.size < 6e5 && /jpeg|png|webp/.test(f.type)) return f
+    const c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d')!.drawImage(b, 0, 0, c.width, c.height)
+    return (await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/webp', .86))) ?? f
+  } catch { return f }
 }
-export function ProductCard({ p }: { p: Row }) {
-  const { store } = useApp()
-  return <div className={`the-mon k-${p.shop_kind}`}><Link className="product" to={`${store?.base ?? ''}/p/${p.id}`}>
-    <span className="pic"><Pic p={p} />{p.stock === 0 && <span className="sold-out">Hết hàng</span>}</span>
-    <span className="name">{p.name}</span>
-    <span className="price">{p.price_max > p.price ? 'Từ ' : ''}{vnd(p.price)}</span>
-    <span className="meta"><Stars n={p.rating} count={p.rating_count} />{p.sold > 0 && <span className="muted">Đã bán {p.sold}</span>}</span>
-    <span className="muted shop">{p.shop_name}</span>
-  </Link>{p.stock !== 0 && !!p.shop_open && <QuickAdd p={p} />}</div>
+export const upload = async (f: File) => (await api('/admin/upload', await shrink(f))).url as string
+export function ImageIn({ value, set, label = 'Tải ảnh lên', fit }: { value: string; set: (u: string) => void; label?: string; fit?: boolean }) {
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('')
+  return <div className="image-in"><label className={fit ? 'drop fit' : 'drop'}>{value ? <img src={img(value)} alt="" /> : <span>{busy ? <LoaderCircle className="spin" /> : <ImagePlus />}{busy ? 'Đang tải' : label}</span>}<input type="file" accept="image/*" aria-label={label} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setBusy(true); setErr(''); try { set(await upload(f)) } catch (x) { setErr((x as Error).message) } finally { setBusy(false) } }} /></label>{value && <button type="button" className="text" onClick={() => set('')}>Bỏ ảnh</button>}<Err>{err}</Err></div>
 }
-
-export function Ticket({ v }: { v: Row }) {
-  const { toast } = useApp()
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(v.code); toast(`Đã chép mã ${v.code}`) } catch { toast(`Mã của bạn: ${v.code}`) }
-  }
-  return <div className={`ticket ${v.shop_id ? '' : 'wide-use'}`}>
-    <div><strong>{v.kind === 'ship' ? 'Freeship' : v.kind === 'percent' ? `Giảm ${v.value}%` : `Giảm ${v.value / 1000}k`}</strong><span>{v.min_spend ? `Đơn từ ${vnd(v.min_spend)}` : 'Mọi đơn'}{v.max_discount ? `, tối đa ${vnd(v.max_discount)}` : ''}</span>
-      <span>{v.live_only ? 'Chỉ dùng khi shop đang live' : v.shop_name ?? 'Dùng cho mọi shop'}</span></div>
-    <button onClick={copy}><b>{v.code}</b><span>Chép mã</span></button>
-  </div>
-}
-
-export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
-  return <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>
-}
-export const Err = ({ children }: { children?: ReactNode }) => (children ? <p className="error" role="alert">{children}</p> : null)
-export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => <div className="empty"><h2>{title}</h2>{children}</div>
-export function Load({ q, children }: { q: { data?: any; error?: string; reload: () => void }; children: (d: any) => ReactNode }) {
-  if (q.error) return <div className="empty" role="alert"><h2>{q.error}</h2><button className="btn" onClick={q.reload}>Tải lại</button></div>
-  if (q.data === undefined) return <div className="loading" role="status">Đang tải…</div>
-  return <>{children(q.data)}</>
-}
-export function useTitle(t: string) { useEffect(() => { document.title = brand.name !== 'Treyorder' ? (t && t !== brand.name ? `${t} | ${brand.name}` : brand.name) : t ? `${t} | Treyorder` : 'Treyorder: cửa hàng online riêng cho shop nhỏ' }, [t]) }
-
-/** Chạy một việc gửi lên máy chủ, khoá nút khi đang chạy, giữ lại lỗi để hiện */
-export function useAct() {
-  const [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const act = async (fn: () => Promise<unknown>) => { setBusy(true); setError(''); try { await fn() } catch (e) { setError(e instanceof Error ? e.message : 'Có lỗi xảy ra') } finally { setBusy(false) } }
-  return { busy, error, act, setError }
-}
-
-export const PALETTES = [['#2637f5', '#ffffff'], ['#14151c', '#ffffff'], ['#d9381e', '#ffffff'], ['#0b7a5b', '#ffffff'], ['#8a2be2', '#ffffff'], ['#c2186a', '#ffffff'], ['#ffd021', '#14151c'], ['#0f6f8f', '#ffffff']]
-export function SignFields({ v, set }: { v: Row; set: (p: Row) => void }) {
-  const id = useId()
-  return <>
-    <Field label="Tên shop"><input value={v.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} placeholder="Ví dụ: Chè Bà Tám" required /></Field>
-    <fieldset className="swatches"><legend>Màu đại diện, dùng khi chưa có logo</legend>{PALETTES.map(([bg, fg], i) => <label key={bg}><input type="radio" name={id + 'c'} checked={v.sign_bg === bg} onChange={() => set({ sign_bg: bg, sign_fg: fg })} /><span style={{ background: bg, color: fg }} aria-hidden="true">Aa</span><span className="sr">Màu {i + 1}</span></label>)}</fieldset>
-    <Field label="Ngành hàng"><select value={v.kind} onChange={(e) => set({ kind: e.target.value })}>{Object.entries(KINDS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
-    <LogoField v={v} set={set} />
-  </>
-}
-/** Việc khó quay lại thì phải bấm hai lần, lần hai trong vòng 4 giây */
-export function Sure({ children, onSure, ...rest }: { children: string; onSure: () => void } & Omit<React.ComponentProps<'button'>, 'onClick' | 'children'>) {
-  const [armed, arm] = useState(false)
-  useEffect(() => { if (!armed) return; const t = setTimeout(() => arm(false), 4000); return () => clearTimeout(t) }, [armed])
-  return <button {...rest} type="button" data-page-agent-not-interactive onClick={() => { if (armed) onSure(); arm(!armed) }}>{armed ? `Bấm lần nữa để ${children.toLowerCase()}` : children}</button>
-}
-export const uploadImage = async (f: File) => (await api('/upload', f.type === 'image/png' && f.size < 5e5 ? f : await shrinkPhoto(f))).url as string
+const ART = [<path key="a" d="M34 28 50 20q10 9 20 0l16 8 10 18-14 7v42H38V53l-14-7z" />, <><path d="M30 44h60l5 52H25z" /><path d="M44 52V36a16 16 0 0 1 32 0v16" fill="none" /></>, <><path d="M50 20h20v16l8 12v50H42V48l8-12z" /><path d="M42 62h36v20H42z" fill="var(--art2)" /></>, <><path d="M30 40h48v38a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" /><path d="M78 48h8a10 10 0 0 1 0 24h-8" fill="none" /></>]
+/** Hình thay chỗ khi chưa có ảnh */
+export const Art = ({ n = 0 }: { n?: number }) => <span className="art" aria-hidden="true"><svg viewBox="0 0 120 120">{ART[n % 4]}</svg></span>
+export const Pic = ({ src, n, alt = '' }: { src?: string; n?: number; alt?: string }) => (src && img(src) ? <img src={img(src)} alt={alt} loading="lazy" /> : <Art n={n} />)

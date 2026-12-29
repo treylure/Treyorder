@@ -1,77 +1,40 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 export type Row = Record<string, any>
-export type Me = { user: Row | null; shop: Row | null; cart: number; agents: Row[]; llm: string | null; ice: RTCIceServer[]; demo: boolean; admin: boolean; root: string; host: string | null }
-/** Cửa hàng riêng đang mở. base là phần đầu đường dẫn: rỗng ở tên miền phụ, /s/<tên> ở trang chính */
-export type Store = { slug: string; base: string; shop: Row | null }
-export class ApiError extends Error { status: number; constructor(m: string, s: number) { super(m); this.status = s } }
-
-/** true ở bản xem trên web: máy chủ chạy ngay trong trình duyệt, không có backend */
-declare const __DEMO__: boolean
 export const DEMO = __DEMO__
-/** Bản nhớ tạm để chuyển trang không phải chờ; trang vẫn tải lại dữ liệu mới ở phía sau */
-const cache = new Map<string, { at: number; data: any }>()
+if (DEMO) await import('./demo/server.ts')
+export const img = (u: string) => (DEMO ? ((globalThis as any).demoFiles?.get(u) ?? '') : u)
 
-export async function api<T = any>(path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST'): Promise<T> {
-  const blob = body instanceof Blob
+export class ApiError extends Error { status: number; constructor(m: string, s: number) { super(m); this.status = s } }
+export async function api(path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST'): Promise<any> {
+  const file = body instanceof Blob, init: RequestInit = { method, ...(body !== undefined && { body: file ? body : JSON.stringify(body) }), ...(method !== 'GET' && { headers: { 'content-type': file ? body.type : 'application/json' } }) }
+  if (method === 'DELETE' && body === undefined) init.body = '{}'
   let r: Response
-  const init: RequestInit = { method, headers: method === 'GET' ? {} : { 'content-type': blob ? body.type || 'image/unknown' : 'application/json' }, body: method === 'GET' ? undefined : blob ? body : JSON.stringify(body ?? {}) }
-  try {
-    if (__DEMO__) r = await (await import('./demo/server.ts')).handle('/api' + path, init)
-    else r = await fetch('/api' + path, init)
-  } catch { throw new ApiError('Mất kết nối. Kiểm tra mạng rồi thử lại', 0) }
-  const data = await r.json().catch(() => ({}))
-  if (!r.ok) throw new ApiError(data.error ?? 'Có lỗi xảy ra, thử lại nhé', r.status)
-  if (method === 'GET') cache.set(path, { at: Date.now(), data })
-  else if (/^\/(login|logout|register)$/.test(path)) cache.clear()
-  return data
+  try { r = DEMO ? await (globalThis as any).demoApi('/api' + path, init) : await fetch('/api' + path, init) } catch { throw new ApiError('Không kết nối được. Kiểm tra mạng rồi thử lại', 0) }
+  const d = await r.json().catch(() => ({ error: 'Máy chủ trả lời không đúng, thử lại sau' }))
+  if (!r.ok || d?.error && path.split('?')[0] !== '/slug') throw new ApiError(d?.error ?? 'Có lỗi', r.status)
+  return d
 }
-
-/** Trợ lý vừa sửa dữ liệu thì mọi trang đang mở tải lại */
-export const refreshAll = () => dispatchEvent(new Event('trey:refresh'))
+/** Tải dữ liệu; đổi đường dẫn thì giữ dữ liệu cũ cho tới khi có dữ liệu mới */
 export function useData<T = any>(path: string | null) {
-  const [s, set] = useState<{ path: string | null; data?: T; error?: string }>(() => ({ path, data: path ? cache.get(path)?.data : undefined }))
-  const [n, bump] = useState(0)
-  const reload = useCallback(() => bump((x) => x + 1), [])
-  useEffect(() => { addEventListener('trey:refresh', reload); return () => removeEventListener('trey:refresh', reload) }, [reload])
-  useEffect(() => {
-    if (!path) return
-    const hit = cache.get(path)
-    if (hit && s.path !== path) set({ path, data: hit.data })
-    if (hit && !n && Date.now() - hit.at < 1500) return
-    let on = true
-    api<T>(path).then((data) => on && set({ path, data }), (e) => on && set({ path, error: e.message }))
-    return () => { on = false }
-  }, [path, n])
-  const mine = s.path === path
-  return { data: mine ? s.data : path ? cache.get(path)?.data : undefined, error: mine ? s.error : undefined, reload }
+  const [s, set] = useState<{ data?: T; error?: string; path?: string }>({}), turn = useRef(0)
+  const reload = useCallback(async () => { if (!path) return; const t = ++turn.current; try { const data = await api(path); if (t === turn.current) set({ data, path }) } catch (e) { if (t === turn.current) set({ error: (e as Error).message, path }) } }, [path])
+  useEffect(() => { reload() }, [reload])
+  return { data: s.data, error: s.path === path ? s.error : undefined, stale: s.path !== path, reload, set: (data: T) => set({ data, path: path ?? undefined }) }
 }
-
-export const App = createContext<{ me: Me; reload: () => Promise<void>; toast: (t: string) => void; ask: (text: string, agent?: string) => void; store: Store | null }>(null as any)
+export type Me = { user: Row | null; shop: Row | null; root: string; host: string | null }
+export const App = createContext<{ me: Me; reload: () => Promise<void>; toast: (t: string) => void; dirty: { current: boolean } }>(null!)
 export const useApp = () => useContext(App)
-
-/** Đường dẫn ảnh trong dữ liệu thành đường dẫn tải được */
-export const img = (src: string) => (!DEMO ? src : src.startsWith('/uploads/') ? ((globalThis as any).demoFiles?.get(src) ?? '') : '.' + src)
-export const coverOf = (s: Row) => img(s.cover || `/photos/shop-${s.kind || 'food'}.webp`)
-/** Trang đang mang tên ai: Treyorder, hoặc shop khi mở cửa hàng riêng */
-export const brand: { name: string; host: string | null } = { name: 'Treyorder', host: null }
-/** Địa chỉ đầy đủ của một cửa hàng. Bản xem thử không có tên miền thật nên mở bằng đường dẫn trong trang */
-export const storeWeb = (me: Me, slug: string) => (me.root ? `${slug}.${me.root}` : `${location.host}/s/${slug}`)
-export const storeHref = (me: Me, slug: string) => (DEMO || !me.root || !('.' + location.hostname).endsWith('.' + me.root) ? `/s/${slug}` : `${location.protocol}//${slug}.${me.root}${location.port ? ':' + location.port : ''}/`)
-export const mainHref = (me: Me, path = '/') => (me.host ? `${location.protocol}//${me.root}${location.port ? ':' + location.port : ''}${path}` : path)
-/** Dữ liệu chính của từng trang, tải trước khi chuyển sang */
-export function pageData(path: string, search: string): string | null {
-  const inner = path.match(/^\/s\/[^/]+(\/p\/[^/]+)$/)
-  if (inner) path = inner[1]
-  if (brand.host && path === '/') return '/shops/' + brand.host
-  const m = path.match(/^\/(p|s|live)\/([^/]+)$/)
-  if (m) return { p: '/products/', s: '/shops/', live: '/lives/' }[m[1]] + m[2]
-  if (path === '/ban-do') return '/places/' + (new URLSearchParams(search).get('khu') ?? 'hcm')
-  if (path === '/tim') return '/search?' + new URLSearchParams(search)
-  return ({ '/': '/home', '/video': '/videos', '/phan-anh': '/legal', '/duyet-quan': '/admin/claims', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/cua-hang': '/shop/checks', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
+export const vnd = (n: number) => n.toLocaleString('vi-VN') + 'đ'
+export const num = (n: number) => n.toLocaleString('vi-VN')
+export const when = (t: number) => new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
+export const useTitle = (t: string) => useEffect(() => { document.title = t }, [t])
+export function useAct() {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const act = async (fn: () => Promise<unknown>) => { setBusy(true); setError(''); try { await fn(); return true } catch (e) { setError((e as Error).message); return false } finally { setBusy(false) } }
+  return { busy, error, act, setError }
 }
-
-export const vnd = (n: number) => Number(n).toLocaleString('vi-VN') + 'đ'
-export const when = (t: number) => new Date(t).toLocaleString('vi-VN', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
-export const date = (t: number) => new Date(t).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' })
-export const KINDS: Record<string, string> = { food: 'Đồ ăn, thức uống', fashion: 'Quần áo', grocery: 'Tạp hoá', craft: 'Gốm, đồ thủ công' }
+/** Địa chỉ web của shop. Có tên miền phụ thì dùng, không thì /s/<tên> */
+export const webOf = (me: Me, slug: string) => (me.root ? `${slug}.${me.root}` : `${location.host}/s/${slug}`)
+export const storeUrl = (me: Me, slug: string) => (me.root && !DEMO ? `${location.protocol}//${slug}.${me.root}${location.port ? ':' + location.port : ''}/` : `/s/${slug}`)
+export const PAY: Row = { cod: 'Tiền mặt khi nhận', bank: 'Chuyển khoản' }
+export const state = (o: Row) => (o.status === 'cancelled' ? 'Đã huỷ' : o.step === 'new' ? 'Chờ gửi' : o.step === 'sent' ? 'Đang giao' : 'Đã giao')

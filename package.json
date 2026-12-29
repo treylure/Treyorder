@@ -1,40 +1,33 @@
 {
   "name": "treyorder",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
-  "engines": {
-    "node": ">=22.18"
-  },
+  "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "concurrently -k -n api,web \"node --watch --env-file-if-exists=.env server/index.ts\" \"vite\"",
     "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
     "start": "node --env-file-if-exists=.env server/index.ts",
-    "test": "node --test server/*.test.ts",
-    "build:demo": "tsc --noEmit && vite build --mode demo"
+    "test": "node --test server/*.test.ts"
   },
   "dependencies": {
-    "@fontsource-variable/lexend": "^6.0.1",
-    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "@fontsource-variable/archivo": "^5.2.8",
+    "@fontsource-variable/lora": "^5.2.8",
+    "@fontsource-variable/nunito": "^5.2.7",
+    "@fontsource-variable/playfair-display": "^5.2.8",
     "@hono/node-server": "^2.2.0",
-    "@page-agent/page-controller": "^1.12.4",
     "hono": "^5.0.6",
     "lucide-react": "^1.96.0",
-    "maplibre-gl": "^6.23.1",
-    "page-agent": "^1.12.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^8.5.5",
-    "ws": "^8.23.4",
-    "zod": "^4.6.7"
+    "react-router": "^8.5.5"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.4.0",
-    "buffer": "^6.0.3",
     "concurrently": "^10.1.0",
     "sql.js": "^1.17.0",
     "typescript": "^7.1.2",
