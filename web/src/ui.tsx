@@ -2,7 +2,8 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Package, Plus, Star } from 'lucide-react'
 import { LogoField, logoSrc } from './logo.tsx'
-import { api, coverOf, img, KINDS, useApp, vnd, type Row } from './lib.ts'
+import { api, brand, coverOf, img, KINDS, useApp, vnd, type Row } from './lib.ts'
+import { shrinkPhoto } from './pic.ts'
 
 export const Pic = ({ p }: { p: Row }) => (p.image ? <img src={img(p.image)} alt="" /> : <span className="no-pic"><Package aria-hidden="true" /></span>)
 
@@ -33,20 +34,21 @@ export function ShopFront({ s, plain }: { s: Row; plain?: boolean }) {
 }
 
 /** Bấm + là vào giỏ ngay. Món có nhiều phân loại thì mở trang món để chọn */
-function QuickAdd({ p }: { p: Row }) {
-  const { reload, toast } = useApp(), nav = useNavigate(), [busy, setBusy] = useState(false)
+export function QuickAdd({ p }: { p: Row }) {
+  const { reload, toast, store } = useApp(), nav = useNavigate(), [busy, setBusy] = useState(false)
   const add = async () => {
     setBusy(true)
     try {
       const { product } = await api('/products/' + p.id)
-      if (product.variants.length !== 1) return nav('/p/' + p.id)
+      if (product.variants.length !== 1) return nav(`${store?.base ?? ''}/p/${p.id}`)
       await api('/cart', { variant_id: product.variants[0].id, qty: 1, note: '' }); await reload(); toast(`Đã bỏ ${p.name} vào giỏ`)
     } catch (e) { toast((e as Error).message) } finally { setBusy(false) }
   }
   return <button className="quick" disabled={busy} aria-label={`Bỏ ${p.name} vào giỏ`} onClick={add}><Plus size={20} aria-hidden="true" /></button>
 }
 export function ProductCard({ p }: { p: Row }) {
-  return <div className={`the-mon k-${p.shop_kind}`}><Link className="product" to={`/p/${p.id}`}>
+  const { store } = useApp()
+  return <div className={`the-mon k-${p.shop_kind}`}><Link className="product" to={`${store?.base ?? ''}/p/${p.id}`}>
     <span className="pic"><Pic p={p} />{p.stock === 0 && <span className="sold-out">Hết hàng</span>}</span>
     <span className="name">{p.name}</span>
     <span className="price">{p.price_max > p.price ? 'Từ ' : ''}{vnd(p.price)}</span>
@@ -77,7 +79,7 @@ export function Load({ q, children }: { q: { data?: any; error?: string; reload:
   if (q.data === undefined) return <div className="loading" role="status">Đang tải…</div>
   return <>{children(q.data)}</>
 }
-export function useTitle(t: string) { useEffect(() => { document.title = t ? `${t} | Treyorder` : 'Treyorder: mở quầy online cho shop nhỏ' }, [t]) }
+export function useTitle(t: string) { useEffect(() => { document.title = brand.name !== 'Treyorder' ? (t && t !== brand.name ? `${t} | ${brand.name}` : brand.name) : t ? `${t} | Treyorder` : 'Treyorder: cửa hàng online riêng cho shop nhỏ' }, [t]) }
 
 /** Chạy một việc gửi lên máy chủ, khoá nút khi đang chạy, giữ lại lỗi để hiện */
 export function useAct() {
@@ -102,4 +104,4 @@ export function Sure({ children, onSure, ...rest }: { children: string; onSure: 
   useEffect(() => { if (!armed) return; const t = setTimeout(() => arm(false), 4000); return () => clearTimeout(t) }, [armed])
   return <button {...rest} type="button" data-page-agent-not-interactive onClick={() => { if (armed) onSure(); arm(!armed) }}>{armed ? `Bấm lần nữa để ${children.toLowerCase()}` : children}</button>
 }
-export const uploadImage = async (f: File) => (await api('/upload', f)).url as string
+export const uploadImage = async (f: File) => (await api('/upload', f.type === 'image/png' && f.size < 5e5 ? f : await shrinkPhoto(f))).url as string

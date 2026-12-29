@@ -4,9 +4,9 @@ import { createServer, type Server } from 'node:http'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parse, rank } from './news.ts'
 
-process.env.NEWS_OFF = '1'
+process.env.OFFLINE = '1'
+process.env.ROOT_DOMAIN = 'treyorder.test'
 process.env.ADMIN_PHONES = '0900000009'
 process.env.DB_PATH = ':memory:'
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'trey-'))
@@ -164,18 +164,13 @@ test('trợ lý qua mô hình: gọi công cụ, chặn công cụ ngoài quyề
   assert.equal(seen[0].model, llm.model)
   llm.key = ''
 })
-test('trợ lý chung (bộ luật): mua hàng, quán, tin, video, nơi đi chơi trong một chỗ', async () => {
+test('trợ lý chung (bộ luật): mua hàng, quán, video trong một chỗ', async () => {
   const c = await newbie(), kinds = (r: any) => [...new Set(r.links.map((l: any) => l.kind))]
   const p = await c.say('trey', 'Quán phở gần Chợ Bến Thành')
   assert.match(p.text, /gần Chợ Bến Thành/i); assert.deepEqual(kinds(p), ['place']); assert.ok(p.links.every((l: any) => /phở|pho/i.test(l.title + l.sub) && l.to.startsWith('/ban-do?khu=hcm&quan=')), JSON.stringify(p.links))
   assert.match((await c.say('trey', 'quán gần đây')).text, /không biết bạn đang ở đâu/)
-  const s = await c.say('trey', 'Đà Nẵng đi đâu chơi?')
-  assert.deepEqual(kinds(s), ['sight']); assert.ok(s.links.every((l: any) => l.sub === 'Đà Nẵng'))
   assert.deepEqual(kinds(await c.say('trey', 'video món ăn')), ['video'])
-  // Tin chỉ có khi đã khai giấy phép
-  assert.match((await c.say('trey', 'tin nóng hôm nay')).text, /đang tắt/)
-  process.env.NEWS_LICENSE = 'thu'
-  try { const n = await c.say('trey', 'tin nóng hôm nay'); assert.deepEqual(kinds(n), ['news']); assert.ok(n.links.every((l: any) => /Tuổi Trẻ|Thanh Niên/.test(l.sub))); const d = await c.say('trey', 'Hôm nay có gì hay?'); assert.ok(d.products.length); assert.deepEqual(kinds(d), ['news', 'video']) } finally { delete process.env.NEWS_LICENSE }
+  const d = await c.say('trey', 'Hôm nay có gì hay?'); assert.ok(d.products.length); assert.deepEqual(kinds(d), ['video'])
   // Chữ dễ lẫn: quần, quận, chơi, gần không được hiểu thành tìm quán
   assert.ok((await c.say('trey', 'quần jean')).products.length)
   assert.ok((await c.say('trey', 'váy đi chơi')).products.length)
@@ -221,19 +216,6 @@ test('bản đồ: ảnh khách gửi kèm đánh giá hiện ở quán, chỉ n
   assert.equal((await c.post(at + '/review', { stars: 4, image: url })).status, 200)
   assert.equal((await c.get('/places/hcm')).body.photos[id], url)
   assert.equal((await new Client().post('/upload', png)).status, 401)
-})
-
-test('tin tức: đọc RSS, bỏ đường dẫn lạ, tin nhiều báo cùng đăng đứng trước', () => {
-  const now = Date.parse('2026-12-28T12:00:00Z'), item = (t: string, u: string, d: string) => `<item><title><![CDATA[${t}]]></title><link>${u}</link><pubDate>${d}</pubDate></item>`
-  const a = parse(item('Bão số 9 đổ bộ Quảng Trị &amp; Huế', 'https://tuoitre.vn/a.htm', '12/28/2026 5:00:00 PM') + item('Lạ', 'https://khac.example/a', '12/28/2026 5:00:00 PM') + item('Lạ', 'javascript:alert(1)', '12/28/2026 5:00:00 PM'), 'Tuổi Trẻ', 'https://tuoitre.vn/home.rss')
-  assert.deepEqual(a.map((x) => [x.title, x.at]), [['Bão số 9 đổ bộ Quảng Trị & Huế', Date.parse('2026-12-28T10:00:00Z')]])
-  const b = parse(item('Giá vàng tăng', 'https://thanhnien.vn/v.htm', 'Mon, 28 Dec 26 18:50:00 +0700') + item('Bão số 9 đổ bộ Quảng Trị, nhiều nhà tốc mái', 'https://thanhnien.vn/b.htm', 'Mon, 28 Dec 26 16:00:00 +0700') + item('Tin cũ', 'https://thanhnien.vn/c.htm', 'Mon, 21 Dec 26 16:00:00 +0700'), 'Thanh Niên', 'https://thanhnien.vn/rss/home.rss')
-  const l = rank([...a, ...b], now)
-  const at = now - 36e5, two = rank([{ title: 'BenThanh Tourist bổ nhiệm nữ tổng giám đốc mới', sum: 'Bà Như Quỳnh được bổ nhiệm từ ngày 1-1-2027, hiện là phó chủ tịch hội đồng quản trị doanh nghiệp này.', url: 'a', source: 'X', at }, { title: 'SACOMBANK có Tổng giám đốc mới', sum: 'Ngân hàng Nhà nước có công văn chấp thuận chức danh của Ngân hàng TMCP Sài Gòn Tài Lộc đối với bà Kiều Anh.', url: 'b', source: 'Y', at }], now)
-  assert.equal(two.length, 2)
-  assert.equal(l[0].more[0].url.startsWith('https://'), true)
-  assert.equal(parse('<item><title>A</title><link>https://tuoitre.vn/b.htm</link><description><![CDATA[<a href="x"><img src="y"/></a>Tóm tắt <b>ngắn</b>]]></description><pubDate>12/28/2026 5:00:00 PM</pubDate></item>', 'Tuổi Trẻ', 'https://tuoitre.vn/home.rss')[0].sum, 'Tóm tắt ngắn')
-  assert.deepEqual(l.map((x) => [x.source, x.also]), [['Tuổi Trẻ', ['Thanh Niên']], ['Thanh Niên', []]])
 })
 
 test('pháp lý: phải đồng ý quy chế, trần khuyến mại 50%, hàng cấm bị chặn, hàng mới chờ duyệt', async () => {
@@ -284,7 +266,6 @@ test('pháp lý: xem, tải và xoá dữ liệu cá nhân', async () => {
   assert.equal((await new Client().post('/login', { phone, password: '12345678' })).status, 401)
   assert.deepEqual({ ...db.get('SELECT name,phone,address FROM orders WHERE id=?', id) }, { name: 'Người dùng đã xoá', phone: '', address: '' })
 })
-test('tin tức tắt khi chưa có giấy phép', async () => { assert.equal((await new Client().get('/news')).body.off, true) })
 
 test('video ngắn: chỉ nhận đường dẫn của nền tảng, chờ duyệt, gắn hàng của mình', async () => {
   const { parse } = await import('./videos.ts')
@@ -308,4 +289,69 @@ test('video ngắn: chỉ nhận đường dẫn của nền tảng, chờ duy�
   assert.equal((await c.post('/admin/videos/' + r.body.id, { ok: true })).status, 403)
   await admin.post('/admin/videos/' + r.body.id, { ok: true })
   assert.ok(await has(new Client()))
+})
+
+/* ---------- cửa hàng riêng ---------- */
+const at = (host: string, path: string, cookie = '') => app.request(path, { headers: { host, cookie } })
+const store = { name: 'Chè Bà Tám', kind: 'food', slogan: 'Chè nấu mỗi sáng', address: '3 Lê Lợi', hours: '7:00 đến 21:00', sign_bg: '#ffffff', sign_fg: '#0b7a5b', sign_font: 'bungee', ship_fee: 10000, free_ship_min: 0, legal_name: 'Trần Thị Tám', legal_address: '3 Lê Lợi', lead: '30 phút' }
+
+test('tên miền phụ: nhận đúng shop, chặn tên giữ chỗ, phiên dùng chung dưới tên miền gốc', async () => {
+  const me = async (h: string) => (await (await at(h, '/api/me')).json()) as any
+  assert.equal((await me('bep-co-sau.treyorder.test')).host, 'bep-co-sau'); assert.equal((await me('treyorder.test')).host, null); assert.equal((await me('www.treyorder.test')).host, null)
+  // Tên miền lạ chỉ có đuôi giống thì không được coi là của sàn
+  assert.equal((await me('bep-co-sau.eviltreyorder.test')).host, null)
+  assert.match((await at('bep-co-sau.treyorder.test', '/api/me')).headers.get('set-cookie')!, /^tsid=\w+;.*Domain=treyorder\.test/)
+  assert.match((await at('localhost', '/api/me')).headers.get('set-cookie')!, /^sid=(?!.*Domain)/)
+  const c = await newbie()
+  for (const slug of ['admin', 'WWW', 'ab', 'bep-co-sau']) assert.equal((await c.post('/shop', { ...store, slug })).status, 409, slug)
+  const s = (await c.post('/shop', { ...store, slug: 'Chè Út Mận!' })).body
+  assert.equal(s.slug, 'che-ut-man')
+  assert.ok((await c.get('/slug?ten=B%E1%BA%BFp%20C%C3%B4%20S%C3%A1u')).body.others.length)
+})
+test('đổi tên miền phụ: tên cũ vẫn dẫn về shop, shop khác không lấy được', async () => {
+  const c = await newbie(), other = await newbie()
+  await c.post('/shop', { ...store, slug: 'quan-cu' }); await other.post('/shop', { ...store, slug: 'quan-khac' })
+  assert.equal((await c.call('PUT', '/shop/address', { slug: 'quan-moi' })).body.web, 'quan-moi.treyorder.test')
+  assert.equal((await c.get('/shops/quan-cu')).body.shop.slug, 'quan-moi')
+  assert.equal((await other.call('PUT', '/shop/address', { slug: 'quan-cu' })).status, 409)
+  assert.equal((await c.call('PUT', '/shop/address', { slug: 'quan-cu' })).status, 200)
+  assert.equal((await other.call('PUT', '/shop/address', { slug: 'quan-moi' })).status, 409)
+})
+test('giỏ trong cửa hàng riêng chỉ tính và chỉ đặt hàng của shop đó', async () => {
+  const c = await newbie(), a = await variant(c, 'phở bò'), b = await variant(c, 'nước mắm')
+  await c.post('/cart', { variant_id: a.id, qty: 1 }); await c.post('/cart', { variant_id: b.id, qty: 1 })
+  assert.equal((await c.get('/me')).body.cart, 2); assert.equal((await c.get('/me?store=bep-co-sau')).body.cart, 1)
+  const q = (await c.post('/quote', { shop_id: 1 })).body; assert.equal(q.groups.length, 1)
+  assert.equal((await c.post('/orders', { ...ship, shop_id: 1, expected_total: q.total })).body.ids.length, 1)
+  assert.equal((await c.get('/me')).body.cart, 1)
+  const r = (await c.post('/agent/trey', { shop_id: 1, messages: [{ role: 'user', content: 'nước mắm' }] })).body
+  assert.ok(r.products.every((p: any) => p.shop_id === 1)); assert.equal(r.links.length, 0)
+})
+test('trợ lý dựng cửa hàng (bộ luật): chỉ đề xuất, xác nhận mới đổi', async () => {
+  const c = await new Client().login('0900000001'), site = async () => JSON.parse((await c.get('/me')).body.shop.site || '{}')
+  const r = await c.say('builder', 'Đổi sang màu xanh lá, nền tối, kiểu tạp chí')
+  assert.deepEqual(r.actions[0].site, { tone: 'toi', layout: 'tapchi', accent: '#15803d' }); assert.deepEqual(await site(), {})
+  assert.equal((await c.post('/agent/confirm/' + r.actions[0].id)).status, 200); assert.equal((await site()).layout, 'tapchi')
+  assert.equal((await c.say('builder', 'câu chào: Phở nóng tới nhà')).actions[0].site.headline, 'Phở nóng tới nhà')
+  assert.equal((await c.say('builder', 'thông báo nghỉ Tết tới hết mùng 5')).actions[0].site.notice, 'nghỉ Tết tới hết mùng 5')
+  assert.ok(!(await c.say('builder', 'ẩn mục voucher')).actions[0].site.blocks.includes('voucher'))
+  // Đang sửa dở thì câu lệnh tính trên bản sửa dở
+  const d = (await c.post('/agent/builder', { draft: { ...(await site()), blocks: ['hang', 'live'] }, messages: [{ role: 'user', content: 'hiện mục voucher' }] })).body
+  assert.deepEqual(d.actions[0].site.blocks, ['hang', 'live', 'voucher'])
+  const all = await c.say('builder', 'Dựng giúp mình cả cửa hàng'); assert.match(all.actions[0].summary, /số liên hệ công khai 0900000001/); assert.match(all.actions[0].site.about, /^Bếp Cô Sáu bán/)
+  assert.ok((await c.say('builder', 'còn thiếu gì?')).links.every((l: any) => l.kind === 'todo' && l.to.startsWith('/ban-hang')))
+  assert.match((await c.say('builder', 'đổi tên miền thành pho-co-sau')).actions[0].summary, /pho-co-sau\.treyorder\.test/)
+  assert.equal((await new Client().post('/agent/builder', { messages: [{ role: 'user', content: 'x' }] })).status, 403)
+})
+test('giao diện cửa hàng: từ chối giá trị lạ, luôn giữ mục hàng', async () => {
+  const c = await new Client().login('0900000002'), put = (b: any) => c.call('PUT', '/shop/site', b)
+  for (const b of [{ accent: 'red;x' }, { layout: 'la' }, { phone: '123' }, { about: 'x'.repeat(801) }]) assert.equal((await put(b)).status, 400, JSON.stringify(b))
+  assert.deepEqual((await put({ blocks: ['live', 'xyz'] })).body.blocks, ['hang', 'live'])
+})
+test('màu cửa hàng luôn đủ tương phản để đọc', async () => {
+  const { contrast, palette, siteOf } = await import('./site.ts')
+  for (const accent of ['#ffffff', '#ffd021', '#14151c', '#2637f5', '#808080', '#00ff00']) for (const tone of ['sang', 'nhat', 'toi']) {
+    const p = palette({ ...siteOf({ kind: 'food', site: '' }), accent, tone })
+    assert.ok(contrast(p['--c-chu'], p['--bg']) >= 4.5 && contrast(p['--chu-2'], p['--bg-2']) >= 4.5 && contrast(p['--c'], p['--c-on']) >= 4.5, `${accent} ${tone} ${JSON.stringify(p)}`)
+  }
 })

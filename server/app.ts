@@ -11,10 +11,11 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { all, DATA_DIR, get, run, type Row } from './db.ts'
 import * as c from './core.ts'
 import * as places from './places.ts'
-import { news, newsOn } from './news.ts'
 import * as videos from './videos.ts'
 import * as law from './legal.ts'
 import * as agents from './agents.ts'
+import * as studio from './studio.ts'
+import { siteOf } from './site.ts'
 import { announceOrder, endLive } from './live.ts'
 import { Fail } from './core.ts'
 
@@ -35,13 +36,16 @@ sweep.unref?.()
 
 const findUser = (sid: string) =>
   get('SELECT u.id,u.name,u.phone,u.address FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.created_at>?', sid, Date.now() - MONTH) ?? null
-export const userFromCookie = (cookie: string) => { const m = cookie.match(/(?:^|;\s*)sid=([a-f0-9]{48})/); return m ? findUser(m[1]) : null }
+// Mọi cửa hàng dưới tên miền gốc dùng chung phiên đăng nhập. Cookie chung mang tên khác để không lẫn với cookie của riêng một tên miền
+const jar = (host?: string) => (studio.under(host) ? { name: 'tsid', domain: studio.ROOT } : { name: 'sid' })
+export const userFromCookie = (cookie: string) => { const m = cookie.match(/(?:^|;\s*)tsid=([a-f0-9]{48})/) ?? cookie.match(/(?:^|;\s*)sid=([a-f0-9]{48})/); return m ? findUser(m[1]) : null }
 function newSession(ctx: Context, userId: number | null, old?: string) {
   const sid = randomBytes(24).toString('hex')
   run('INSERT INTO sessions (id,user_id,created_at) VALUES (?,?,?)', sid, userId, Date.now())
   if (old) { run('UPDATE cart SET sid=? WHERE sid=?', sid, old); run('DELETE FROM sessions WHERE id=?', old) }
   ctx.header('Set-Cookie', undefined) // chỉ gửi đúng một cookie phiên
-  setCookie(ctx, 'sid', sid, { httpOnly: true, sameSite: 'Lax', path: '/', maxAge: MONTH / 1000, secure: PROD && process.env.INSECURE_COOKIE !== '1' })
+  const { name, ...where } = jar(ctx.req.header('host'))
+  setCookie(ctx, name, sid, { ...where, httpOnly: true, sameSite: 'Lax', path: '/', maxAge: MONTH / 1000, secure: PROD && process.env.INSECURE_COOKIE !== '1' })
   return sid
 }
 
@@ -55,7 +59,7 @@ const api = new Hono<Env>()
 api.use(async (ctx, next) => {
   // Lệnh ghi phải là JSON hoặc ảnh, kiểu mà form từ trang khác không gửi được
   if (ctx.req.method !== 'GET' && !/^(application\/json|image\/)/.test(ctx.req.header('content-type') ?? '')) throw new Fail('Yêu cầu không hợp lệ')
-  let sid = getCookie(ctx, 'sid') ?? ''
+  let sid = getCookie(ctx, jar(ctx.req.header('host')).name) ?? ''
   if (!get('SELECT 1 FROM sessions WHERE id=? AND created_at>?', sid, Date.now() - MONTH)) sid = newSession(ctx, null)
   ctx.set('sid', sid); ctx.set('user', findUser(sid))
   await next()
@@ -70,11 +74,13 @@ const idOf = (ctx: C) => c.int(ctx.req.param('id'), 'Mã', 1, 1e12)
 const ok = { ok: true }
 
 /* ---------- chung ---------- */
-const cartCount = (sid: string) => get('SELECT COALESCE(SUM(qty),0) AS n FROM cart WHERE sid=?', sid)!.n
+const cartCount = (sid: string, shop?: number) => get('SELECT COALESCE(SUM(c.qty),0) AS n FROM cart c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id WHERE c.sid=? AND (? IS NULL OR p.shop_id=?)', sid, shop ?? null, shop ?? null)!.n
 const ICE = (() => { try { return JSON.parse(process.env.ICE_SERVERS || '[]') } catch { console.error('ICE_SERVERS không phải JSON hợp lệ'); return [] } })()
 api.get('/me', (ctx) => {
   const user = ctx.get('user'), shop = c.shopOf(user?.id ?? null) ?? null
-  return ctx.json({ user, shop, cart: cartCount(ctx.get('sid')), agents: agents.listAgents(), llm: agents.llm.key ? agents.llm.model : null, ice: ICE, admin: places.isAdmin(user), news: newsOn(), demo: !!get("SELECT 1 FROM users WHERE phone='0900000001' AND name='Cô Sáu'") })
+  // Đang ở tên miền phụ thì trang chỉ là cửa hàng của shop đó
+  const host = studio.slugOfHost(ctx.req.header('host')), slug = host ?? ctx.req.query('store'), store = slug ? c.shopBySlug(slug) : undefined
+  return ctx.json({ user, shop, root: studio.ROOT, host, cart: cartCount(ctx.get('sid'), store?.id), agents: agents.listAgents(), llm: agents.llm.key ? agents.llm.model : null, ice: ICE, admin: places.isAdmin(user), demo: !!get("SELECT 1 FROM users WHERE phone='0900000001' AND name='Cô Sáu'") })
 })
 api.post('/register', async (ctx) => { limit('reg:' + ctx.get('sid'), 10, 36e5); newSession(ctx, c.register(await json(ctx)), ctx.get('sid')); return ctx.json(ok) })
 api.post('/login', async (ctx) => { const b = await json(ctx); limit('login:' + String(b.phone).slice(0, 20), 8, 10 * 6e4); newSession(ctx, c.login(b), ctx.get('sid')); return ctx.json(ok) })
@@ -92,11 +98,12 @@ api.get('/search', (ctx) => ctx.json(c.search({ q: ctx.req.query('q')?.slice(0, 
 api.get('/shops/:slug', (ctx) => {
   const s = c.shopBySlug(ctx.req.param('slug'))
   if (!s || s.closed) throw new Fail('Không tìm thấy shop này', 404)
-  return ctx.json({ shop: s, products: c.productsOfShop(s.id), vouchers: c.vouchers(s.id).filter((v) => v.shop_id), lives: c.lives().filter((l) => l.shop_id === s.id) })
+  return ctx.json({ shop: s, products: c.productsOfShop(s.id), vouchers: c.vouchers(s.id).filter((v) => v.shop_id), lives: c.lives().filter((l) => l.shop_id === s.id), reviews: studio.publicReviews(s.id) })
 })
+api.get('/slug', (ctx) => { limit('ten:' + ctx.get('sid'), 120, 6e4); return ctx.json(studio.checkSlug((ctx.req.query('ten') ?? '').slice(0, 80), c.shopOf(ctx.get('user')?.id ?? null)?.id)) })
 api.get('/products/:id', (ctx) => { const p = c.product(idOf(ctx)); return ctx.json({ product: p, shop: c.shopBySlug(p.shop_slug), reviews: c.reviewsOfProduct(p.id), vouchers: c.vouchers(p.shop_id) }) })
 api.get('/vouchers', (ctx) => ctx.json(c.vouchers()))
-api.post('/quote', async (ctx) => ctx.json(c.quote(ctx.get('sid'), ctx.get('user')?.id ?? null, (await json(ctx)).vouchers ?? {})))
+api.post('/quote', async (ctx) => { const b = await json(ctx); return ctx.json(c.quote(ctx.get('sid'), ctx.get('user')?.id ?? null, b.vouchers ?? {}, Number(b.shop_id) || undefined)) })
 api.post('/cart', async (ctx) => { c.addToCart(ctx.get('sid'), await json(ctx)); return ctx.json({ cart: cartCount(ctx.get('sid')) }) })
 api.post('/cart/:id', async (ctx) => { c.setCartQty(ctx.get('sid'), idOf(ctx), c.int((await json(ctx)).qty, 'Số lượng', 0, 999)); return ctx.json({ cart: cartCount(ctx.get('sid')) }) })
 api.post('/orders', async (ctx) => { const r = c.placeOrder(ctx.get('sid'), need(ctx).id, await json(ctx)); announceOrder(r.ids); return ctx.json(r) })
@@ -109,7 +116,6 @@ api.post('/videos', async (ctx) => { const u = need(ctx); limit('video:' + u.id,
 api.delete('/videos/:id', (ctx) => { videos.drop(need(ctx).id, idOf(ctx)); return ctx.json(ok) })
 api.get('/admin/videos', (ctx) => { admin(ctx); return ctx.json(videos.pending()) })
 api.post('/admin/videos/:id', async (ctx) => { admin(ctx); videos.decide(idOf(ctx), (await json(ctx)).ok === true); return ctx.json(ok) })
-api.get('/news', async (ctx) => ctx.json(await news()))
 
 /* ---------- pháp lý ---------- */
 api.get('/legal', (ctx) => ctx.json({ ...law.operator(), llm: agents.llm.key ? agents.llm.model : '' }))
@@ -144,6 +150,9 @@ api.get('/lives/:id', (ctx) => { const { owner_id, ...l } = c.live(idOf(ctx)); r
 /* ---------- chủ shop ---------- */
 api.post('/shop', async (ctx) => ctx.json(c.openShop(need(ctx).id, await json(ctx))))
 api.put('/shop', async (ctx) => { c.updateShop(myShop(ctx).id, await json(ctx)); return ctx.json(ok) })
+api.put('/shop/site', async (ctx) => ctx.json(studio.saveSite(myShop(ctx), await json(ctx))))
+api.put('/shop/address', async (ctx) => { const s = myShop(ctx); limit('doi-ten:' + s.id, 10, 36e5); return ctx.json(studio.moveTo(s.id, (await json(ctx)).slug)) })
+api.get('/shop/checks', (ctx) => ctx.json(studio.checks(myShop(ctx))))
 api.get('/shop/stats', (ctx) => ctx.json(c.stats(myShop(ctx).id, 7)))
 api.get('/shop/data', (ctx) => ctx.json(law.exportShop(myShop(ctx).id)))
 api.get('/shop/orders', (ctx) => ctx.json(c.ordersOfShop(myShop(ctx).id)))
@@ -177,7 +186,8 @@ api.post('/agent/:id', async (ctx) => {
   limit('agent:' + (u?.id ?? ctx.get('sid')), 30, 5 * 6e4)
   // Khách vãng lai đổi cookie là né được giới hạn trên, nên có thêm trần chung cho họ
   if (!u) limit('agent:anon', 300, 5 * 6e4)
-  return ctx.json(await agents.chat(ctx.req.param('id'), (await json(ctx)).messages, { sid: ctx.get('sid'), user: u, shop: c.shopOf(u?.id ?? null) }))
+  const b = await json(ctx)
+  return ctx.json(await agents.chat(ctx.req.param('id'), b.messages, { sid: ctx.get('sid'), user: u, shop: c.shopOf(u?.id ?? null), only: Number(b.shop_id) || undefined, draft: b.draft && typeof b.draft === 'object' ? b.draft : undefined }))
 })
 // Page Agent chạy trong trình duyệt và gọi mô hình qua đây, nên khoá API không rời máy chủ
 api.post('/llm/chat/completions', async (ctx) => {
@@ -199,5 +209,18 @@ app.route('/api', api)
 app.use('/map/*', compress())
 app.use('/uploads/*', serveStatic({ root: DATA_DIR }))
 app.use('/assets/*', async (ctx, next) => { await next(); if (ctx.res.ok) ctx.header('Cache-Control', 'public, max-age=31536000, immutable') })
+// Trang của cửa hàng trên tên miền phụ: ghi sẵn tên, câu chào, ảnh bìa vào HTML để Zalo, Facebook, Google đọc được khi khách chia sẻ
+const esc = (s: string) => s.replace(/[&<>"]/g, (x) => `&#${x.charCodeAt(0)};`)
+app.get('*', async (ctx, next) => {
+  const host = ctx.req.header('host') ?? '', slug = studio.slugOfHost(host), { pathname, search } = new URL(ctx.req.url)
+  if (!slug || /\.\w+$/.test(pathname) || !existsSync('dist/index.html')) return next()
+  const s = c.shopBySlug(slug)
+  if (s && s.slug !== slug) return ctx.redirect(`//${s.slug}.${host.slice(slug.length + 1)}${pathname}${search}`, 301)
+  const html = readFileSync('dist/index.html', 'utf8')
+  if (!s || s.closed) return ctx.html(html, 404)
+  const site = siteOf(s), at = `${PROD ? 'https' : 'http'}://${host}`, text = site.headline || s.slogan || `Cửa hàng online của ${s.name}`
+  const meta: [string, string][] = [['og:type', 'website'], ['og:site_name', s.name], ['og:title', s.name], ['og:description', text], ['og:url', at + pathname], ['og:image', at + (s.cover || `/photos/shop-${s.kind}.webp`)]]
+  return ctx.html(html.replace(/<title>.*?<\/title>/s, () => `<title>${esc(s.name)}</title>`).replace(/<meta name="description"[^>]*>/, '').replace('</head>', () => `<meta name="description" content="${esc(text)}">${meta.map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`).join('')}</head>`))
+})
 app.use('*', serveStatic({ root: './dist' }))
 app.get('*', (ctx) => existsSync('dist/index.html') ? ctx.html(readFileSync('dist/index.html', 'utf8')) : ctx.text('Chưa có giao diện. Chạy: npm run build', 503))

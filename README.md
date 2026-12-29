@@ -67,11 +67,6 @@ Chép `.env.example` thành `.env` rồi điền `LLM_API_KEY`. Mặc định d�
 ## Pháp lý
 Đọc `PHAP-LY.md` trước khi cho người khác dùng. Thông tin chủ sàn điền ở các biến `OPERATOR_*`.
 
-## Du lịch và tin tức
-- `/du-lich`: di tích, điểm văn hoá, cảnh đẹp. Chữ lấy từ Wikipedia tiếng Việt (CC BY-SA 4.0), ảnh từ Wikimedia Commons, tác giả và giấy phép ghi ở từng trang. Cập nhật: `pip install pillow && python scripts/sights.py`. Thêm nơi mới thì sửa `LIST` trong script.
-- `/tin-tuc`: máy chủ đọc RSS của Tuổi Trẻ và Thanh Niên 10 phút một lần khi có người xem, giữ tiêu đề, tóm tắt trong RSS, nguồn, giờ và đường dẫn. Bấm tin thì đọc tóm tắt ngay trong trang; toàn văn thuộc bản quyền của báo. Tin nhiều báo cùng đăng đứng trước. Máy chủ thật chỉ bật mục này khi đã điền `NEWS_LICENSE` (xem `PHAP-LY.md`).
-- Bản xem trên web không gọi được trang báo, nên đọc tin trong kho dữ liệu của trang, không có thì dùng `web/public/news.json`. Tạo tin mới: `node scripts/news.ts`.
-
 ## Nguồn ảnh
 
 Ảnh mẫu theo giấy phép CC BY 2.0, tác giả ghi trong `web/src/credits.json` và trang `/nguon-anh`.

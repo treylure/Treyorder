@@ -9,7 +9,7 @@ import io, json, os, re, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from map_data import AREAS, OUT, fetch, plain
-from sights import ROOT, info, get, slug
+from commons import ROOT, info, get, slug
 
 # tên chuỗi: (tệp trên Commons, tên quán phải bắt đầu bằng hoặc chứa một trong các chữ này, viết liền không dấu)
 FILES = {

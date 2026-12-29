@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, ArrowRight, ArrowUp, Landmark, MapPin, Minus, Newspaper, Play, Plus, Radio, Store, TicketPercent, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, MapPin, Minus, Play, Plus, Radio, Store, TicketPercent, Trash2 } from 'lucide-react'
 import { api, coverOf, date, DEMO, img, KINDS, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
 import { Clip, playable } from './video.tsx'
-import { Empty, Err, Field, Load, Pic, ProductCard, Mark, ShopFront, Sign, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
-import { HomeSights, HotNews } from './trip.tsx'
+import { Empty, Err, Field, Load, Pic, ProductCard, ShopFront, Sign, StarInput, StarRow, Stars, Sure, Ticket, useAct, useTitle } from './ui.tsx'
+import { CreateStore } from './store.tsx'
 import { Agree, Report } from './legal.tsx'
 import CREDITS from './credits.json'
 
-const MORE: [string, string, typeof Play][] = [['/voucher', 'Voucher', TicketPercent], ['/live', 'Live', Radio], ['/du-lich', 'Du lịch', Landmark], ['/tin-tuc', 'Tin nóng', Newspaper], ['/video', 'Video', Play], ['/ban-do', 'Bản đồ', MapPin]]
+const MORE: [string, string, typeof Play][] = [['/voucher', 'Voucher', TicketPercent], ['/live', 'Live', Radio], ['/video', 'Video', Play], ['/ban-do', 'Bản đồ', MapPin]]
 const SHORT: Record<string, string> = { food: 'Đồ ăn', fashion: 'Quần áo', grocery: 'Tạp hoá', craft: 'Thủ công' }
 const KIND_PIC: Record<string, string> = { food: 'goi-cuon', fashion: 'vay-caro', grocery: 'nuoc-mam', craft: 'binh-hoa' }
 
@@ -18,16 +18,17 @@ export function Home() {
   const d = q.data, row = useRef<HTMLDivElement>(null), slide = (n: number) => row.current?.scrollBy({ left: n * row.current.clientWidth * 0.8, behavior: 'smooth' })
   const all = playable(clips.data), top = [...all.filter((v) => v.poster), ...all.filter((v) => !v.poster)].slice(0, 8)
   return <main className="home">
-    <section className="be">
-      <header className="wrap"><h1>Hôm nay cần gì?</h1>
-        <form className="ask" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { ask(text.trim(), 'trey'); setText('') } }}><input aria-label="Nhắn cho trợ lý" value={text} onChange={(e) => setText(e.target.value)} placeholder="Hỏi món, quán, tin, video…" /><button aria-label="Gửi cho trợ lý"><ArrowUp /></button></form>
+    <CreateStore shops={d?.shops ?? []} />
+    <section className="be" id="mua-hang">
+      <header className="wrap"><h2>Hôm nay cần mua gì?</h2>
+        <form className="ask" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { ask(text.trim(), 'trey'); setText('') } }}><input aria-label="Nhắn cho trợ lý" value={text} onChange={(e) => setText(e.target.value)} placeholder="Hỏi món, shop, quán, video…" /><button aria-label="Gửi cho trợ lý"><ArrowUp /></button></form>
       </header>
-      <p className="ask-try" role="group" aria-label="Câu hỏi gợi ý">{['Hôm nay có gì hay?', 'Quán phở gần Chợ Bến Thành', 'Cho 2 tô phở bò tái, ít hành', ...(me.news ? ['Tin nóng hôm nay'] : []), 'Đà Nẵng đi đâu chơi?', 'Video món ăn', 'Giỏ của mình dùng mã nào lợi nhất?'].map((t) => <button key={t} onClick={() => ask(t, 'trey')}>{t}</button>)}</p>
+      <p className="ask-try" role="group" aria-label="Câu hỏi gợi ý">{['Hôm nay có gì hay?', 'Cho 2 tô phở bò tái, ít hành', 'Áo sơ mi dưới 300k', 'Quán phở gần Chợ Bến Thành', 'Video món ăn', 'Giỏ của mình dùng mã nào lợi nhất?'].map((t) => <button key={t} onClick={() => ask(t, 'trey')}>{t}</button>)}</p>
       <div className="be-row" tabIndex={0} role="group" aria-label="Món bán chạy">{d ? d.stage.map((p: Row) => <Link key={p.id} className={`be-mon k-${p.shop_kind}`} to={`/p/${p.id}`}><span className="be-pic"><Pic p={p} /></span><span className="be-tag"><span className="be-name">{p.name}</span><span className="be-price">{p.price_max > p.price && <small>từ </small>}{vnd(p.price)}</span><span className="be-shop">{p.shop_name}</span></span></Link>) : [1, 2, 3].map((n) => <span key={n} className="be-mon" aria-hidden="true" />)}</div>
     </section>
 
     <nav className="wrap kinds" aria-label="Ngành hàng">{Object.keys(KINDS).map((k) => <Link key={k} className={`k-${k}`} to={'/tim?kind=' + k}><img src={img(`/photos/${KIND_PIC[k]}.webp`)} alt="" /><span>{SHORT[k]}</span></Link>)}</nav>
-    <nav className="go-more" aria-label="Lối tắt"><Link to="/ban-hang"><Store size={18} aria-hidden="true" />{me.shop ? 'Shop của tôi' : 'Mở shop'}</Link>{MORE.filter(([to]) => me.news || to !== '/tin-tuc').map(([to, n, I]) => <Link key={to} to={to}><I size={18} aria-hidden="true" />{n}</Link>)}</nav>
+    <nav className="go-more" aria-label="Lối tắt"><Link to="/ban-hang"><Store size={18} aria-hidden="true" />{me.shop ? 'Shop của tôi' : 'Mở cửa hàng'}</Link>{MORE.map(([to, n, I]) => <Link key={to} to={to}><I size={18} aria-hidden="true" />{n}</Link>)}</nav>
 
     <section className="wrap block first" id="dang-ban">
       <header className="block-head"><h2>Đang bán</h2><Link to="/tim">Xem tất cả</Link></header>{q.error && <Err>{q.error}</Err>}
@@ -36,15 +37,11 @@ export function Home() {
 
     {top.length > 0 && <section className="block"><header className="wrap block-head"><h2>Video ngắn</h2><Link to="/video">Xem tất cả</Link></header><div className="clips">{top.map((v) => <Clip key={v.id} v={v} />)}</div></section>}
 
-    <section className="block"><header className="wrap block-head"><h2>Shop trên Treyorder</h2><p className="arrows"><button className="icon" aria-label="Shop trước" onClick={() => slide(-1)}><ArrowLeft /></button><button className="icon" aria-label="Shop sau" onClick={() => slide(1)}><ArrowRight /></button></p></header>
+    <section className="block"><header className="wrap block-head"><h2>Cửa hàng trên Treyorder</h2><p className="arrows"><button className="icon" aria-label="Shop trước" onClick={() => slide(-1)}><ArrowLeft /></button><button className="icon" aria-label="Shop sau" onClick={() => slide(1)}><ArrowRight /></button></p></header>
       <div className="row-of-shops" ref={row} tabIndex={0} role="group" aria-label="Các shop">
         {(d?.shops ?? []).map((s: Row) => <article key={s.id}><ShopFront s={s} /><p><Stars n={s.rating} count={s.rating_count} /><span className="muted">{s.slogan}</span></p>{s.goods?.length > 0 && <ul className="shelf">{s.goods.map((g: Row) => <li key={g.id}><Link to={`/p/${g.id}`} aria-label={`${g.name}, ${vnd(g.price)}`}><Pic p={g} /><span>{vnd(g.price)}</span></Link></li>)}</ul>}</article>)}
       </div>
     </section>
-
-    {me.news && <HotNews />}
-
-    <HomeSights />
 
     <section className="to-map"><img src={img('/photos/ban-do.webp')} alt="" loading="lazy" /><div className="wrap"><h2>Sắp đi đâu? Xem quán quanh đó</h2><p>Gần 17.000 quán thật ở 18 thành phố, từ Sa Pa, Hà Nội, Huế tới TP.HCM, Phú Quốc. Tìm nơi muốn đến, xem quán nào được chấm tốt, rồi gọi hoặc mua ngay ở quầy của họ.</p><p><Link className="btn" to="/ban-do">Mở bản đồ</Link></p></div></section>
 
@@ -75,33 +72,13 @@ export function Search() {
   </main>
 }
 
-export function Shop() {
-  const { slug } = useParams(), q = useData('/shops/' + slug)
-  useTitle(q.data?.shop.name ?? 'Shop')
-  return <Load q={q}>{({ shop: s, products, vouchers, lives }) => {
-    // Shop ít hàng thì bày chung một kệ, nhiều hàng mới chia nhóm
-    const groups = products.length > 8 ? ([...new Set(products.map((p: Row) => p.category))] as string[]) : ['']
-    return <main className="shop-page">
-      <div className="shop-top"><img src={coverOf(s)} alt="" /><div className="wrap"><Mark s={s} /><div><h1>{s.name}</h1><p>{s.slogan}</p></div></div></div>
-      <div className="wrap page">
-        <dl className="facts"><div><dt>Đánh giá</dt><dd><Stars n={s.rating} count={s.rating_count} /></dd></div>{s.hours && <div><dt>{s.is_open ? 'Đang mở' : 'Đang đóng cửa'}</dt><dd>{s.hours}</dd></div>}{s.address && <div><dt>Địa chỉ</dt><dd>{s.address}</dd></div>}<div><dt>Phí giao</dt><dd>{vnd(s.ship_fee)}{s.free_ship_min ? `, miễn phí từ ${vnd(s.free_ship_min)}` : ''}</dd></div><div><dt>Thời gian giao</dt><dd>{s.lead || 'Shop báo khi nhận đơn'}</dd></div></dl>
-        {!!lives.length && <LiveList list={lives} />}
-        {!!vouchers.length && <div className="tickets">{vouchers.map((v: Row) => <Ticket key={v.id} v={v} />)}</div>}
-        {!products.length && <Empty title="Shop đang bày hàng"><p>Chưa có món nào lên kệ. Bạn ghé lại sau nhé.</p></Empty>}
-        {groups.map((g) => <section key={g} className="group">{g && <h2>{g}</h2>}<div className="products">{products.filter((p: Row) => !g || p.category === g).map((p: Row) => <ProductCard key={p.id} p={p} />)}</div></section>)}
-        <section className="seller-info"><h2>Người bán</h2><p>{s.legal_name || 'Người bán chưa khai tên đăng ký'}{s.legal_address && `, ${s.legal_address}`}{s.tax_code && `. Mã số thuế ${s.tax_code}`}</p><Report kind="shop" target={s.id} label={s.name} text="Phản ánh shop này" /></section>
-      </div>
-    </main>
-  }}</Load>
-}
-
 export function BuyBox({ p, liveId, onDone }: { p: Row; liveId?: number; onDone?: () => void }) {
-  const { reload, toast } = useApp(), nav = useNavigate(), { busy, error, act, setError } = useAct()
+  const { reload, toast, store } = useApp(), nav = useNavigate(), { busy, error, act, setError } = useAct()
   const [vid, setVid] = useState<number | null>(p.variants.length === 1 ? p.variants[0].id : null), [qty, setQty] = useState(1), [note, setNote] = useState('')
   const v = p.variants.find((x: Row) => x.id === vid), pick = useRef<HTMLFieldSetElement>(null)
   const add = (go: boolean) => {
     if (!v) { pick.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return setError('Bạn chọn phân loại trước nhé') }
-    act(async () => { await api('/cart', { variant_id: v.id, qty, note, live_id: liveId }); await reload(); if (go) nav('/gio'); else toast(`Đã bỏ ${qty} ${p.name} vào giỏ`); onDone?.() })
+    act(async () => { await api('/cart', { variant_id: v.id, qty, note, live_id: liveId }); await reload(); if (go) nav(`${store?.base ?? ''}/gio`); else toast(`Đã bỏ ${qty} ${p.name} vào giỏ`); onDone?.() })
   }
   return <div className="buy">
     <p className="price big">{v ? vnd(v.price) : `${p.price_max > p.price ? 'Từ ' : ''}${vnd(p.price)}`}</p>
@@ -115,9 +92,9 @@ export function BuyBox({ p, liveId, onDone }: { p: Row; liveId?: number; onDone?
 const Qty = ({ n, max, set, min = 1 }: { n: number; max: number; min?: number; set: (n: number) => void }) => <span className="qty"><button type="button" aria-label="Bớt một" disabled={n <= min} onClick={() => set(n - 1)}><Minus size={18} /></button><output aria-label="Số lượng">{n}</output><button type="button" aria-label="Thêm một" disabled={n >= max} onClick={() => set(n + 1)}><Plus size={18} /></button></span>
 
 export function Product() {
-  const { id } = useParams(), q = useData('/products/' + id), { ask } = useApp()
+  const { id } = useParams(), q = useData('/products/' + id), { ask, store } = useApp()
   useTitle(q.data?.product.name ?? 'Sản phẩm')
-  return <Load q={q}>{({ product: p, shop: s, reviews, vouchers }) => <main className="wrap page product-page">
+  return <Load q={q}>{({ product: p, shop: s, reviews, vouchers }) => store && s.slug !== store.shop?.slug ? <main className="wrap page"><Empty title="Món này của shop khác"><Link className="btn" to={store.base || '/'}>Về cửa hàng</Link></Empty></main> : <main className="wrap page product-page">
     <div className="pic"><Pic p={p} /></div>
     <div className="info"><h1>{p.name}</h1><p className="meta"><Stars n={p.rating} count={p.rating_count} />{p.sold > 0 && <span className="muted">Đã bán {p.sold}</span>}</p>
       <BuyBox key={p.id} p={p} />
@@ -125,7 +102,7 @@ export function Product() {
       <p className="muted">Người bán: {s.legal_name || s.name}. Giao trong: {s.lead || 'shop báo khi nhận đơn'}. <Link to="/quy-che/giao-hang">Đổi trả</Link></p>
       <Report kind="product" target={p.id} label={p.name} text="Phản ánh sản phẩm này" />
       {s.kind === 'fashion' && <button className="link" onClick={() => ask('Mình cần tư vấn size', 'stylist')}>Hỏi trợ lý nên mặc size nào</button>}
-      <Link className="from-shop" to={`/s/${s.slug}`}><Sign s={s} /><span><Stars n={s.rating} count={s.rating_count} /><span className="muted">{s.address}</span></span></Link>
+      {store ? <Link className="back" to={store.base || '/'}><ArrowLeft size={18} aria-hidden="true" /> Xem các món khác</Link> : <Link className="from-shop" to={`/s/${s.slug}`}><Sign s={s} /><span><Stars n={s.rating} count={s.rating_count} /><span className="muted">{s.address}</span></span></Link>}
     </div>
     <section className="reviews"><h2>Đánh giá của người mua</h2>
       {reviews.length ? <><div className="score"><p><b>{p.rating.toLocaleString('vi-VN', { minimumFractionDigits: 1 })}</b> trên 5</p><ul>{[5, 4, 3, 2, 1].map((n) => { const c = reviews.filter((r: Row) => r.stars === n).length; return <li key={n}><span>{n} sao</span><meter min={0} max={reviews.length} value={c} aria-label={`${n} sao`} /><span>{c}</span></li> })}</ul></div>
@@ -137,16 +114,16 @@ export function Product() {
 
 export function Cart() {
   useTitle('Giỏ hàng')
-  const { me, reload, toast } = useApp(), nav = useNavigate(), { busy, error, act } = useAct()
+  const { me, reload, toast, store } = useApp(), nav = useNavigate(), { busy, error, act } = useAct(), shop_id = store?.shop?.id, base = store?.base ?? ''
   const [q, setQ] = useState<Row | null>(null), [codes, setCodes] = useState<Record<string, string> | null>(null)
   const [f, setF] = useState({ name: me.user?.name ?? '', phone: me.user?.phone ?? '', address: me.user?.address ?? '', pay: 'cod' }), [agree, setAgree] = useState(false), [loadErr, setLoadErr] = useState('')
   const load = async (c: Record<string, string> | null) => {
     try {
-      let r = await api('/quote', { vouchers: c ?? {} })
+      let r = await api('/quote', { vouchers: c ?? {}, shop_id })
       if (!c) { // lần đầu: chọn sẵn voucher lợi nhất
         const pick: Record<string, string> = {}, used = new Set<string>()
         for (const g of r.groups) { const b = g.options.filter((o: Row) => o.ok && !used.has(o.code)).sort((a: Row, b: Row) => b.discount - a.discount || Number(!!b.shop_id) - Number(!!a.shop_id))[0]; if (b) { pick[g.shop_id] = b.code; if (!b.shop_id) used.add(b.code) } }
-        setCodes(pick); if (Object.keys(pick).length) r = await api('/quote', { vouchers: pick })
+        setCodes(pick); if (Object.keys(pick).length) r = await api('/quote', { vouchers: pick, shop_id })
       }
       setQ(r); setLoadErr('')
     } catch (e) { setLoadErr((e as Error).message) }
@@ -154,14 +131,14 @@ export function Cart() {
   useEffect(() => { load(null); const h = () => load(null); addEventListener('trey:refresh', h); return () => removeEventListener('trey:refresh', h) }, [])
   const choose = (shop: number, code: string) => { const c = { ...codes, [shop]: code }; setCodes(c); load(c) }
   const change = (id: number, qty: number) => act(async () => { await api('/cart/' + id, { qty }); await load(codes); await reload() })
-  const submit = (e: FormEvent) => { e.preventDefault(); act(async () => { try { const r = await api('/orders', { ...f, agree, vouchers: codes, expected_total: q!.total }); await reload(); toast(`Đã đặt ${r.ids.length} đơn, tổng ${vnd(r.total)}`); nav('/don') } catch (x) { await load(codes); throw x } }) }
+  const submit = (e: FormEvent) => { e.preventDefault(); act(async () => { try { const r = await api('/orders', { ...f, agree, vouchers: codes, expected_total: q!.total, shop_id }); await reload(); toast(`Đã đặt ${r.ids.length} đơn, tổng ${vnd(r.total)}`); nav('/don') } catch (x) { await load(codes); throw x } }) }
   if (loadErr && !q) return <main className="wrap page"><Err>{loadErr}</Err></main>
   if (!q) return <main className="wrap page"><div className="loading" role="status">Đang tải…</div></main>
-  if (!q.groups.length) return <main className="wrap page"><Empty title="Giỏ đang trống"><p>Chọn món ở các shop, hoặc nhắn trợ lý món bạn muốn mua.</p><Link className="btn" to="/tim">Xem hàng</Link></Empty></main>
+  if (!q.groups.length) return <main className="wrap page"><Empty title="Giỏ đang trống"><p>Chọn món ở các shop, hoặc nhắn trợ lý món bạn muốn mua.</p><Link className="btn" to={store ? base || '/' : '/tim'}>Xem hàng</Link></Empty></main>
   const sum = (k: string) => q.groups.reduce((t: number, g: Row) => t + g[k], 0)
   return <main className="wrap page cart-page"><h1>Giỏ hàng</h1>
-    <div>{q.groups.map((g: Row) => <section key={g.shop_id} className="cart-shop"><h2><Link to={`/s/${g.shop_slug}`}>{g.shop_name}</Link></h2><Err>{g.problem}</Err>
-      <ul>{g.items.map((i: Row) => <li key={i.id}><Link className="thumb" to={`/p/${i.product_id}`} tabIndex={-1} aria-hidden="true"><Pic p={i} /></Link><div><Link to={`/p/${i.product_id}`}><b>{i.product_name}</b></Link><span className="muted">{i.variant_name}{i.note && `. Dặn: ${i.note}`}</span><span className="qty-row"><Qty n={i.qty} max={i.stock} set={(n) => change(i.id, n)} /><button className="icon" aria-label={`Bỏ ${i.product_name}`} onClick={() => change(i.id, 0)}><Trash2 size={18} /></button></span></div><span className="num">{vnd(i.price * i.qty)}</span></li>)}</ul>
+    <div>{q.groups.map((g: Row) => <section key={g.shop_id} className="cart-shop"><h2>{store ? g.shop_name : <Link to={`/s/${g.shop_slug}`}>{g.shop_name}</Link>}</h2><Err>{g.problem}</Err>
+      <ul>{g.items.map((i: Row) => <li key={i.id}><Link className="thumb" to={`${base}/p/${i.product_id}`} tabIndex={-1} aria-hidden="true"><Pic p={i} /></Link><div><Link to={`${base}/p/${i.product_id}`}><b>{i.product_name}</b></Link><span className="muted">{i.variant_name}{i.note && `. Dặn: ${i.note}`}</span><span className="qty-row"><Qty n={i.qty} max={i.stock} set={(n) => change(i.id, n)} /><button className="icon" aria-label={`Bỏ ${i.product_name}`} onClick={() => change(i.id, 0)}><Trash2 size={18} /></button></span></div><span className="num">{vnd(i.price * i.qty)}</span></li>)}</ul>
       <Field label="Voucher" hint={g.voucherError && <span className="error">{g.voucherError}</span>}><select value={codes?.[g.shop_id] ?? ''} onChange={(e) => choose(g.shop_id, e.target.value)}><option value="">Không dùng</option>{g.options.map((o: Row) => <option key={o.id} value={o.code} disabled={!o.ok}>{o.code}: {o.text}{o.ok ? ` (bớt ${vnd(o.discount)})` : `. ${o.reason}`}</option>)}</select></Field>
       <p className="muted">Người bán: {g.legal_name || g.shop_name}. Giao trong: {g.lead || 'shop báo khi nhận đơn'}.</p>
       <dl className="sum"><div><dt>Tiền hàng</dt><dd>{vnd(g.subtotal)}</dd></div><div><dt>Phí giao</dt><dd>{g.ship ? vnd(g.ship) : 'Miễn phí'}</dd></div>{g.discount > 0 && <div><dt>Voucher</dt><dd>-{vnd(g.discount)}</dd></div>}<div><dt>Shop này</dt><dd><b>{vnd(g.total)}</b></dd></div></dl></section>)}</div>
@@ -173,7 +150,7 @@ export function Cart() {
       <dl className="sum"><div><dt>Tiền hàng</dt><dd>{vnd(sum('subtotal'))}</dd></div><div><dt>Phí giao</dt><dd>{vnd(sum('ship'))}</dd></div>{sum('discount') > 0 && <div><dt>Voucher</dt><dd>-{vnd(sum('discount'))}</dd></div>}<div className="total"><dt>Tổng, đã gồm thuế</dt><dd>{vnd(q.total)}</dd></div></dl>
       {me.user && <Agree on={agree} set={setAgree}>Tôi đã xem lại món, số lượng, giá, phí giao, cách trả tiền và đồng ý với <Link to="/quy-che/gia-thanh-toan">điều kiện mua bán</Link>, <Link to="/quy-che/giao-hang">giao hàng, đổi trả</Link>.</Agree>}
       <Err>{error}</Err>
-      {me.user ? <button className="btn full" data-page-agent-not-interactive disabled={busy || q.groups.some((g: Row) => g.problem || g.voucherError)}>Đặt hàng, {vnd(q.total)}</button> : <Link className="btn full" to="/dang-nhap?ve=/gio">Đăng nhập để đặt hàng</Link>}
+      {me.user ? <button className="btn full" data-page-agent-not-interactive disabled={busy || q.groups.some((g: Row) => g.problem || g.voucherError)}>Đặt hàng, {vnd(q.total)}</button> : <Link className="btn full" to={`/dang-nhap?ve=${base}/gio`}>Đăng nhập để đặt hàng</Link>}
     </form></main>
 }
 
@@ -182,8 +159,8 @@ export function Orders() {
   const { me } = useApp(), q = useData(me.user ? '/orders' : null), { busy, error, act } = useAct()
   if (!me.user) return <main className="wrap page"><Empty title="Đăng nhập để xem đơn"><Link className="btn" to="/dang-nhap?ve=/don">Đăng nhập</Link></Empty></main>
   const move = (id: number, status: string) => act(async () => { await api('/orders/' + id, { status }); refreshAll() })
-  return <main className="wrap page narrow"><h1>Đơn của tôi</h1><Err>{error}</Err><Load q={q}>{(l) => !l.length ? <Empty title="Chưa có đơn nào"><Link className="btn" to="/tim">Xem hàng</Link></Empty> : <ul className="orders">{l.map((o: Row) => <li key={o.id}>
-    <header><b><Link to={`/s/${o.shop_slug}`}>{o.shop_name}</Link></b><span className={`status s-${o.status}`}>{o.status_text}</span></header><p className="muted">Đơn #{o.id}, đặt {when(o.created_at)}</p>
+  return <main className="wrap page narrow"><h1>Đơn của tôi</h1><Err>{error}</Err><Load q={q}>{(l) => !l.length ? <Empty title="Chưa có đơn nào"><Link className="btn" to={me.host ? '/' : '/tim'}>Xem hàng</Link></Empty> : <ul className="orders">{l.map((o: Row) => <li key={o.id}>
+    <header><b>{me.host ? o.shop_name : <Link to={`/s/${o.shop_slug}`}>{o.shop_name}</Link>}</b><span className={`status s-${o.status}`}>{o.status_text}</span></header><p className="muted">Đơn #{o.id}, đặt {when(o.created_at)}</p>
     {o.address && <p className="muted">Giao tới {o.name}, {o.phone}, {o.address}. {o.lead && `Giao trong: ${o.lead}. `}{o.pay === 'cod' ? 'Trả tiền khi nhận' : 'Chuyển khoản'}.</p>}
     <ul className="lines">{o.items.map((i: Row) => <li key={i.id}><span className="thumb"><Pic p={i} /></span><div><span>{i.qty} {i.product_name}</span><span className="muted">{i.variant_name}{i.note && `. Dặn: ${i.note}`}</span>{o.status === 'done' && (i.stars ? <StarRow n={i.stars} /> : <ReviewForm item={i} />)}</div><span className="num">{vnd(i.price * i.qty)}</span></li>)}</ul>
     <footer><span>Tổng <b className="num">{vnd(o.total)}</b>{o.discount > 0 && <span className="muted"> (đã giảm {vnd(o.discount)})</span>}<span className="muted"> gồm phí giao {vnd(o.ship)}</span></span>{o.status === 'new' && <Sure className="btn quiet" disabled={busy} onSure={() => move(o.id, 'cancelled')}>Huỷ đơn</Sure>}{o.status === 'shipping' && <button className="btn" disabled={busy} onClick={() => move(o.id, 'done')}>Đã nhận hàng</button>}</footer>{o.status !== 'cancelled' && <Report kind="order" target={o.id} label={`Đơn #${o.id}, ${o.shop_name}`} text="Khiếu nại, đổi trả" />}</li>)}</ul>}</Load></main>
@@ -213,6 +190,6 @@ export function Login() {
 
 export function Credits() {
   useTitle('Nguồn ảnh')
-  return <main className="wrap page narrow credits"><h1>Nguồn ảnh</h1><p className="lead">Ảnh món và ảnh shop mẫu trên Treyorder là ảnh chụp thật, chia sẻ theo giấy phép <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Một số ảnh đã được cắt cúp. Người chụp không liên quan tới các shop mẫu.</p><p className="lead">Bản đồ: đường phố © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">người đóng góp OpenStreetMap</a>, danh sách quán từ <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps Foundation</a> (CDLA Permissive 2.0, gồm dữ liệu của Meta, Microsoft và Foursquare).</p><p className="lead">Ảnh và bài về di tích: <a href="https://vi.wikipedia.org" target="_blank" rel="noreferrer">Wikipedia tiếng Việt</a> và <a href="https://commons.wikimedia.org" target="_blank" rel="noreferrer">Wikimedia Commons</a>, tác giả và giấy phép ghi ở từng trang. Tin tức: tiêu đề và đường dẫn từ RSS của Tuổi Trẻ, Thanh Niên. Logo các chuỗi quán thuộc về chủ nhãn hiệu, xem <Link to="/quy-che/ban-quyen">quy định về logo</Link>.</p>
+  return <main className="wrap page narrow credits"><h1>Nguồn ảnh</h1><p className="lead">Ảnh món và ảnh shop mẫu trên Treyorder là ảnh chụp thật, chia sẻ theo giấy phép <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Một số ảnh đã được cắt cúp. Người chụp không liên quan tới các shop mẫu.</p><p className="lead">Bản đồ: đường phố © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">người đóng góp OpenStreetMap</a>, danh sách quán từ <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps Foundation</a> (CDLA Permissive 2.0, gồm dữ liệu của Meta, Microsoft và Foursquare).</p><p className="lead">Logo các chuỗi quán thuộc về chủ nhãn hiệu, xem <Link to="/quy-che/ban-quyen">quy định về logo</Link>.</p>
     <ul>{CREDITS.map((c) => <li key={c.file}><img src={img(`/photos/${c.file}.webp`)} alt="" loading="lazy" /><span><a href={c.url} target="_blank" rel="noreferrer">{c.title}</a><span className="muted">{c.author}</span></span></li>)}</ul></main>
 }

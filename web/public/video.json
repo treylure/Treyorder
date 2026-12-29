@@ -1,15 +1,5 @@
 [
  {
-  "source": "file",
-  "ref": "/video/tau-qua.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Train%20street%2020220807%20120538.webm",
-  "title": "Tàu chạy sát hiên nhà ở phố đường tàu Hà Nội",
-  "author": "L. Shyamal",
-  "topic": "travel",
-  "poster": "/video/tau-qua.webp",
-  "license": "CC0"
- },
- {
   "source": "tiktok",
   "ref": "7505721301793934638",
   "url": "https://www.tiktok.com/@hem.saigon/video/7505721301793934638",
@@ -18,42 +8,12 @@
   "topic": "food"
  },
  {
-  "source": "file",
-  "ref": "/video/mua-roi.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:M%C3%BAa%20r%E1%BB%91i%20n%C6%B0%E1%BB%9Bc.ogv",
-  "title": "Múa rối nước ở nhà hát",
-  "author": "Brian Johnson & Dane Kantner",
-  "topic": "travel",
-  "poster": "/video/mua-roi.webp",
-  "license": "CC BY-SA 2.0"
- },
- {
   "source": "youtube",
   "ref": "7ErObuJWOtQ",
   "url": "https://www.youtube.com/shorts/7ErObuJWOtQ",
   "title": "Is This Vietnam's Ultimate Street Food? Bánh Mì",
   "author": "YouTube",
   "topic": "food"
- },
- {
-  "source": "file",
-  "ref": "/video/don-ca.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Traditional%20Vinh%20Long%20music-Vinh%20Long-Vietnam-110927-13-45-20.webm",
-  "title": "Đờn ca trong nhà cổ Vĩnh Long",
-  "author": "Fuc Cao Vinh",
-  "topic": "travel",
-  "poster": "/video/don-ca.webp",
-  "license": "CC BY 3.0"
- },
- {
-  "source": "file",
-  "ref": "/video/cheo-kayak.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:HALONG%20BAY%20%2C%20Vietnam%20.UNESCO%20World%20Heritage.webm",
-  "title": "Chèo thuyền qua hang ở vịnh Hạ Long",
-  "author": "Le Monde en Vidéo",
-  "topic": "travel",
-  "poster": "/video/cheo-kayak.webp",
-  "license": "CC BY 3.0"
  },
  {
   "source": "tiktok",
@@ -65,49 +25,11 @@
  },
  {
   "source": "youtube",
-  "ref": "osUtuO9q1c8",
-  "url": "https://www.youtube.com/shorts/osUtuO9q1c8",
-  "title": "Khám phá Hạ Long với 20 địa điểm tham quan",
-  "author": "YouTube",
-  "topic": "travel"
- },
- {
-  "source": "file",
-  "ref": "/video/hoang-hon.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Ha%20Long%20cruise%2020220731%20180024568.webm",
-  "title": "Hoàng hôn trên vịnh Hạ Long",
-  "author": "L. Shyamal",
-  "topic": "travel",
-  "poster": "/video/hoang-hon.webp",
-  "license": "CC BY 4.0"
- },
- {
-  "source": "file",
-  "ref": "/video/ha-long.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Ha%20Long%20Bay%2C%20Vietnam%20-%20Dec%202024.webm",
-  "title": "Đi thuyền giữa vịnh Hạ Long",
-  "author": "പയ്യൻ",
-  "topic": "travel",
-  "poster": "/video/ha-long.webp",
-  "license": "CC BY-SA 4.0"
- },
- {
-  "source": "youtube",
   "ref": "RPJC9MEyLlc",
   "url": "https://www.youtube.com/shorts/RPJC9MEyLlc",
   "title": "Làng gốm Bát Tràng: bí quyết trường tồn hơn 700 năm",
   "author": "YouTube",
   "topic": "craft"
- },
- {
-  "source": "file",
-  "ref": "/video/mua-co.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Danseurs%20dans%20la%20baie%20de%20Ha-long%20-%20AI12869.webm",
-  "title": "Thước phim xưa: múa cổ ở vịnh Hạ Long",
-  "author": "Busy Léon",
-  "topic": "travel",
-  "poster": "/video/mua-co.webp",
-  "license": "CC0"
  },
  {
   "source": "tiktok",
@@ -118,50 +40,12 @@
   "topic": "food"
  },
  {
-  "source": "file",
-  "ref": "/video/sa-pa.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Sapa%20%2C%20Vietnam.webm",
-  "title": "Vào bản ở Sa Pa",
-  "author": "Le Monde en Vidéo",
-  "topic": "travel",
-  "poster": "/video/sa-pa.webp",
-  "license": "CC BY 3.0"
- },
- {
-  "source": "file",
-  "ref": "/video/du-thuyen.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Halong%20Bay%2020220801%20060102271.webm",
-  "title": "Sáng sớm trên du thuyền Hạ Long",
-  "author": "L. Shyamal",
-  "topic": "travel",
-  "poster": "/video/du-thuyen.webp",
-  "license": "CC BY-SA 4.0"
- },
- {
   "source": "tiktok",
   "ref": "7548076211331812615",
   "url": "https://www.tiktok.com/@tolathuyduongne/video/7548076211331812615",
   "title": "Khoe một bé chân váy rất lạ",
   "author": "@tolathuyduongne",
   "topic": "fashion"
- },
- {
-  "source": "youtube",
-  "ref": "xcQBPwLXlSM",
-  "url": "https://www.youtube.com/watch?v=xcQBPwLXlSM",
-  "title": "Hòn Chó Đá, du lịch Hạ Long",
-  "author": "YouTube",
-  "topic": "travel"
- },
- {
-  "source": "file",
-  "ref": "/video/xom-duong-tau.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Train%20street%2020220807%20100622.webm",
-  "title": "Dạo phố đường tàu Hà Nội trước giờ tàu tới",
-  "author": "L. Shyamal",
-  "topic": "travel",
-  "poster": "/video/xom-duong-tau.webp",
-  "license": "CC0"
  },
  {
   "source": "youtube",
@@ -178,16 +62,6 @@
   "title": "Ở Sài Gòn, có một quán nem lụi bao no",
   "author": "@minn.cookie",
   "topic": "food"
- },
- {
-  "source": "file",
-  "ref": "/video/cau-rong.mp4",
-  "url": "https://commons.wikimedia.org/wiki/File:Dragon%20Bridge%20breathing%20fire.ogv",
-  "title": "Cầu Rồng Đà Nẵng phun lửa",
-  "author": "Christophe95",
-  "topic": "travel",
-  "poster": "/video/cau-rong.webp",
-  "license": "CC BY-SA 4.0"
  },
  {
   "source": "youtube",

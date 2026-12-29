@@ -15,7 +15,6 @@ Bản xem riêng hiện tại dùng dữ liệu mẫu, không có giao dịch th
 | Livestream | Luật TMĐT 122/2025, NĐ 248/2026 | Quy chế live, cảnh báo an toàn, phản ánh, gỡ phiên |
 | Dữ liệu cá nhân | Luật 91/2025 | Xin đồng ý, xem, sửa, tải, xoá; che tên người đánh giá |
 | Báo cho người dùng biết đang nói với AI | Luật AI 134/2025, Điều 11 | Khung trợ lý ghi rõ |
-| Tổng hợp tin báo chí | NĐ 147/2024 | Tắt nếu chưa có `NEWS_LICENSE`; chỉ tiêu đề, tóm tắt trong RSS, nguồn và đường dẫn, không chép toàn văn, muộn hơn báo gốc 1 giờ |
 | Mức khuyến mại | NĐ 81/2018 (theo trí nhớ, chưa mở lại văn bản) | Giảm tối đa 50% |
 | Bản quyền ảnh, chữ, bản đồ, video | Giấy phép từng nguồn | Chỉ dùng nguồn mở, ghi tác giả; video nền tảng khác chỉ nhúng, không tải về |
 | Logo, nhãn hiệu | Luật Sở hữu trí tuệ (chưa rà chi tiết) | Chỉ nhận logo của chính shop, có nút yêu cầu gỡ |
@@ -24,13 +23,12 @@ Bản xem riêng hiện tại dùng dữ liệu mẫu, không có giao dịch th
 ## Việc chủ sàn phải tự làm
 1. Đăng ký nền tảng với Bộ Công Thương trước khi hoạt động, rồi điền `OPERATOR_REGISTER`.
 2. Điền đủ `OPERATOR_*`: tên, địa chỉ, người đại diện, giấy đăng ký, điện thoại, email.
-3. Muốn mở mục tin tức: xin giấy phép trang thông tin điện tử tổng hợp, ký thoả thuận với các cơ quan báo chí, dùng tên miền .vn và máy chủ ở Việt Nam. Chưa có thì để tắt.
-4. Mục video cho người dùng đăng nội dung công khai. Hỏi luật sư xem có phải làm thủ tục mạng xã hội theo NĐ 147/2024 không; muốn chắc thì chỉ để shop và quản trị đăng.
-5. Xác thực điện tử danh tính người bán và người livestream, bắt buộc từ 1/1/2027. App chưa có phần này.
-6. Lưu bản ghi livestream 1 năm. App chưa ghi hình.
-7. Kiểm giấy tờ với hàng có điều kiện: thực phẩm, mỹ phẩm, thuốc...
-8. Phân công người trả lời phản ánh và duyệt hàng hằng ngày.
-9. Nhờ luật sư đọc lại các trang quy chế.
+3. Mục video cho người dùng đăng nội dung công khai. Hỏi luật sư xem có phải làm thủ tục mạng xã hội theo NĐ 147/2024 không; muốn chắc thì chỉ để shop và quản trị đăng.
+4. Xác thực điện tử danh tính người bán và người livestream, bắt buộc từ 1/1/2027. App chưa có phần này.
+5. Lưu bản ghi livestream 1 năm. App chưa ghi hình.
+6. Kiểm giấy tờ với hàng có điều kiện: thực phẩm, mỹ phẩm, thuốc...
+7. Phân công người trả lời phản ánh và duyệt hàng hằng ngày.
+8. Nhờ luật sư đọc lại các trang quy chế.
 
 ## Nguồn
 - [Luật Thương mại điện tử 122/2025](https://hethongphapluat.com/luat-thuong-mai-dien-tu-2025.html), [Nghị định 248/2026](https://hethongphapluat.com/nghi-dinh-248-2026-nd-cp-huong-dan-luat-thuong-mai-dien-tu.html)

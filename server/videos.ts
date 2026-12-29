@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { all, get, run, type Row } from './db.ts'
 import { checkGoods, Fail, oneOf, PREVIEW, shopOf, str, int } from './core.ts'
 
-export const TOPICS = ['food', 'fashion', 'travel', 'craft', 'other'] as const
+export const TOPICS = ['food', 'fashion', 'craft', 'other'] as const
 const NAME: Row = { tiktok: 'TikTok', youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram' }
 
 /** Nhận ra nền tảng và mã video từ đường dẫn. Chỉ nhận đúng tên miền của nền tảng */
@@ -26,7 +26,7 @@ export function parse(raw: string): { source: string; ref: string; url: string }
 /** TikTok và YouTube cho hỏi tiêu đề, tên kênh công khai qua oEmbed. Hỏi không được thì dùng tiêu đề người gửi gõ */
 async function about(v: { source: string; url: string }): Promise<{ title: string; author: string }> {
   const at = ({ tiktok: 'https://www.tiktok.com/oembed?url=', youtube: 'https://www.youtube.com/oembed?format=json&url=' } as Row)[v.source]
-  if (!at || process.env.NEWS_OFF) return { title: '', author: '' }
+  if (!at || process.env.OFFLINE) return { title: '', author: '' }
   try { const r = await fetch(at + encodeURIComponent(v.url), { signal: AbortSignal.timeout(5000) }), d = r.ok ? await r.json() as Row : {}; return { title: String(d.title ?? '').slice(0, 150), author: String(d.author_name ?? '').slice(0, 60) } } catch { return { title: '', author: '' } }
 }
 export async function add(user: Row, b: Row) {
@@ -49,7 +49,7 @@ export const pending = () => all("SELECT v.id,v.source,v.url,v.title,v.author,v.
 export const decide = (id: number, ok: boolean) => { if (!run('UPDATE videos SET status=? WHERE id=?', ok ? 'ok' : 'no', id).changes) throw new Fail('Không tìm thấy video', 404) }
 
 /* ---------- tự cập nhật ---------- */
-const SEARCH: [string, string][] = [['food', 'ẩm thực đường phố Việt Nam'], ['fashion', 'phối đồ thời trang Việt Nam'], ['travel', 'du lịch Việt Nam'], ['craft', 'làng nghề thủ công Việt Nam']]
+const SEARCH: [string, string][] = [['food', 'ẩm thực đường phố Việt Nam'], ['fashion', 'phối đồ thời trang Việt Nam'], ['craft', 'làng nghề thủ công Việt Nam']]
 let last = 0
 /** Có khoá YouTube Data API thì mỗi 6 giờ tự lấy video ngắn mới, chỉ lấy video chủ kênh cho phép nhúng */
 export async function pull() {

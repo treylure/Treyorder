@@ -7,8 +7,8 @@ import { endLive } from './live.ts'
 
 const E = process.env
 /** Thông tin chủ sàn, bắt buộc công khai. Để trống thì trang ghi rõ là chưa khai, không tự điền */
-export const operator = () => ({ name: E.OPERATOR_NAME ?? '', address: E.OPERATOR_ADDRESS ?? '', head: E.OPERATOR_HEAD ?? '', licence: E.OPERATOR_LICENCE ?? '', phone: E.OPERATOR_PHONE ?? '', email: E.OPERATOR_EMAIL ?? '', register: E.OPERATOR_REGISTER ?? '', news: E.NEWS_LICENSE ?? '' })
-export const missing = () => Object.entries(operator()).filter(([k, v]) => !v && k !== 'news').map(([k]) => 'OPERATOR_' + k.toUpperCase())
+export const operator = () => ({ name: E.OPERATOR_NAME ?? '', address: E.OPERATOR_ADDRESS ?? '', head: E.OPERATOR_HEAD ?? '', licence: E.OPERATOR_LICENCE ?? '', phone: E.OPERATOR_PHONE ?? '', email: E.OPERATOR_EMAIL ?? '', register: E.OPERATOR_REGISTER ?? '' })
+export const missing = () => Object.entries(operator()).filter(([, v]) => !v).map(([k]) => 'OPERATOR_' + k.toUpperCase())
 
 /* ---------- duyệt hàng ---------- */
 export const pendingGoods = () => all(`SELECT p.id,p.name,p.category,p.description,p.image,p.created_at,s.name AS shop_name,s.slug,(SELECT MIN(price) FROM variants v WHERE v.product_id=p.id AND v.active=1) AS price
@@ -36,7 +36,7 @@ function takeDown(r: Row): boolean {
   const id = Number(r.target) || 0
   if (r.kind === 'product') return !!run("UPDATE products SET review='no' WHERE id=?", id).changes
   if (r.kind === 'review') return !!run('UPDATE reviews SET body=? WHERE id=?', GONE, id).changes
-  if (r.kind === 'shop') return !!run("UPDATE shops SET logo='', cover='' WHERE id=?", id).changes
+  if (r.kind === 'shop') return !!run("UPDATE shops SET logo='', cover='', site='' WHERE id=?", id).changes
   if (r.kind === 'live') { if (!get('SELECT 1 FROM lives WHERE id=?', id)) return false; endLive(id); return true }
   if (r.kind === 'video') return !!run("UPDATE videos SET status='no' WHERE id=?", id).changes
   if (r.kind === 'photo') return !!run("UPDATE place_reviews SET image='', body=? WHERE rowid=?", GONE, id).changes
@@ -72,7 +72,7 @@ export function deleteMe(id: number, password: unknown) {
     if (shop) {
       run("UPDATE products SET active=0 WHERE shop_id=?", shop.id); run('UPDATE vouchers SET active=0 WHERE shop_id=?', shop.id)
       run("UPDATE lives SET status='ended' WHERE shop_id=?", shop.id); run('DELETE FROM place_claims WHERE shop_id=?', shop.id)
-      run("UPDATE shops SET is_open=0, closed=1, logo='', cover='', address='', legal_address='', tax_code='', legal_name='', place_id=NULL, area=NULL, lat=NULL, lng=NULL WHERE id=?", shop.id)
+      run("UPDATE shops SET is_open=0, closed=1, logo='', cover='', site='', address='', legal_address='', tax_code='', legal_name='', place_id=NULL, area=NULL, lat=NULL, lng=NULL WHERE id=?", shop.id)
     }
     run("UPDATE orders SET name=?, phone='', address='' WHERE user_id=?", gone, id)
     run('DELETE FROM videos WHERE user_id=?', id); run('DELETE FROM place_reviews WHERE user_id=?', id); run('DELETE FROM agent_actions WHERE user_id=?', id)

@@ -1,19 +1,22 @@
 import { useState, type ReactNode } from 'react'
-import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router'
+import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ImagePlus, Trash2 } from 'lucide-react'
-import { api, coverOf, date, refreshAll, useApp, useData, vnd, when, type Row } from './lib.ts'
+import { api, coverOf, date, refreshAll, storeHref, useApp, useData, vnd, when, type Row } from './lib.ts'
 import { Empty, Err, Field, Load, Pic, ShopFront, SignFields, StarRow, Stars, Sure, uploadImage, useAct, useTitle } from './ui.tsx'
+import { Studio, Todo } from './studio.tsx'
+import { SlugField } from './store.tsx'
 import { saveLogo } from './logo.tsx'
 import { saveFile } from './legal.tsx'
 import { ShopPin } from './map.tsx'
 
-const TABS = [['', 'Hôm nay'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['ban-do', 'Vị trí bản đồ'], ['bien-hieu', 'Cài đặt shop']]
+const TABS = [['', 'Hôm nay'], ['cua-hang', 'Cửa hàng riêng'], ['don', 'Đơn hàng'], ['hang', 'Sản phẩm'], ['voucher', 'Voucher'], ['danh-gia', 'Đánh giá'], ['live', 'Livestream'], ['ban-do', 'Vị trí bản đồ'], ['bien-hieu', 'Cài đặt shop']]
 export function Seller() {
-  const { me } = useApp()
-  if (!me.user) return <main className="wrap page"><Empty title="Đăng nhập để bán hàng"><p>Tạo tài khoản bằng số điện thoại, đặt tên shop là có quầy.</p><p className="row"><Link className="btn" to="/dang-nhap?moi&ve=/ban-hang">Tạo tài khoản</Link><Link className="btn quiet" to="/dang-nhap?ve=/ban-hang">Đăng nhập</Link></p></Empty></main>
+  const { me } = useApp(), [sp] = useSearchParams(), ve = encodeURIComponent('/ban-hang' + (sp.get('ten') ? '?ten=' + encodeURIComponent(sp.get('ten')!) : ''))
+  const nav = useNavigate()
+  if (!me.user) return <main className="wrap page"><Empty title={sp.get('ten') ? `Mở cửa hàng ${sp.get('ten')}` : 'Mở cửa hàng riêng'}><p>Tạo tài khoản bằng số điện thoại, đặt tên shop là có cửa hàng trên tên miền phụ của bạn.</p><p className="row"><Link className="btn" to={`/dang-nhap?moi&ve=${ve}`}>Tạo tài khoản</Link><Link className="btn quiet" to={`/dang-nhap?ve=${ve}`}>Đăng nhập</Link></p></Empty></main>
   if (!me.shop) return <OpenShop />
-  return <div className="seller"><nav aria-label="Quản lý shop"><Link className="to-shop" to={`/s/${me.shop.slug}`}>{me.shop.name}<span>Xem như khách</span></Link>{TABS.map(([p, n]) => <NavLink key={p} end={!p} to={`/ban-hang/${p}`}>{n}</NavLink>)}</nav>
-    <main><Routes><Route index element={<Today />} /><Route path="don" element={<ShopOrders />} /><Route path="hang" element={<Goods />} /><Route path="hang/:id" element={<EditGood />} /><Route path="voucher" element={<ShopVouchers />} /><Route path="danh-gia" element={<ShopReviews />} /><Route path="live" element={<ShopLives />} /><Route path="ban-do" element={<ShopPin />} /><Route path="bien-hieu" element={<Settings />} /></Routes></main></div>
+  return <div className="seller"><nav aria-label="Quản lý shop"><a className="to-shop" href={storeHref(me, me.shop.slug)} onClick={(e) => { const h = storeHref(me, me.shop!.slug); if (h.startsWith('/')) { e.preventDefault(); nav(h) } }}>{me.shop.name}<span>Xem như khách</span></a>{TABS.map(([p, n]) => <NavLink key={p} end={!p} to={`/ban-hang/${p}`}>{n}</NavLink>)}</nav>
+    <main><Routes><Route index element={<Today />} /><Route path="cua-hang" element={<Studio />} /><Route path="don" element={<ShopOrders />} /><Route path="hang" element={<Goods />} /><Route path="hang/:id" element={<EditGood />} /><Route path="voucher" element={<ShopVouchers />} /><Route path="danh-gia" element={<ShopReviews />} /><Route path="live" element={<ShopLives />} /><Route path="ban-do" element={<ShopPin />} /><Route path="bien-hieu" element={<Settings />} /></Routes></main></div>
 }
 function Head({ t, children }: { t: string; children?: ReactNode }) { useTitle(t); return <header className="seller-head"><h1>{t}</h1>{children}</header> }
 
@@ -30,9 +33,9 @@ function ShopFields({ v, set, canUpload }: { v: Row; set: (p: Row) => void; canU
     <div className="two"><Field label="Phí giao (đồng)"><input type="number" min={0} step={1000} value={v.ship_fee} onChange={(e) => set({ ship_fee: e.target.value })} /></Field><Field label="Miễn phí giao từ (đồng)" hint="Để 0 nếu không áp dụng"><input type="number" min={0} step={1000} value={v.free_ship_min} onChange={(e) => set({ free_ship_min: e.target.value })} /></Field></div></>
 }
 function OpenShop() {
-  useTitle('Mở shop')
-  const [v, setV] = useState<Row>(BLANK), { reload } = useApp(), { busy, error, act } = useAct(), nav = useNavigate()
-  return <main className="wrap page open-shop"><div><h1>Mở shop</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', await saveLogo(v)); await reload(); nav('/ban-hang/hang/moi') }) }}><ShopFields v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><Err>{error}</Err><button className="btn" disabled={busy}>Mở shop</button></form></div><div className="stage"><ShopFront plain s={v} /></div></main>
+  useTitle('Mở cửa hàng')
+  const [sp] = useSearchParams(), [slug, setSlug] = useState(sp.get('ten') ?? ''), [v, setV] = useState<Row>({ ...BLANK, name: (sp.get('ten') ?? '').slice(0, 40) }), { reload } = useApp(), { busy, error, act } = useAct(), nav = useNavigate()
+  return <main className="wrap page open-shop"><div><h1>Mở cửa hàng</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api('/shop', { ...(await saveLogo(v)), slug }); await reload(); nav('/ban-hang/cua-hang') }) }}><SlugField value={slug} set={setSlug} /><ShopFields v={v} set={(p) => setV((o) => ({ ...o, ...p }))} /><Err>{error}</Err><button className="btn" disabled={busy}>Mở cửa hàng</button></form></div><div className="stage"><ShopFront plain s={v} /></div></main>
 }
 
 function Today() {
@@ -40,6 +43,7 @@ function Today() {
   return <><Head t="Hôm nay" /><Load q={q}>{(s) => { const max = Math.max(1, ...s.daily.map((d: Row) => d.revenue)); return <>
     <p className="today"><b>{vnd(s.today.revenue)}</b> từ {s.today.orders} đơn hôm nay</p>
     <ul className="todo">{s.pending > 0 && <li><Link to="don">{s.pending} đơn chờ bạn nhận</Link></li>}{s.unanswered > 0 && <li><Link to="danh-gia">{s.unanswered} đánh giá chưa trả lời</Link></li>}{s.low.length > 0 && <li><Link to="hang">{s.low.length} phân loại sắp hết: {s.low.slice(0, 2).map((l: Row) => `${l.product_name} (${l.variant_name}) còn ${l.stock}`).join('; ')}</Link></li>}{!s.pending && !s.unanswered && !s.low.length && <li>Không có việc nào đang chờ.</li>}</ul>
+    <Todo />
     <section><h2>Doanh thu 7 ngày: {vnd(s.revenue)}, {s.orders} đơn{s.live_orders > 0 && `, ${s.live_orders} đơn từ live`}</h2>
       <ol className="bars">{s.daily.map((d: Row, i: number) => <li key={d.day} className={i === 6 ? 'now' : ''}><span className="num">{d.revenue ? `${Math.round(d.revenue / 1000).toLocaleString('vi-VN')}k` : '0'}</span><i style={{ height: (d.revenue / max) * 160 }} /><span>{i === 6 ? 'Hôm nay' : new Date(d.day).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}</span></li>)}</ol></section>
     {!!s.top.length && <section><h2>Bán chạy trong tuần</h2><table><thead><tr><th>Món</th><th>Số lượng</th><th>Tiền hàng</th></tr></thead><tbody>{s.top.map((t: Row) => <tr key={t.name}><td>{t.name}</td><td className="num">{t.qty}</td><td className="num">{vnd(t.revenue)}</td></tr>)}</tbody></table></section>}

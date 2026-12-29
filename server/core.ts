@@ -74,7 +74,25 @@ const SHOP_SELECT = `SELECT s.*,
   (SELECT id FROM lives l WHERE l.shop_id=s.id AND l.status='live') AS live_id
   FROM shops s`
 export const shops = () => all(`${SHOP_SELECT} WHERE s.closed=0 ORDER BY live_id IS NULL, s.is_open DESC, s.id`)
-export const shopBySlug = (slug: string) => get(`${SHOP_SELECT} WHERE s.slug=?`, slug)
+export const shopBySlug = (slug: string) => get(`${SHOP_SELECT} WHERE s.slug=?`, slug) ?? get(`${SHOP_SELECT} WHERE s.id=(SELECT shop_id FROM old_slugs WHERE slug=?)`, slug)
+
+/* Tên cửa hàng dùng làm tên miền phụ: chữ thường, số, gạch nối, theo quy tắc của tên miền */
+const RESERVED = new Set('www api app admin quan-tri mail email smtp imap pop ftp ns ns1 ns2 mx cdn static assets img images uploads media blog help support ho-tro status dev test staging demo beta shop shops store cua-hang ban-hang seller login dang-nhap dang-ky account tai-khoan pay payment thanh-toan checkout treyorder localhost root webmail autoconfig autodiscover'.split(' '))
+export const slugify = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-$/, '')
+export function slugProblem(slug: string, shopId?: number): string {
+  if (slug.length < 3) return 'Tên cửa hàng cần ít nhất 3 chữ hoặc số'
+  if (slug.startsWith('xn--') || RESERVED.has(slug)) return 'Tên này sàn giữ lại, bạn chọn tên khác nhé'
+  if (get('SELECT 1 FROM shops WHERE slug=? AND id!=?', slug, shopId ?? 0) || get('SELECT 1 FROM old_slugs WHERE slug=? AND shop_id!=?', slug, shopId ?? 0)) return 'Tên này đã có shop dùng'
+  return ''
+}
+export function setSlug(shopId: number, slug: string) {
+  const old = get('SELECT slug FROM shops WHERE id=?', shopId)!.slug
+  if (old === slug) return
+  if (get('SELECT COUNT(*) AS n FROM old_slugs WHERE shop_id=?', shopId)!.n >= 5 && !get('SELECT 1 FROM old_slugs WHERE slug=?', slug)) throw new Fail('Shop đã đổi tên miền 5 lần. Liên hệ sàn nếu cần đổi nữa', 409)
+  run('DELETE FROM old_slugs WHERE slug=?', slug)
+  run('INSERT OR IGNORE INTO old_slugs (slug,shop_id) VALUES (?,?)', old, shopId)
+  run('UPDATE shops SET slug=? WHERE id=?', slug, shopId)
+}
 export const shopOf = (userId: number | null) => (userId ? get(`${SHOP_SELECT} WHERE s.owner_id=?`, userId) : undefined)
 
 /** Ảnh shop tải lên, hoặc ảnh mẫu đi kèm mã nguồn */
@@ -97,9 +115,12 @@ function shopFields(b: Row) {
 export function openShop(userId: number, b: Row) {
   if (shopOf(userId)) throw new Fail('Tài khoản này đã có shop', 409)
   const f = shopFields(b)
-  const base = norm(String(f[0])).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'shop'
-  let slug = base
-  for (let i = 2; get('SELECT 1 FROM shops WHERE slug=?', slug); i++) slug = `${base}-${i}`
+  let slug = slugify(String(b.slug ?? ''))
+  if (slug) { const p = slugProblem(slug); if (p) throw new Fail(p, 409) } else {
+    const name = slugify(String(f[0])), base = name.length < 3 || RESERVED.has(name) ? `shop-${name || 'moi'}` : name
+    slug = base
+    for (let i = 2; slugProblem(slug); i++) slug = `${base}-${i}`
+  }
   run(`INSERT INTO shops (name,kind,slogan,address,hours,sign_bg,sign_fg,sign_font,ship_fee,free_ship_min,cover,logo,legal_name,legal_address,tax_code,lead,owner_id,slug,created_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...f, userId, slug, Date.now())
   return shopOf(userId)!
@@ -132,8 +153,9 @@ export function product(id: number) {
 const STOP = new Set('toi minh em anh chi ban cho lay mua dat them tim kiem muon can co mot cai chiec phan to dia ly nao gi khong a oi nhe nha voi va hay giup duoi tren tu den gia re khoang vao gio hang duoc di la the ban nhung cac nay do san pham mon shop o ngon dep'.split(' '))
 export const words = (q: string) =>
   norm(q).replace(/\d+\s*(k|nghin|ngan|dong|d|kg|cm)\b|1m\d+/g, ' ').split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w) && !/^\d+$/.test(w))
-export function search(o: { q?: string; kind?: string; max?: number; sort?: string } = {}) {
+export function search(o: { q?: string; kind?: string; max?: number; sort?: string; shop?: number } = {}) {
   let list = all(`${PRODUCT_SELECT} WHERE p.active=1 AND p.review='ok'`).filter((p) => p.price != null)
+  if (o.shop) list = list.filter((p) => p.shop_id === o.shop)
   if (o.kind) list = list.filter((p) => p.shop_kind === o.kind)
   if (o.max) list = list.filter((p) => p.price <= o.max!)
   const ws = words(o.q ?? '')
@@ -268,11 +290,12 @@ export function setCartQty(sid: string, id: number, qty: number) {
   run('UPDATE cart SET qty=? WHERE id=? AND sid=?', qty, id, sid)
 }
 
-export function quote(sid: string, userId: number | null, codes: Record<string, string> = {}) {
+/** Có only thì chỉ tính món của shop đó: khách đang đứng trong cửa hàng riêng */
+export function quote(sid: string, userId: number | null, codes: Record<string, string> = {}, only?: number) {
   const rows = all(`SELECT c.id,c.qty,c.note,c.live_id,v.id AS variant_id,v.name AS variant_name,v.price,v.stock,v.active AS v_active,
       p.id AS product_id,p.name AS product_name,p.art,p.image,(p.active=1 AND p.review='ok') AS p_active,
       s.id AS shop_id,s.name AS shop_name,s.slug AS shop_slug,s.ship_fee,s.free_ship_min,s.is_open,s.lead,s.legal_name
-    FROM cart c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id JOIN shops s ON s.id=p.shop_id WHERE c.sid=? ORDER BY s.id,c.id`, sid)
+    FROM cart c JOIN variants v ON v.id=c.variant_id JOIN products p ON p.id=v.product_id JOIN shops s ON s.id=p.shop_id WHERE c.sid=? ORDER BY s.id,c.id`, sid).filter((r) => !only || r.shop_id === only)
   const byShop = new Map<number, Row[]>()
   for (const r of rows) byShop.set(r.shop_id, [...(byShop.get(r.shop_id) ?? []), r])
   const takenPlatform = new Set<number>()
@@ -303,8 +326,9 @@ export function placeOrder(sid: string, userId: number, b: Row) {
   const name = str(b.name, 'tên người nhận', 60), phone = phoneOf(b.phone), address = str(b.address, 'địa chỉ giao hàng', 200)
   const pay = oneOf(b.pay ?? 'cod', 'Cách thanh toán', ['cod', 'transfer'] as const)
   if (b.agree !== true) throw new Fail('Bạn cần xem lại đơn và đồng ý điều kiện mua bán trước khi đặt')
+  const only = b.shop_id ? int(b.shop_id, 'Mã shop', 1, 1e12) : undefined
   return tx(() => {
-    const q = quote(sid, userId, b.vouchers ?? {})
+    const q = quote(sid, userId, b.vouchers ?? {}, only)
     if (!q.groups.length) throw new Fail('Giỏ hàng đang trống')
     const bad = q.groups.find((g) => g.problem || g.voucherError)
     if (bad) throw new Fail(`${bad.shop_name}: ${bad.problem || bad.voucherError}`, 409)
@@ -320,7 +344,7 @@ export function placeOrder(sid: string, userId: number, b: Row) {
       }
       return o
     })
-    run('DELETE FROM cart WHERE sid=?', sid)
+    for (const g of q.groups) for (const i of g.items) run('DELETE FROM cart WHERE id=? AND sid=?', i.id, sid)
     run('UPDATE users SET address=? WHERE id=?', address, userId)
     return { ids, total: q.total }
   })

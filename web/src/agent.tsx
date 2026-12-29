@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowUp, Landmark, MapPin, MessageCircle, MousePointerClick, Newspaper, Play, Square, X } from 'lucide-react'
+import { ArrowUp, ListChecks, MapPin, MessageCircle, MousePointerClick, Play, Square, X } from 'lucide-react'
 import type { PageAgentCore } from 'page-agent'
 import { api, img, refreshAll, useApp, vnd, type Row } from './lib.ts'
 import { Pic } from './ui.tsx'
 import { playable } from './video.tsx'
 
 type Msg = { role: 'user' | 'assistant'; content: string; products?: Row[]; actions?: Row[]; links?: Row[]; cart?: boolean; failed?: boolean }
-const ICON: Record<string, typeof Play> = { news: Newspaper, video: Play, place: MapPin, sight: Landmark }
-const GROUP: Record<string, string> = { news: 'Tin trong ngày', video: 'Video', place: 'Quán trên bản đồ', sight: 'Nơi tham quan' }
+const ICON: Record<string, typeof Play> = { video: Play, place: MapPin, todo: ListChecks }
+const GROUP: Record<string, string> = { todo: 'Việc nên làm', video: 'Video', place: 'Quán trên bản đồ' }
 const PAGE = 'page'
 const STEP: Record<string, string> = { click_element_by_index: 'Đang bấm', input_text: 'Đang gõ', select_dropdown_option: 'Đang chọn', scroll: 'Đang cuộn trang', wait: 'Đang chờ trang', done: 'Xong' }
 
 export function Agent({ side, req, clear }: { side: 'buyer' | 'seller'; req: { text: string; agent?: string } | null; clear: () => void }) {
-  const { me, reload } = useApp(), list = me.agents.filter((a) => a.side === side)
+  const { me, reload, store } = useApp(), kind = store?.shop?.kind
+  // Trong cửa hàng riêng, trợ lý chung đứng tên shop và chỉ bán hàng của shop
+  const list = me.agents.filter((a) => a.side === side && (!store || a.id !== 'stylist' || kind === 'fashion')).map((a) => (store && a.id === 'trey' ? { ...a, name: 'Trợ lý của shop', job: `Tìm món, bỏ giỏ, lên đơn ở ${store.shop?.name ?? 'shop'}`, try: ['Món nào bán chạy?', 'Shop có mã giảm giá không?', 'Đặt đơn giúp mình'] } : a))
   const [open, setOpen] = useState(false), [id, setId] = useState(list[0].id), [logs, setLogs] = useState<Record<string, Msg[]>>({}), [busy, setBusy] = useState(''), [text, setText] = useState('')
   const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), pa = useRef<PageAgentCore | null>(null), opener = useRef<HTMLButtonElement>(null), question = useRef<((a: string) => void) | null>(null)
   const cur = id === PAGE || list.some((a) => a.id === id) ? id : list[0].id, agent = list.find((a) => a.id === cur), msgs = logs[cur] ?? []
@@ -28,7 +30,7 @@ export function Agent({ side, req, clear }: { side: 'buyer' | 'seller'; req: { t
     if (to === PAGE) return runPage(t)
     setBusy('Đang làm…')
     try {
-      const r = await api('/agent/' + to, { messages: [...(logs[to] ?? []).filter((m) => !m.failed), { role: 'user', content: t }].slice(-12).map(({ role, content }) => ({ role, content })) })
+      const r = await api('/agent/' + to, { messages: [...(logs[to] ?? []).filter((m) => !m.failed), { role: 'user', content: t }].slice(-12).map(({ role, content }) => ({ role, content })), shop_id: store?.shop?.id })
       push(to, { role: 'assistant', content: r.text, products: r.products, actions: r.actions, links: r.links, cart: r.cart })
       if (r.cart) { await reload(); refreshAll() }
     } catch (e) { push(to, { role: 'assistant', content: (e as Error).message, failed: true }) } finally { setBusy('') }
@@ -66,10 +68,10 @@ export function Agent({ side, req, clear }: { side: 'buyer' | 'seller'; req: { t
         ? <div className="hello"><p>Page Agent tự bấm, gõ và chuyển trang thay bạn ngay trên màn hình này. Nó dừng lại trước bước đặt hàng để bạn tự bấm.</p>{!me.llm ? <p>Tính năng này cần mô hình AI. Người quản trị thêm LLM_API_KEY trên máy chủ để bật.</p> : !me.user ? <p><Link to="/dang-nhap">Đăng nhập</Link> để dùng.</p> : <button onClick={() => send(side === 'buyer' ? 'Tìm váy ca rô size M rồi bỏ vào giỏ giúp mình' : 'Mở trang thêm sản phẩm và điền món chè đậu xanh giá 18000')}>{side === 'buyer' ? 'Tìm váy ca rô size M rồi bỏ vào giỏ' : 'Thêm món chè đậu xanh giá 18.000đ'}</button>}</div>
         : <div className="hello"><p>{agent!.job}. Bạn thử một câu:</p>{agent!.try.map((t: string) => <button key={t} onClick={() => send(t)}>{t}</button>)}</div>)}
       {msgs.map((m, i) => <div key={i} className={`msg ${m.role} ${m.failed ? 'failed' : ''}`}><p>{m.content}</p>
-        {!!m.products?.length && <ul>{m.products.map((p) => <li key={p.id}><Link to={`/p/${p.id}`} onClick={() => innerWidth < 760 && setOpen(false)}><span className="thumb"><Pic p={p} /></span><span><b>{p.name}</b><span>{vnd(p.price)}, {p.shop_name}</span></span></Link></li>)}</ul>}
+        {!!m.products?.length && <ul>{m.products.map((p) => <li key={p.id}><Link to={`${store?.base ?? ''}/p/${p.id}`} onClick={() => innerWidth < 760 && setOpen(false)}><span className="thumb"><Pic p={p} /></span><span><b>{p.name}</b><span>{vnd(p.price)}, {p.shop_name}</span></span></Link></li>)}</ul>}
         {!!m.links?.length && <Links list={m.links} close={() => innerWidth < 760 && setOpen(false)} />}
         {m.actions?.map((a) => <Action key={a.id} a={a} />)}
-        {m.cart && <Link className="btn quiet" to="/gio" onClick={() => innerWidth < 760 && setOpen(false)}>Xem giỏ hàng</Link>}</div>)}
+        {m.cart && <Link className="btn quiet" to={`${store?.base ?? ''}/gio`} onClick={() => innerWidth < 760 && setOpen(false)}>Xem giỏ hàng</Link>}</div>)}
       {busy && <p className="busy" role="status">{busy}</p>}
     </div>
     <form onSubmit={(e: FormEvent) => { e.preventDefault(); send(text) }}><input ref={input} aria-label="Nhắn trợ lý" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Nhắn như nói chuyện bình thường" disabled={cur === PAGE && (!me.llm || !me.user)} />{busy && cur === PAGE ? <button type="button" aria-label="Dừng" onClick={() => pa.current?.stop()}><Square size={18} /></button> : <button aria-label="Gửi" disabled={!text.trim() || !!busy}><ArrowUp size={20} /></button>}</form>
@@ -77,12 +79,12 @@ export function Agent({ side, req, clear }: { side: 'buyer' | 'seller'; req: { t
   </aside>
 }
 /** Thẻ kết quả ngoài quầy hàng. Mọi thẻ mở ngay trong Treyorder và ghi rõ nguồn */
-function Links({ list, close }: { list: Row[]; close: () => void }) {
+export function Links({ list, close }: { list: Row[]; close: () => void }) {
   const can = list.filter((l) => l.kind !== 'video' || playable([l]).length)
   return <>{Object.keys(GROUP).map((k) => { const l = can.filter((x) => x.kind === k), I = ICON[k]; return l.length > 0 && <section key={k} className="found"><h3>{GROUP[k]}</h3><ul>{l.map((x) => <li key={x.to}><Link to={x.to} onClick={close}><span className="thumb">{x.image ? <img src={img(x.image)} alt="" /> : <I size={20} aria-hidden="true" />}</span><span><b>{x.title}</b><span>{x.sub}</span></span></Link></li>)}</ul></section> })}
     {can.length < list.length && <p className="muted">Có {list.length - can.length} video TikTok, YouTube mà bản xem thử này chưa phát được.</p>}</>
 }
-function Action({ a }: { a: Row }) {
+export function Action({ a }: { a: Row }) {
   const [s, set] = useState<{ on: '' | 'busy' | 'done' | 'no'; text?: string }>({ on: '' }), { reload } = useApp()
   const go = async () => { set({ on: 'busy' }); try { const r = await api('/agent/confirm/' + a.id, {}); set({ on: 'done', text: r.text }); await reload(); refreshAll() } catch (e) { set({ on: '', text: (e as Error).message }) } }
   return <div className={`action ${s.on}`}><p>{a.summary}</p>{s.text && <p role="status" className={s.on === 'done' ? 'good' : 'error'}>{s.text}</p>}{s.on === 'no' ? <p className="muted">Đã bỏ qua</p> : s.on !== 'done' && <p className="row"><button className="btn" disabled={s.on === 'busy'} onClick={go}>Xác nhận</button><button className="btn quiet" disabled={s.on === 'busy'} onClick={() => set({ on: 'no' })}>Bỏ qua</button></p>}</div>

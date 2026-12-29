@@ -83,6 +83,8 @@ CREATE TABLE IF NOT EXISTS videos (
   user_id INTEGER REFERENCES users(id), shop_id INTEGER REFERENCES shops(id), product_id INTEGER REFERENCES products(id), poster TEXT NOT NULL DEFAULT '', license TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'wait', created_at INTEGER NOT NULL, UNIQUE(source, ref)
 );
+-- Tên miền phụ cũ vẫn dẫn về shop đã dùng nó, shop khác không lấy được
+CREATE TABLE IF NOT EXISTS old_slugs (slug TEXT PRIMARY KEY, shop_id INTEGER NOT NULL REFERENCES shops(id));
 CREATE TABLE IF NOT EXISTS hidden_places (place_id TEXT PRIMARY KEY);
 CREATE INDEX IF NOT EXISTS i_products_shop ON products(shop_id);
 CREATE INDEX IF NOT EXISTS i_variants_product ON variants(product_id);
@@ -94,7 +96,7 @@ CREATE INDEX IF NOT EXISTS i_reviews_product ON reviews(product_id);
 // Cơ sở dữ liệu tạo từ bản trước chưa có các cột này
 const T0 = "TEXT NOT NULL DEFAULT ''"
 const LATER: Record<string, Record<string, string>> = {
-  shops: { logo: T0, cover: T0, area: 'TEXT', lat: 'REAL', lng: 'REAL', place_id: 'TEXT', legal_name: T0, legal_address: T0, tax_code: T0, lead: T0, closed: 'INTEGER NOT NULL DEFAULT 0' },
+  shops: { logo: T0, cover: T0, area: 'TEXT', lat: 'REAL', lng: 'REAL', place_id: 'TEXT', legal_name: T0, legal_address: T0, tax_code: T0, lead: T0, closed: 'INTEGER NOT NULL DEFAULT 0', site: T0 },
   place_reviews: { image: T0 }, users: { agreed_at: 'INTEGER' }, orders: { lead: T0 }, lives: { warning: T0 },
   products: { review: "TEXT NOT NULL DEFAULT 'ok'" },
 }
@@ -102,6 +104,8 @@ for (const [t, cols] of Object.entries(LATER)) {
   const has = new Set((raw.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).map((c) => c.name))
   for (const [c, type] of Object.entries(cols)) if (!has.has(c)) raw.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${type}`)
 }
+// Chủ đề du lịch đã bỏ: xoá video để sẵn, giữ video người dùng tự đăng
+raw.exec("DELETE FROM videos WHERE topic='travel' AND user_id IS NULL; UPDATE videos SET topic='other' WHERE topic='travel'")
 raw.exec('CREATE UNIQUE INDEX IF NOT EXISTS i_shops_place ON shops(place_id)')
 
 export type Row = Record<string, any>

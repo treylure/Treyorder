@@ -8,7 +8,6 @@ import { AREAS, directions, far, GROUPS, meters, norm, onGoogle, sample, score, 
 import { Empty, Err, Field, Load, ProductCard, ShopFront, StarInput, StarRow, Stars, uploadImage, useAct, useTitle } from './ui.tsx'
 import { findPath, type Mode, type Path } from './route.ts'
 import { AdminReports, Report } from './legal.tsx'
-import { SIGHTS } from './trip.tsx'
 import type { Box } from './map-view.tsx'
 
 export const MapView = lazy(() => import('./map-view.tsx'))
@@ -21,7 +20,6 @@ export function Explore() {
   const q = useArea(area), over = useData('/places/' + area)
   const [dest, setDest] = useState<Go | null>(null), [radius, setRadius] = useState(500), [group, setGroup] = useState(''), [sort, setSort] = useState('sao'), [box, setBox] = useState<Box | null>(null), [only, setOnly] = useState(false), [limit, setLimit] = useState(40)
   const [path, setPath] = useState<Path | null>(null), [asking, setAsking] = useState<((p: { lat: number; lng: number }) => void) | null>(null)
-  const sights = useMemo(() => SIGHTS.filter((s) => s.area === area && s.onMap), [area]), seen = sights.find((s) => s.slug === sp.get('noi')) ?? null
   const put = (o: Record<string, string>) => { const n = new URLSearchParams(sp); for (const [k, v] of Object.entries(o)) v ? n.set(k, v) : n.delete(k); set(n) }
 
   const shops: Row[] = useMemo(() => over.data?.shops ?? [], [over.data])
@@ -41,17 +39,15 @@ export function Explore() {
       .sort((a, b) => (sort === 'sao' && score(b.rate) - score(a.rate)) || a.m - b.m)
   }, [places, signs, byPlace, dest, radius, box, sort, only, area])
   const slow = useDeferredValue(items)
-  // Mở từ trang du lịch thì khoanh vùng quanh di tích đó
-  useEffect(() => { if (seen) { setDest({ name: seen.name, kind: seen.kind, lng: seen.lng, lat: seen.lat }); setLimit(40) } }, [seen])
 
   const id = sp.get('quan'), shop = sp.get('shop')
   const picked = useMemo(() => q.data?.places.find((p) => p.id === id) ?? null, [q.data, id])
   const pickedShop = shops.find((s) => (picked ? s.place_id === picked.id : s.slug === shop)) ?? null
   const side = useRef<HTMLElement>(null)
   useEffect(() => { side.current?.scrollTo(0, 0); if (picked || pickedShop) scrollTo({ top: 0 }) }, [picked?.id, pickedShop?.id])
-  useEffect(() => { setPath(null); setAsking(null) }, [area, id, shop, seen])
+  useEffect(() => { setPath(null); setAsking(null) }, [area, id, shop])
   const rated = slow.filter((i) => i.rate), best = rated.length ? rated.reduce((a, b) => (score(b.rate) > score(a.rate) ? b : a)) : null
-  const go = (g: Go | null) => { setDest(g); setLimit(40); setSort(g ? sort : 'sao'); if (id || shop || seen) put({ quan: '', shop: '', noi: '' }) }
+  const go = (g: Go | null) => { setDest(g); setLimit(40); setSort(g ? sort : 'sao'); if (id || shop) put({ quan: '', shop: '' }) }
   const open = (i: Item) => put(i.p ? { quan: i.p.id, shop: '' } : { shop: i.s!.slug, quan: '' })
   const here = () => navigator.geolocation?.getCurrentPosition(({ coords: c }) => {
     const [w, s, e, n] = AREAS[area].max
@@ -62,12 +58,11 @@ export function Explore() {
   return <main className="explore">
     <section ref={side} className="map-side" aria-label="Quán">
       <div className="map-find"><h1>Bạn muốn đến đâu?</h1>
-        <div className="map-cities" role="group" aria-label="Thành phố">{Object.entries(AREAS).map(([k, a]) => <button key={k} aria-pressed={k === area} onClick={() => { setDest(null); setBox(null); put({ khu: k, quan: '', shop: '', noi: '' }) }}>{a.name}</button>)}</div>
+        <div className="map-cities" role="group" aria-label="Thành phố">{Object.entries(AREAS).map(([k, a]) => <button key={k} aria-pressed={k === area} onClick={() => { setDest(null); setBox(null); put({ khu: k, quan: '', shop: '' }) }}>{a.name}</button>)}</div>
         <Finder key={area} go={q.data?.go ?? []} places={q.data?.places ?? []} dest={dest} onGo={go} onPlace={(p) => put({ quan: p.id, shop: '' })} />
         {!DEMO && <button className="link" onClick={here}><Crosshair size={16} aria-hidden="true" /> Quanh chỗ tôi đứng</button>}
       </div>
       {picked || pickedShop ? <Detail key={picked?.id ?? shop} area={area} p={picked} s={pickedShop} dest={dest} photo={picked && over.data?.photos[picked.id]} back={() => put({ quan: '', shop: '' })} way={{ area, go: q.data?.go ?? [], places: q.data?.places ?? [], path, setPath, setAsking }} /> : <>
-        {seen && <div className="map-seen"><img src={img(`/photos/noi/${seen.slug}.webp`)} alt="" /><h2>{seen.name}</h2><p><Link to={`/du-lich/${seen.slug}`}>Đọc về nơi này</Link></p><Way key={seen.slug} to={seen as Place} name={seen.name} from={null} way={{ area, go: q.data?.go ?? [], places: q.data?.places ?? [], path, setPath, setAsking }} /></div>}
         <div className="map-filter"><p className="chips" role="group" aria-label="Loại quán"><button aria-pressed={!group} onClick={() => setGroup('')}>Tất cả</button>{Object.entries(GROUPS).map(([k, g]) => <button key={k} aria-pressed={group === k} onClick={() => setGroup(group === k ? '' : k)}><i style={{ background: g.color }} />{g.name}</button>)}</p>
           <p className="map-sort">{dest && <select aria-label="Khoảng cách" value={radius} onChange={(e) => setRadius(+e.target.value)}>{RADII.map((m) => <option key={m} value={m}>Trong {far(m)}</option>)}</select>}
             <select aria-label="Xếp theo" value={sort} onChange={(e) => setSort(e.target.value)}><option value="sao">Đánh giá tốt trước</option><option value="gan">Gần trước</option></select>
@@ -81,7 +76,7 @@ export function Explore() {
         <p className="map-note muted">Tên, địa chỉ và số điện thoại lấy từ dữ liệu mở Overture Maps, tháng 12/2026. Quán có thể đã đổi giờ hoặc chuyển chỗ, nên gọi trước khi đi. Quán thuộc chuỗi hiện logo của chuỗi. Ảnh mờ là ảnh minh hoạ theo loại quán, tới khi có người gửi ảnh thật hoặc chủ quán nhận quán.</p>
       </>}
     </section>
-    <Suspense fallback={<div className="map-box"><p className="map-wait">Đang vẽ bản đồ…</p></div>}><MapView area={area} places={places} shops={signs} picked={picked ?? pickedShop} dest={dest} radius={radius} onPick={(p) => put({ quan: p.id, shop: '' })} onShop={(s) => put(s.place_id ? { quan: s.place_id, shop: '' } : { shop: s.slug, quan: '' })} onMove={setBox} sights={sights} onSight={(s) => put({ noi: s.slug, quan: '', shop: '' })} path={path} onPin={asking} /></Suspense>
+    <Suspense fallback={<div className="map-box"><p className="map-wait">Đang vẽ bản đồ…</p></div>}><MapView area={area} places={places} shops={signs} picked={picked ?? pickedShop} dest={dest} radius={radius} onPick={(p) => put({ quan: p.id, shop: '' })} onShop={(s) => put(s.place_id ? { quan: s.place_id, shop: '' } : { shop: s.slug, quan: '' })} onMove={setBox} path={path} onPin={asking} /></Suspense>
   </main>
 }
 

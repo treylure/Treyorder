@@ -7,7 +7,7 @@ import { ReportForm } from './legal.tsx'
 import { Empty, Err, Field, Load, Pic, useAct, useTitle } from './ui.tsx'
 
 const SITE: Record<string, string> = { tiktok: 'TikTok', youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram' }
-export const TOPICS: Record<string, string> = { food: 'Ăn uống', fashion: 'Thời trang', travel: 'Du lịch', craft: 'Thủ công', other: 'Khác' }
+export const TOPICS: Record<string, string> = { food: 'Ăn uống', fashion: 'Thời trang', craft: 'Thủ công', other: 'Khác' }
 /** Địa chỉ trình phát nhúng theo tài liệu của từng nền tảng */
 const player = (v: Row) => ({
   tiktok: `https://www.tiktok.com/player/v1/${v.ref}?autoplay=1&loop=1&rel=0&description=0`, youtube: `https://www.youtube-nocookie.com/embed/${v.ref}?autoplay=1&mute=1&playsinline=1&rel=0`,

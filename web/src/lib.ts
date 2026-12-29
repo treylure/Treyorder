@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
 export type Row = Record<string, any>
-export type Me = { user: Row | null; shop: Row | null; cart: number; agents: Row[]; llm: string | null; ice: RTCIceServer[]; demo: boolean; news: boolean; admin: boolean }
+export type Me = { user: Row | null; shop: Row | null; cart: number; agents: Row[]; llm: string | null; ice: RTCIceServer[]; demo: boolean; admin: boolean; root: string; host: string | null }
+/** Cửa hàng riêng đang mở. base là phần đầu đường dẫn: rỗng ở tên miền phụ, /s/<tên> ở trang chính */
+export type Store = { slug: string; base: string; shop: Row | null }
 export class ApiError extends Error { status: number; constructor(m: string, s: number) { super(m); this.status = s } }
 
 /** true ở bản xem trên web: máy chủ chạy ngay trong trình duyệt, không có backend */
@@ -45,19 +47,28 @@ export function useData<T = any>(path: string | null) {
   return { data: mine ? s.data : path ? cache.get(path)?.data : undefined, error: mine ? s.error : undefined, reload }
 }
 
-export const App = createContext<{ me: Me; reload: () => Promise<void>; toast: (t: string) => void; ask: (text: string, agent?: string) => void }>(null as any)
+export const App = createContext<{ me: Me; reload: () => Promise<void>; toast: (t: string) => void; ask: (text: string, agent?: string) => void; store: Store | null }>(null as any)
 export const useApp = () => useContext(App)
 
 /** Đường dẫn ảnh trong dữ liệu thành đường dẫn tải được */
 export const img = (src: string) => (!DEMO ? src : src.startsWith('/uploads/') ? ((globalThis as any).demoFiles?.get(src) ?? '') : '.' + src)
 export const coverOf = (s: Row) => img(s.cover || `/photos/shop-${s.kind || 'food'}.webp`)
+/** Trang đang mang tên ai: Treyorder, hoặc shop khi mở cửa hàng riêng */
+export const brand: { name: string; host: string | null } = { name: 'Treyorder', host: null }
+/** Địa chỉ đầy đủ của một cửa hàng. Bản xem thử không có tên miền thật nên mở bằng đường dẫn trong trang */
+export const storeWeb = (me: Me, slug: string) => (me.root ? `${slug}.${me.root}` : `${location.host}/s/${slug}`)
+export const storeHref = (me: Me, slug: string) => (DEMO || !me.root || !('.' + location.hostname).endsWith('.' + me.root) ? `/s/${slug}` : `${location.protocol}//${slug}.${me.root}${location.port ? ':' + location.port : ''}/`)
+export const mainHref = (me: Me, path = '/') => (me.host ? `${location.protocol}//${me.root}${location.port ? ':' + location.port : ''}${path}` : path)
 /** Dữ liệu chính của từng trang, tải trước khi chuyển sang */
 export function pageData(path: string, search: string): string | null {
+  const inner = path.match(/^\/s\/[^/]+(\/p\/[^/]+)$/)
+  if (inner) path = inner[1]
+  if (brand.host && path === '/') return '/shops/' + brand.host
   const m = path.match(/^\/(p|s|live)\/([^/]+)$/)
   if (m) return { p: '/products/', s: '/shops/', live: '/lives/' }[m[1]] + m[2]
   if (path === '/ban-do') return '/places/' + (new URLSearchParams(search).get('khu') ?? 'hcm')
   if (path === '/tim') return '/search?' + new URLSearchParams(search)
-  return ({ '/': '/home', '/tin-tuc': '/news', '/video': '/videos', '/phan-anh': '/legal', '/duyet-quan': '/admin/claims', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
+  return ({ '/': '/home', '/video': '/videos', '/phan-anh': '/legal', '/duyet-quan': '/admin/claims', '/live': '/lives', '/voucher': '/vouchers', '/don': '/orders', '/ban-hang': '/shop/stats', '/ban-hang/cua-hang': '/shop/checks', '/ban-hang/don': '/shop/orders', '/ban-hang/hang': '/shop/products', '/ban-hang/voucher': '/shop/vouchers', '/ban-hang/danh-gia': '/shop/reviews', '/ban-hang/live': '/shop/lives' } as Record<string, string>)[path] ?? null
 }
 
 export const vnd = (n: number) => Number(n).toLocaleString('vi-VN') + 'đ'
