@@ -1,9 +1,4 @@
 node_modules/
-/dist/
-/data/
 .env
 .impeccable/review/
-test-results/
-/dist-demo/
 __pycache__/
-tin-moi.json
