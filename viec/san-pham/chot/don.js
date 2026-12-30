@@ -48,4 +48,4 @@ async function bam(v,nut,ve){const[k,a]=v.split('|'),p=KENH.lay(a);loi='';try{if
  }catch(e){loi=e?.noi||'Chưa lưu được. Kiểm tra mạng rồi bấm lại.'}ve()}
 const veNut=()=>{const n=cua().filter(p=>p.dc?!['da','huy'].includes(giai(p)):!p.huy&&!(p.xong&&p.tra)).length;$('donmua').hidden=!cua().length;$('sodon').textContent=n;$('sodon').hidden=!n;if(hop.open)veKhach()}
 KENH.khi(veNut);addEventListener('DOMContentLoaded',()=>KENH.san.then(veNut))
-window.DON={veNut,monTen,form,doc,giai,ma,chang,moKhach,veQuan,bam,soViec:()=>online().filter(p=>giai(p)==='cho'||canXem(p)).length,mo(id){tab='';moKhach()}}}
+window.DON={TINH,veNut,monTen,form,doc,giai,ma,chang,moKhach,veQuan,bam,soViec:()=>online().filter(p=>giai(p)==='cho'||canXem(p)).length,mo(id){tab='';moKhach()}}}

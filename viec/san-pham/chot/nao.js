@@ -137,6 +137,7 @@ const CHU4=[...'ABCD'],conHang=(shop,h)=>shop.ton?.[h.id]!==0
 async function traLoi(shop,cau,{phieu={},truoc='',da=[],m=null}={}){const n=viecNgay(cau,da),lay=da.map(i=>shop.hang.find(h=>h.id===i)).filter(Boolean);if(n?.lay||n?.dat)return{t:n.lay?'Mình bỏ vào giỏ cho bạn rồi.':'Bạn điền chỗ nhận hàng giúp mình nhé.',mon:n.lay||[],...n,nguon:'mã'}
  const b=!n&&bangMa(shop,cau);if(b)return{...b,nguon:'mã'}
  /* agent logic: khách hỏi đúng một loại hàng mà shop không bán thì nói thẳng, không đưa món chỉ trùng một chữ */
+ const kh=!n&&window.GM?.khac(cau,shop.hang);if(kh)return{t:`Shop chưa có ${kh.ten}. Gần nhất là ${kh.gan.map(h=>h.ten).join(', ')}. Bạn lấy món nào?`,mon:kh.gan.map(h=>h.id),chac:1,khong:kh.ten,goi:kh.gan.slice(0,2).map(h=>`Lấy ${h.ten.toLowerCase()}`),nguon:'mã'}
  const k=!n&&(window.LOGIC?.thieu(shop.hang,cau));if(k)return{t:k.t,mon:[],khong:k.loai.ten,goi:k.gan.length?[`Xem ${k.gan[0].ten}`,'Món khác']:[],nguon:'mã'}
  const goc=n&&truoc||cau,x=hieu(goc,phieu);if(n?.re)x.tien=Math.min(x.tien||1/0,cong(shop,lay)-1);const nho={};for(const k of['cao','nang','tuoi','kieu'])if(x[k])nho[k]=x[k];if(x.tien&&!n?.re)nho.tien=x.tien
  if(x.viec&&!coNhom(shop,x.viec))x.viec='';

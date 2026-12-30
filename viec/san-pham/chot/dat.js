@@ -27,7 +27,7 @@ const cachNhan=()=>!nd?'':nd.ban?`, bàn ${nd.ban}`:nd.nhan==='di'?', mang đi':
 /* khách đồng ý: cả giỏ thành đơn */
 async function chot(){const s=S(),d=nd,nhom={};if(!d||!CH.dem())return noi_('Giỏ đang trống. Bạn gọi món giúp mình nhé.',s.goi);const loiG=window.LOGIC.soatGio(CH.dongGio(),s.ton);if(loiG.length)return noi_(loiG.join(' '),['Mở giỏ hàng']);d.mon=CH.dongGio().map(m=>({id:m.id,sl:m.sl,pl:m.pl,size:m.size,ghi:m.ghi}));const t0=d.mon.find(m=>M(m.id).size&&!m.size||M(m.id).pl&&!m.pl);if(t0)return CH.moGio()
  for(const m of d.mon){const h=M(m.id),z=m.size||(h.ly?Object.keys(h.ly)[0]:''),k=d.ban?(uong(m)?'uong_ban':'tai_shop'):d.nhan==='di'?(uong(m)?'uong_di':'tai_shop'):d.nhan==='shop'?(uong(m)?'uong_di':'tai_shop'):'';(nhom[k]??=[]).push({id:m.id,ten:h.ten,...(m.pl?{pl:m.pl}:{}),size:z,gia:GM.gia(h,z,m.pl),sl:m.sl,ghi:m.ghi||''})}
- nd=null;let n=0;try{for(const[k,mon]of Object.entries(nhom)){const t=mon.reduce((a,m)=>a+m.gia*m.sl,0);nhoId(await KENH.them({khach:sid,k:k||NGANH.theoDon(mon,s.hang),b:-1,ban:k==='uong_ban'||k==='tai_shop'?d.ban:0,mon,loi:d.loi.join(' / ').slice(0,300),phi:k?0:phi(t),...(k?{}:{...d.dc,vet:[{t:Date.now(),s:'Đã đặt hàng'}]})}));n+=t+(k?0:phi(t));if(!k)WEB.truTon(mon,-1)}}catch(e){nd=n?null:Object.assign(d,{cho:'xac',mon:[]});return noi_(e?.noi||'Chưa gửi được đơn tới quán. Bạn thử lại nhé.',n?[]:['Gửi lại'])}
+ nd=null;let n=0;try{for(const[k,mon]of Object.entries(nhom)){const t=mon.reduce((a,m)=>a+m.gia*m.sl,0);nhoId(await KENH.them({khach:sid,...(String(s.tai).startsWith('q:')?{shop:s.ten}:{}),k:k||NGANH.theoDon(mon,s.hang),b:-1,ban:k==='uong_ban'||k==='tai_shop'?d.ban:0,mon,loi:d.loi.join(' / ').slice(0,300),phi:k?0:phi(t),...(k?{}:{...d.dc,vet:[{t:Date.now(),s:'Đã đặt hàng'}]})}));n+=t+(k?0:phi(t));if(!k)WEB.truTon(mon,-1)}}catch(e){nd=n?null:Object.assign(d,{cho:'xac',mon:[]});return noi_(e?.noi||'Chưa gửi được đơn tới quán. Bạn thử lại nhé.',n?[]:['Gửi lại'])}
  CH.xoaGio();noi_(`Đã gửi quán: ${d.mon.map(m=>tenM({...m,ten:M(m.id).ten})).join(', ')}${d.ban?`, bàn ${d.ban}`:''}. Hết ${tien(n)}. Chờ quán xác nhận, bạn xem ở mục Đơn hàng.`,['Xem đơn hàng','Gọi thêm món']);CH.chiDon()}
 /* trả về true nếu agent gọi món lo được câu này */
 async function xu(t){const s=S(),x=GM.tron(t).trim();if(x==='xem don hang'){DON.moKhach();return true}if(x==='mo gio hang'){CH.moGio();return true}
@@ -35,7 +35,9 @@ async function xu(t){const s=S(),x=GM.tron(t).trim();if(x==='xem don hang'){DON.
   }if(nd&&THOI.test(x)){boDon();return true}
  /* giỏ còn món từ trước mà chưa biết nhận ở đâu thì hỏi, không đoán */
  if(!nd&&CH.dem()&&/^(ok )?(dat|chot|gui) (luon|don)( di| nhe| nha)?$/.test(x)){nd={da:[],luon:1,mon:[],mo:[],ban:0,nhan:'',loi:[t],cho:''};await tiep();return true}if(x==='goi them mon'){noi_(ban?`Bạn gọi thêm món gì cho bàn ${ban}?`:'Bạn gọi thêm món gì?',['1 trà chanh ít ngọt','1 cacao nóng']);return true}
- let r=GM.doc(t,s.hang,nd?.cho);const y=r.y
+ if(window.QUAN?.goTen(t))return true;s.quan=null;QUAN.ve();let r=GM.doc(t,s.hang,nd?.cho);const y=r.y
+ /* khách nói kiểu mà shop không có: để agent logic trả lời, không gọi thay */
+ if(r.khac){nd=null;return false}
  if(y==='tien'){if(nd){noi_('Đơn này chưa gửi quán. Bạn trả lời giúp mình câu trước đã nhé.',s.goi);return true}if(!canTra(1).length){const c=cua().some(p=>p.b<0&&!p.huy);if(!c&&Object.keys(s.gio).length)return false;noi_(c?'Quán chưa xác nhận đơn. Chờ một chút rồi mình tính tiền cho bạn.':'Bạn chưa có đơn nào cần trả tiền.');return true}moTra(r.cach);return true}
  if(y==='hoidon'&&cua().some(p=>!p.xong&&!p.huy)){noi_(cua().filter(p=>!p.xong&&!p.huy).map(p=>`${noi(p)}: ${p.b<0?'chờ quán xác nhận':(p.tt||'').toLowerCase()}`).join('. ')+'.',['Tính tiền']);return true}
  if(y==='huy'){if(nd){boDon();return true}const p=cua().filter(p=>p.b<0&&!p.huy);if(p.length){for(const q of p)await KENH.sua(q.id,{huy:'khach',xong:1}),q.dc&&WEB.truTon(q.mon,1);noi_('Đã huỷ đơn chưa làm.');return true}if(cua().some(p=>!p.xong)){noi_('Quán đang làm món rồi. Bạn nhờ nhân viên giúp nhé.');return true}return false}
@@ -46,6 +48,7 @@ async function xu(t){const s=S(),x=GM.tron(t).trim();if(x==='xem don hang'){DON.
   if(duoc||y==='goi'){if(y==='goi'){nd.mon.push(...r.mon);nd.mo.push(...r.mo);nd.luon=0}nd.loi.push(t);await tiep();return true}
   if(!CH.sample){noi_('Mình chưa hiểu ý này. '+(s.chat.findLast(c=>c.v==='n'&&c.t)?.t||'').replace(/^(Mình chưa hiểu ý này\. )+/,''),s.goi);return true}return false}
  if(y!=='goi')return false
+ if(!r.ban&&!ban&&window.QUAN?.hoi(t,r))return true
  nd={da:[],luon:/(dat|chot|goi|gui) (hang )?luon/.test(x)&&!/khong/.test(x),mon:r.mon,mo:r.mo,ban:r.ban||(r.nhan||!r.mon.length||!r.mon.every(uong)?0:ban),nhan:r.nhan,loi:[t],cho:''};if(r.ban)ban=r.ban;await tiep();return true}
 /* ---------- tính tiền ---------- */
 let tr=null

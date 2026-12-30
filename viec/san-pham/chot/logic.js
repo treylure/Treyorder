@@ -85,7 +85,7 @@ Cây hoa|hoa tươi,bó hoa|
 Đồ bếp|dao|
 Đồ bếp|thớt|
 Đồ bếp|hộp đựng,hộp cơm|
-Đồ uống|cà phê,cafe,cà phê sữa đá|
+Đồ uống|cà phê,cafe,cà phê sữa đá|latte,cà phê latte;bạc xỉu;cappuccino,capuchino;americano;espresso
 Đồ uống|trà|trà sữa;trà chanh,trà đen chanh;trà đào;trà vải;trà gừng;trà ô long
 Đồ uống|matcha|
 Đồ uống|cacao,ca cao,sôcôla nóng|
