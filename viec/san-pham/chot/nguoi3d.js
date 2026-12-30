@@ -58,6 +58,8 @@ export async function mo(hop_,X,{bao=()=>{}}={}){
  const co2=()=>{const r=hop_.getBoundingClientRect();if(!r.width)return;re.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();nhin(gan_);ve=3};let gan_=0
  const nhin=k=>{gan_=k;const H=ca/10,f=Math.tan(cam.fov*PI/360),y=k===1?H*.8:k===2?H*.3:H*.5,s=k?H*.52:H*1.16,r=Math.max(s/2/f,(k?4.5:6.4)/2/f/cam.aspect),a=ct.getAzimuthalAngle()||.38;ct.target.set(0,y,0);cam.position.set(Math.sin(a)*r,y+(k?.6:1.4),Math.cos(a)*r);ct.update();ve=3}
  ct.addEventListener('change',()=>ve=Math.max(ve,2));const ro=new ResizeObserver(co2);ro.observe(hop_);co2()
+ /* card màn hình biên dịch chất liệu ở nền, xong mới vẽ khung đầu nên trang không đứng */
+ await Promise.race([re.compileAsync(sc,cam).catch(()=>{}),new Promise(r=>setTimeout(r,5000))])
  let q0=null;const vong=t=>{if(!song)return;requestAnimationFrame(vong);if(q0!==null){const k=Math.min(1,(t-q0)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ng.rotation.y=e*PI*2;if(k===1){q0=null;ng.rotation.y=0}ve=2}ct.update();if(ve>0&&cv.isConnected){ve--;re.render(sc,cam)}};requestAnimationFrame(vong)
  const v=V()
  return{loai:'nguoi',el:hop_,cac:()=>dich.filter(co),dangMac:()=>mac.filter(co),nhin,goc:a=>{ng.rotation.y=a;ve=3},xoay:()=>{q0=performance.now()},an:()=>matDo([]),hien(){if(mac.join()!==dich.join())matDo(dich)},

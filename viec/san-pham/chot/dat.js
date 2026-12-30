@@ -12,7 +12,10 @@ const uong=m=>NGANH.cua(M(m.id))==='uong'
 const THOI=/^(?:thoi|huy|khong|ko|bo|xoa)(?: (?:thoi|huy|khong|ko|bo|xoa|don|mon|het|di|nay|lay|mua|dat|can|nua|nhe|nha|dau|giup|minh|em|anh|a))*$/
 function boDon(){const co=nd.da.length;for(const[k,n]of nd.da)CH.them(k,-n);nd=null;noi_(co?'Mình bỏ các món vừa gọi ra khỏi giỏ rồi.':'Mình bỏ món đang hỏi rồi. Bạn cần gì cứ nhắn.')}
 /* còn thiếu gì thì hỏi đúng một điều, đủ thì gửi quán luôn */
-async function tiep(){const s=S();if(nd.mo.length){const x=nd.mo[0];nd.cho='mon';return noi_('Bạn lấy món nào?',x.ds.map(i=>M(i).ten))}
+async function tiep(){const s=S();
+ /* chỉ vào món khách vừa gọi trước khi hỏi thêm, để khách thấy agent hiểu đúng món */
+ const m0=nd,moi_=[...nd.mon.map(m=>m.id),...nd.mo.flatMap(x=>x.ds)].filter(i=>!(nd.xem??=[]).includes(i));if(moi_.length&&(nd.mo.length||!nd.ban&&!nd.nhan||nd.mon.some(m=>m.sai||!m.size&&M(m.id).size))){nd.xem.push(...moi_);await CH.chi(moi_,i=>nd?.mo.length?M(i).ten:'Có '+M(i).ten.toLowerCase(),0);if(nd!==m0)return}
+ if(nd.mo.length){const x=nd.mo[0];nd.cho='mon';return noi_('Bạn lấy món nào?',x.ds.map(i=>M(i).ten))}
  nd.mon=window.LOGIC.gop(nd.mon);const sai=nd.mon.find(m=>m.sai||!m.size&&M(m.id).size);if(sai){const h=M(sai.id);nd.cho='size';nd.o=sai;return noi_(sai.sai?`${h.ten} không có size ${sai.sai}. Bạn chọn size khác nhé.`:`${h.ten}, bạn lấy size nào?`,GM.sizes(h).map(z=>'Size '+z))}
  const pl=nd.mon.find(m=>M(m.id).pl&&!m.pl);if(pl){const h=M(pl.id),c=h.pl.ds.filter(x=>nd.loi.some(l=>GM.tron(l).includes(GM.tron(x.ten))));if(c.length===1)pl.pl=c[0].ten;else{nd.cho='pl';nd.o=pl;return noi_(`${h.ten}, bạn lấy ${h.pl.ten.toLowerCase()} nào?`,h.pl.ds.map(x=>x.ten))}return tiep()}
  if(nd.ban>99||nd.ban&&nd.ban>NGANH.MAU.uong_ban.ban&&!KENH.cai.ban||KENH.cai.ban&&nd.ban>KENH.cai.ban){const n=KENH.cai.ban||NGANH.MAU.uong_ban.ban;nd.ban=0;nd.cho='ban';return noi_(`Quán có ${n} bàn. Bạn xem lại số bàn giúp mình.`)}
