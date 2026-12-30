@@ -33,4 +33,6 @@ const o=(k,v)=>k+String(v.length).padStart(2,'0')+v
 function crc(s){let c=0xffff;for(const x of s){c^=x.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=c&0x8000?(c<<1^0x1021)&0xffff:c<<1&0xffff}return c.toString(16).toUpperCase().padStart(4,'0')}
 const vietqr=({nh,stk},tien,nd)=>{const s=o('00','01')+o('01','12')+o('38',o('00','A000000727')+o('01',o('00',String(nh))+o('01',stk))+o('02','QRIBFTTA'))+o('53','704')+o('54',String(Math.round(tien)))+o('58','VN')+o('62',o('08',tron(nd).replace(/[^a-z0-9 ]/g,'').toUpperCase().slice(0,25)))+'6304';return s+crc(s)}
 const nhOk=x=>x&&NH[x.nh]&&/^[0-9A-Z]{5,19}$/.test(x.stk||'')
-window.GM={doc,tron,sizes,gia,timSize,NH,vietqr,nhOk,crc}}
+/* mã ghi trong nội dung chuyển khoản, để máy biết tiền của đơn nào */
+const ma=p=>'CHOT'+p.id.slice(-8).toUpperCase()
+window.GM={ma,doc,tron,sizes,gia,timSize,NH,vietqr,nhOk,crc}}

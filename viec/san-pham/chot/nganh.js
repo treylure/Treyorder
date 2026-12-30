@@ -16,7 +16,11 @@ const chu=(x,n)=>String(x??'').replace(/\s+/g,' ').trim().slice(0,n)
 function soat(q){const buoc=(Array.isArray(q?.buoc)?q.buoc:[]).map(x=>b(chu(x?.ten,26),chu(x?.ai,18)||'Nhân viên',chu(x?.nut,22)||'Xong',chu(x?.nho,90),x?.tien)).filter(x=>x.ten).slice(0,7);if(buoc.length<2)return null
  const t=buoc.filter(x=>x.tien);if(!t.length)buoc.push(thu());t.slice(1).forEach(x=>delete x.tien);buoc.find(x=>x.tien).nut='Tính tiền'
  return{ten:chu(q.ten,40)||'Quy trình của shop',nganh:CO_LOAI[q.nganh]?q.nganh:'',ban:Math.max(0,Math.min(60,Math.round(+q.ban)||0)),chon:chu(q.chon,14)||'Gọi món',...(q.giao?{giao:1}:{}),buoc}}
-window.NGANH={MAU,cua,soat,
+/* đơn sang bước sau, bỏ qua bước thu tiền nếu khách đã trả */
+function sau(q,p){let b=p.b+1;while(q.buoc[b]?.tien&&p.tra)b++;const n=q.buoc[b],t=Date.now(),da=q.buoc[p.b]?.nut||'';return{b,tu:t,da,tt:n?.ten||'Xong',tien:n?.tien||0,xong:n?0:1,vet:[...(p.vet||[]),{t,s:da}].slice(-12)}}
+/* đơn giao tận nơi đang ở chặng nào: cho xác nhận, lay hàng, dang giao, da giao, huy */
+const giai=(q,p)=>{if(p.huy)return'huy';if(p.b<0)return'cho';if(p.xong)return'da';const i=q.buoc.findIndex(x=>/giao/i.test(x.ai));return i<0||p.b<i?'lay':p.b===i?'dang':'da'}
+window.NGANH={MAU,cua,soat,sau,giai,GIAI:{cho:'Chờ xác nhận',lay:'Chờ lấy hàng',dang:'Đang giao',da:'Đã giao',huy:'Đã huỷ'},
  /* shop bán ngành nào thì có quy trình ngành đó */
  cho(hang){const co=new Set(hang.map(cua)),o={};for(const[k,m]of Object.entries(MAU))if(m.nganh&&co.has(m.nganh))o[k]=m;const khac=[...co].some(n=>n!=='uong');if(khac)o.tai_shop=MAU.tai_shop;if(co.has(''))o.giao=MAU.giao;return o},
  mon:(q,hang)=>{const l=q.nganh?hang.filter(h=>cua(h)===q.nganh):hang;return l.length?l:hang},

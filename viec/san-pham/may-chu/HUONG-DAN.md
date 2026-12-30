@@ -66,4 +66,41 @@ Quy trình nằm ở `../chot/nganh.js`, chỉ có dữ liệu và luật, khôn
 3. Mục "Mã QR đặt ở từng bàn" có mã cho mỗi bàn. Khách nối wifi của quán, quét mã rồi nhắn agent.
 
 Gọi món và tính tiền chạy bằng mã, không cần AI. Phiếu cất ở `shop/ten-shop.phieu`, có tên và số điện thoại khách đặt giao hàng, nên đừng chia sẻ tệp này. Muốn khách ở ngoài wifi vào được thì đặt sau đường hầm có https.
-Màn hình quán in bằng hộp in của trình duyệt. Muốn in thẳng không hỏi thì mở Chrome với `--kiosk-printing` và chọn sẵn máy in bill. Quán tự xem tiền về rồi bấm xác nhận, máy chưa tự nối với ngân hàng.
+Màn hình quán in bằng hộp in của trình duyệt. Muốn in thẳng không hỏi thì mở Chrome với `--kiosk-printing` và chọn sẵn máy in bill. Chưa nối phần dưới thì quán tự xem tiền về rồi bấm xác nhận.
+
+## Tự báo khi tiền về
+1. Máy chủ phải có địa chỉ https (xem phần tên miền ở dưới).
+2. Mở tài khoản SePay, nối tài khoản ngân hàng của shop. Xem ngân hàng được nối và giá trên trang của họ.
+3. Trong trang chủ shop, vào Quầy tại quán, mở "Tự báo khi tiền về", chép địa chỉ và khoá.
+4. Ở SePay tạo webhook: dán địa chỉ, chọn chỉ tiền vào, kiểu xác thực API Key, dán khoá.
+5. Chuyển thử 2.000đ cho một đơn thật rồi xem phiếu có tự đổi không.
+
+Mỗi đơn có mã `CHOT` và 8 ký tự trong nội dung chuyển khoản. Đủ tiền thì phiếu tự thành đã trả. Thiếu thì báo còn thiếu bao nhiêu. Không khớp đơn nào thì hiện riêng để chủ shop xem. Mỗi giao dịch chỉ tính một lần. Máy chủ không giữ số dư tài khoản.
+
+## Mỗi shop một web riêng
+Cần một tên miền, ví dụ `chot.vn`, và một máy có địa chỉ IP công khai.
+
+1. Ở nơi mua tên miền, trỏ `@` và `*` (loại A) về IP của máy.
+2. Chạy `MIEN=chot.vn MO_SHOP=1 SAU_CADDY=1 node may.mjs`. Bỏ `MO_SHOP=1` nếu chưa muốn ai cũng tự mở shop được.
+3. Cài Caddy để có https cho cả tên miền phụ lẫn tên miền riêng của từng shop. Tệp `Caddyfile`:
+
+```
+{
+	on_demand_tls {
+		ask http://127.0.0.1:8080/hoi-mien
+	}
+}
+https:// {
+	tls {
+		on_demand
+	}
+	reverse_proxy 127.0.0.1:8080
+}
+```
+
+- `chot.vn`: danh sách shop và chỗ mở shop. Mỗi người mở tối đa 3 shop một ngày.
+- `ten-shop.chot.vn`: web của shop. Chủ shop vào bằng `ten-shop.chot.vn/?chu=1` và khoá nhận lúc mở shop. Mất khoá thì xem trong `shop/ten-shop.json`.
+- Tên miền riêng: chủ shop điền ở mục Web shop rồi trỏ DNS theo hướng dẫn hiện ra.
+
+Nhớ sao lưu cả thư mục `shop/`: hàng, ảnh và đơn đều nằm trong đó. Chỉ dùng `SAU_CADDY=1` khi thật sự đứng sau Caddy.
+Người bán chịu trách nhiệm về hàng mình bán. Trước khi mở cho người lạ tự mở shop, hãy hỏi cơ quan quản lý về thủ tục cho sàn thương mại điện tử.
