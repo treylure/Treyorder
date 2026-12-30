@@ -2,37 +2,34 @@
 
 Dành cho Mac mini M4 16 GB. Tất cả agent dùng chung một model, mã lo phần chắc chắn nên model làm rất ít.
 
-## Vì sao một máy gánh được nhiều shop
-1. Hỏi giá, phí giao, đổi trả, chất liệu: mã trả lời ngay, không gọi model.
-2. Phối đồ, bày phòng, đồ cho bé: mã dựng sẵn vài bộ vừa tiền, model chỉ chọn một bộ và viết một câu.
-3. Câu đã hỏi rồi thì lấy lại câu trả lời cũ. Mỗi shop nhớ riêng.
-4. Khách luôn được trả lời trước. Việc của chủ shop và quản lý chạy khi rảnh. Các shop chia lượt đều nhau.
-5. Máy quá bận hoặc model hỏng: chuyển sang Claude nếu bật, không thì mã tự chọn món.
+## Vì sao máy yếu vẫn chạy mượt
+1. Mã lo phần chắc chắn: hiểu số tiền, tìm món, ghép bộ, tính tiền, viết câu trả lời từ thông tin thật của món. Phần này nằm ở `../chot/nao.js`, trang và máy chủ dùng chung.
+2. Model chỉ chọn **một chữ cái**, ví dụ "món C", và cho biết nó chắc bao nhiêu. Không chắc thì agent đưa vài món gần nhất và hỏi lại, không đoán bừa.
+3. Danh sách món của từng shop được đọc sẵn lúc máy rảnh, khách hỏi thì chỉ đọc thêm câu của khách.
+4. Mỗi lần khởi động, model phải làm một bài thi nhỏ có đáp án. Trượt phần nào thì phần đó để mã làm.
+5. Câu đã hỏi rồi thì lấy lại câu trả lời cũ. Khách luôn được trả lời trước chủ shop.
+6. Model tắt, bận hay hỏng thì agent vẫn trả lời bằng mã. Bật `DU_PHONG=claude` thì nhờ Claude trước.
 
-## Số đo ngày 2026-12-29
-Đo thật, một câu phối đồ:
+Món mới thêm là agent dùng được ngay, không phải dạy lại. Điều quan trọng nhất là **mô tả món**: một hai câu nói món dùng vào việc gì, hợp với ai. Món không có mô tả thì agent chỉ tìm được theo tên.
 
-| | Cách cũ | Bộ máy này |
-|---|---|---|
-| Token gửi vào | 3.435 | 287 |
-| Token viết ra | khoảng 200 | 50 |
+## Số đo ngày 2026-12-30
+Đo thật với `Qwen3.5-4B` bản Q4_K_M trên máy 4 nhân, không có card đồ hoạ. Mỗi câu có đáp án ghi trước:
 
-Giả lập (`node do-tai.mjs`), dùng số đo chậm nhất tìm được trên mạng cho Mac mini M4 16 GB (đọc 229, viết 21 token mỗi giây):
-
-| Tải mỗi giờ | Cách cũ, 95% khách chờ dưới | Bộ máy này, 95% khách chờ dưới | Máy bận |
+| | Cách cũ, 4B | Cách mới, không model | Cách mới, 4B |
 |---|---|---|---|
-| 1 shop, 20 khách mỗi shop | 47 giây | 4 giây | 4% |
-| 4 shop, 20 khách mỗi shop | 38 phút | 7 giây | 17% |
-| 4 shop, 60 khách mỗi shop | chưa tính | 6 giây | 33% |
-| 8 shop, 40 khách mỗi shop | chưa tính | 9 giây | 52% |
+| 6 shop dùng lúc viết mã, 44 câu | chưa đo | 43 đúng | 44 đúng, 0,4 giây |
+| 5 shop lạ, 41 câu | chưa đo | 25 đúng | 34 đúng, 0,4 giây |
+| Tiệm sách 28 món, lạ hoàn toàn, 16 câu | 9 đúng, 16 giây | 7 đúng | 13 đúng, 1,2 giây |
 
-Giả định: mỗi khách hỏi 3 câu, 35% là câu hỏi thông tin. Câu giả lập hay trùng nhau hơn ngoài đời, nên máy thật sẽ bận hơn một chút. **Chưa đo trên Mac thật.** Việc dựng video và nhìn ảnh không nằm trong số này.
+"Đúng" là món đầu tiên agent đưa ra nằm trong đáp án. Shop trên 16 món phải chọn kệ trước rồi mới chọn món nên chậm hơn và sai nhiều hơn. Câu bóng gió vẫn có lúc sai.
 
-Chất lượng: `Qwen3.5-9B` bản Q4_K_M trả lời 12 câu thử, 12 câu đúng luật (đúng món, vừa tiền, đúng tuổi). Lời văn ổn nhưng kém Claude. Bản 4B xưng hô lẫn lộn nên không khuyên dùng.
+Mức thấp nhất nên dùng là **bản 4B**. Bản 2B nhanh hơn nhưng sai nhiều hơn, bản 0.8B thi trượt nên máy tự bỏ qua. Bản 9B viết câu mở bài hay hơn, còn chọn món thì 4B là đủ.
+
+Giả lập tải (`node do-tai.mjs`, lấy tốc độ đọc 229 và viết 21 token mỗi giây): 4 shop, mỗi shop 60 khách một giờ, 95% khách chờ dưới 1 giây, máy bận khoảng 4%. Giả lập này coi như danh sách món của mọi shop đều còn nhớ sẵn. **Chưa đo trên Mac thật.** Dựng video và nhìn ảnh không nằm trong số này.
 
 ## Cài trên Mac
 1. Cài Ollama từ ollama.com và Node 20 trở lên từ nodejs.org.
-2. Tải model: `ollama pull qwen3.5:9b`. Tên này lấy theo cách đặt tên của Ollama, nếu báo không có thì xem lại trên ollama.com/library.
+2. Tải model: `ollama pull qwen3.5:4b`. Tên này lấy theo cách đặt tên của Ollama, nếu báo không có thì xem lại trên ollama.com/library.
 3. Trong thư mục này, tạo `shop/ten-shop.json` cho từng shop:
 ```json
 {"id":"ten-shop","khoa":"mật khẩu riêng từ 16 ký tự","trang":["https://trang-cua-shop.vn"],
@@ -40,17 +37,18 @@ Chất lượng: `Qwen3.5-9B` bản Q4_K_M trả lời 12 câu thử, 12 câu đ
  "hang":[{"id":"ao","ten":"Áo thun trắng","gia":159000,"loai":"Quần áo","size":["S","M","L"],"mo":"Áo thun trơn.","tt":["Cotton 100%"]}],
  "ton":{"ao":12},"don":[]}
 ```
-4. Thử chất lượng: `node thu-chat-luong.mjs`. Đọc 12 câu trả lời rồi hãy mở cho khách.
+4. Thử chất lượng: `node thu-chat-luong.mjs`. Xem điểm bài thi và đọc 12 câu trả lời rồi hãy mở cho khách.
 5. Chạy: `node may.mjs`. Mặc định cổng 8080, chỉ mở trong máy. Muốn khách bên ngoài dùng thì cần đường hầm HTTPS, ví dụ Cloudflare Tunnel, kèm `SAU_DUONG_HAM=1`.
 
 ## Đường gọi
-- `POST /ten-shop/hoi` `{"cau":"Phối đồ đi biển, có 1 triệu"}`: khách hỏi. Mỗi người tối đa 20 câu mỗi phút.
+- `POST /ten-shop/hoi` `{"cau":"Phối đồ đi biển, có 1 triệu"}`: khách hỏi. Gửi kèm `phieu`, `truoc`, `da` (món đang hiện) thì khách nói "bộ khác", "rẻ hơn", "lấy cả bộ" là hiểu. Mỗi người tối đa 20 câu mỗi phút.
 - `POST /ten-shop/quan-ly`: việc quản lý soạn sẵn. Cần đầu mục `x-khoa`.
-- `POST /ten-shop/agent` `{"agent":"bai","mon":"ao"}`: gian, bai, video, mkt, qc, bt. Cần `x-khoa`.
+- `POST /ten-shop/agent` `{"agent":"bai","mon":"ao"}`: gian, bai, video, mkt, qc, bt, và `hieu` để đọc ý tin nhắn của chủ shop. Cần `x-khoa`.
 - `POST /ten-shop/so-lieu`: bao nhiêu câu do mã, trí nhớ, model trả lời. Cần `x-khoa`.
 
 ## Đổi model
-- `AI_MODEL=tên` đổi model Ollama. Máy chủ khác theo kiểu OpenAI: `AI_KIEU=openai AI_URL=http://127.0.0.1:1234/v1 AI_MODEL=tên`.
+- `AI_MODEL=tên` đổi model Ollama. Mặc định là `qwen3.5:4b`. Máy chủ khác theo kiểu OpenAI: `AI_KIEU=openai AI_URL=http://127.0.0.1:1234/v1 AI_MODEL=tên`.
+- Nhiều shop chung một máy thì nên dùng `llama-server` của llama.cpp, vì nó nhớ sẵn được danh sách món của nhiều shop cùng lúc: `llama-server -m qwen3.5-4b-q4_k_m.gguf --port 8081 -c 16384 -np 4 --cache-ram 4096`, rồi `AI_KIEU=openai AI_URL=http://127.0.0.1:8081/v1 node may.mjs`. Ollama dễ cài hơn nhưng đổi shop liên tục thì có thể phải đọc lại danh sách, khách chờ thêm vài giây. Hai cách này chưa chạy thử trên Mac.
 - `DU_PHONG=claude` để Claude Haiku đỡ khi máy quá bận: `npm i @anthropic-ai/sdk`, đặt khoá API trong biến môi trường, không ghi vào tệp. `TRAN_NGAY=300` là số lần tối đa mỗi shop mỗi ngày. Bật thì câu hỏi của khách sẽ được gửi sang Anthropic, cần báo cho khách. Phần này chưa chạy thử với khoá thật.
 
 ## Chưa có

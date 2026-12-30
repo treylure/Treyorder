@@ -16,6 +16,7 @@ function tuyChon(cau,s,hang){const c=cau.normalize('NFC'),cho_=s.search(/ cho (?
  return k===z?{viec:'size',mon:o,ds:tachSize(ten)}:{viec:'pl',mon:o,nhom:NHOM[m0[1]],ds:tachPl(ten)}}
 function doc(cau,hang,anh=0){const s=T(cau),m=mon(cau,hang),g=tien(s),pt=s.match(/(\d{1,2})\s*(?:%|phan tram)/),r={mon:m,chu:cau},v=(viec,x={})=>({...r,viec,...x})
  if(co(s,'(doi|dat|sua|thay) (lai )?ten')&&!co(s,'ten (shop|quan|tiem|cua hang|web|mien)')){const i=s.search(/ thanh | la /),t=i<0?cau:cau.normalize('NFC').slice(0,i);return{...v('tenmon',{gt:i<0?'':sauTu(cau,'ten')}),mon:mon(t,hang)}}
+ {const c=cau.normalize('NFC'),i=c.search(/(^|\s)(thêm |sửa |ghi |đổi )?(lại )?mô tả(?=[\s:]|$)/i);if(i>=0&&!/viết/i.test(c.slice(0,i))){const k=c.indexOf(':');return{...v('mota',{gt:k>=0?c.slice(k+1).trim():''}),mon:mon(k>=0?c.slice(0,k):c,hang)}}}
  const tc=tuyChon(cau,s,hang);if(tc&&(tc.mon.length||!anh))return{...r,...tc}
  if(co(s,'(go|xoa|bo|don) (het |tat ca |sach )?(cac |may )?(hang|mon|san pham|do) mau'))return v('gomau')
  if(co(s,'logo')&&!co(s,'gan logo|them logo vao|chen logo|dong logo')&&(anh||co(s,'doi logo|dat logo|thay logo|lam logo|logo moi')))return v('logo')

@@ -1,21 +1,32 @@
-/* Ghép lại: mã trả lời trước, rồi trí nhớ, rồi model local, tràn thì sang dự phòng, cuối cùng mã tự chọn. */
-import*as N from './nao.mjs';import{HangDoi}from './hang-doi.mjs'
+/* Ghép lại: mã trả lời trước, rồi trí nhớ, rồi model chọn một chữ cái. Model yếu, bận hay hỏng thì mã vẫn trả lời. */
+import*as N from './nao.mjs';import{HangDoi}from'./hang-doi.mjs'
+const chuan=n=>n>=.8?1:n>=.6?.5:0
 export class TrungTam{
- constructor({ai,duPhong=null,luong=1,choToiDa,tranNgay=300}={}){Object.assign(this,{ai,duPhong,tranNgay,hd:new HangDoi({luong,choToiDa}),shop:new Map,nho:new Map,bay:new Map,tk:{ma:0,nho:0,local:0,duphong:0,tuchon:0,vao:0,ra:0},dp:{ngay:'',n:new Map}})}
+ constructor({ai,duPhong=null,luong=1,choToiDa=8000,tranNgay=300}={}){Object.assign(this,{ai,duPhong,tranNgay,hd:new HangDoi({luong,choToiDa}),shop:new Map,nho:new Map,bay:new Map,nen:new Map,tk:{ma:0,nho:0,local:0,duphong:0,tuchon:0,vao:0,ra:0},dp:{ngay:'',n:new Map},nang:{mon:1,chu:1,viet:false,ms:600,msViet:9999}})}
  themShop(s){this.shop.set(s.id,{don:[],hoi:[],ton:{},duyet:[],...s,ban:1})}
- doiHang(id,hang){const s=this.shop.get(id);s.hang=hang;s.ban++}
+ doiHang(id,hang){const s=this.shop.get(id);s.hang=hang;s.ban++;this.am(id)}
  dem(k,o){this.tk[k]++;if(o?.vao){this.tk.vao+=o.vao;this.tk.ra+=o.ra}}
- async model(shop,uu,p){const u=700+p.hoi.length*2+p.max*30;try{const o=await this.hd.them(shop,uu,()=>this.ai.goi(p),u);this.dem('local',o);return o.r}catch(e){
+ /* cho model thi trước khi nhận việc: làm được bao nhiêu thì tin bấy nhiêu */
+ async thi(){const D=N.DETHI,p=N.deMon(D.shop,D.shop.hang),g=[],hoc=async(p,ds,dung)=>{let d=0;const nen=(await this.ai.chon({...p,hoi:p.nen})).lp;this.nen.set(p.he,nen);for(const[c,k]of ds){const t=Date.now(),{lp}=await this.ai.chon({...p,hoi:c});g.push(Date.now()-t);const z=lp.map((v,i)=>v-.3*nen[i]);if(dung(z.indexOf(Math.max(...z)),k))d++}return d/ds.length}
+  try{const m=await hoc(p,D.cau,(i,k)=>i===k),c=await hoc(N.deChu,D.chu,(i,k)=>N.CHUVIEC[i][0]===k);g.sort((a,b)=>a-b);Object.assign(this.nang,{mon:chuan(m),chu:chuan(c),ms:g[g.length>>1],diem:[m,c]})}catch(e){Object.assign(this.nang,{mon:0,chu:0,loi:e.message})}
+  if(this.nang.mon)try{const t=Date.now();let d=0;for(const h of D.shop.hang.slice(0,3))if(await this.cau1(D.shop,h,x=>this.ai.goi(x)))d++;Object.assign(this.nang,{msViet:(Date.now()-t)/3|0,viet:d===3})}catch{}
+  return this.nang}
+ /* đọc sẵn kệ hàng lúc rảnh để khách đầu tiên không phải chờ */
+ async am(id){const s=this.shop.get(id);if(!s||!this.nang.mon||!this.ai.chon)return;const k=N.chiaNgan(s),de=s.hang.length<=16?[N.deMon(s,s.hang)]:k.length<=16?[N.deNgan(s,k),...k.map(n=>N.deMon(s,n.ds))]:[];for(const p of de.slice(0,20))if(p.chu.length>1&&!this.nen.has(p.he))try{const lp=(await this.hd.them(id,2,()=>this.ai.chon({...p,hoi:p.nen}),this.nang.ms*4)).lp;this.nen.set(p.he,lp);if(this.nen.size>2000)this.nen.delete(this.nen.keys().next().value)}catch{return}}
+ async model(shop,uu,viec,p){const u=viec==='chon'?this.nang.ms:700+p.hoi.length*2+p.max*30;try{const o=await this.hd.them(shop,uu,()=>this.ai[viec](p),u);this.dem('local',o);return o}catch(e){
   const ng=new Date().toISOString().slice(0,10);if(this.dp.ngay!==ng)this.dp={ngay:ng,n:new Map};const n=this.dp.n.get(shop)||0
-  if(uu<2&&this.duPhong&&n<this.tranNgay){this.dp.n.set(shop,n+1);const o=await this.duPhong.goi(p);this.dem('duphong',o);return o.r}throw e}}
- /* khách hỏi */
- async hoi(id,cau,phieu={},truoc=''){const s=this.shop.get(id);if(!s)throw Error('không có shop');const b=!phieu.viec&&!truoc&&N.bangMa(s,cau);if(b){this.dem('ma');if(b.hoiChu&&!s.hoi.includes(b.hoiChu))s.hoi.push(b.hoiChu);delete b.hoiChu;return{...b,nguon:'mã'}}
-  const x=N.hieu(cau,phieu),k=JSON.stringify([id,s.ban,N.gon(cau),phieu,truoc]);if(this.nho.has(k)){this.dem('nho');return{...this.nho.get(k),nguon:'nhớ'}}
+  if(uu<2&&this.duPhong&&n<this.tranNgay){this.dp.n.set(shop,n+1);const o=await this.duPhong[viec](p);this.dem('duphong',o);return o}throw e}}
+ async chon(id,p,cau,uu=0){return(await this.model(id,uu,'chon',{...p,hoi:cau.slice(0,300)})).lp}
+ /* khách hỏi. da: các món đang hiện trước mặt khách, truoc: câu tìm món trước đó */
+ async hoi(id,cau,phieu={},truoc='',da=[]){const s=this.shop.get(id);if(!s)throw Error('không có shop');const dinh=N.viecNgay(cau,da)&&[da,truoc],k=JSON.stringify([id,s.ban,N.gon(cau),phieu,dinh]);if(this.nho.has(k)){this.dem('nho');return{...this.nho.get(k),nguon:'nhớ'}}
   if(this.bay.has(k)){this.dem('nho');return{...await this.bay.get(k),nguon:'nhớ'}}
-  const viec=this.nghi(s,cau,x,truoc).then(r=>{if(r.nguon==='model'){this.nho.set(k,r);if(this.nho.size>5000)this.nho.delete(this.nho.keys().next().value)}return r}).finally(()=>this.bay.delete(k));this.bay.set(k,viec);return viec}
- async nghi(s,cau,x,truoc){const ds=N.loc(s,cau,x);if(ds.length<2){this.dem('ma');return{...N.tuChon(s,cau,x,ds),nguon:'mã'}}
-  const p=N.soan(s,cau,x,ds,truoc);try{const r=await this.model(s.id,0,p);const c=(p.chon(r)||[]).filter(Boolean);if(!c.length)throw Error('model không chọn món');return{...N.soat(s,cau,x,ds,c,r.noi),nguon:'model'}}catch(e){this.dem('tuchon');return{...N.tuChon(s,cau,x,ds),nguon:'mã tự chọn'}}}
+  const m=this.nang.mon?{tin:this.nang.mon,nen:p=>this.nen.get(p.he),chon:(p,c)=>this.chon(id,p,c)}:null
+  const viec=N.traLoi(s,cau,{phieu,truoc,da,m}).then(r=>{if(r.hoiChu&&!s.hoi.includes(r.hoiChu)&&s.hoi.length<200)s.hoi.push(r.hoiChu);delete r.hoiChu;if(r.nguon!=='model')this.dem(r.nguon==='mã'?'ma':'tuchon');else{this.nho.set(k,r);if(this.nho.size>5000)this.nho.delete(this.nho.keys().next().value)}return r}).finally(()=>this.bay.delete(k));this.bay.set(k,viec);return viec}
+ /* một câu mở bài. Chỉ model thi đậu phần viết mới được làm, viết xong vẫn phải qua cửa soát của mã. */
+ async cau1(s,h,goi){const o=await goi({he:'Viết tiếng Việt tự nhiên. Chỉ dùng điều có trong thông tin.',hoi:`Viết một câu hỏi mở đầu bài bán hàng, dưới 14 từ, gọi khách là bạn, gợi lúc cần đến món này.\nMón: ${h.ten}. ${h.mo}`,mau:{type:'object',properties:{cau:{type:'string'}},required:['cau'],additionalProperties:false},max:60});return N.cauOk(o.r.cau,[h.ten,h.mo,...h.tt].join(' '))}
  /* chủ shop giao việc */
- async lam(id,agent,v={},uu=1){const s=this.shop.get(id);if(agent==='bt')return{loi:N.baoTri(s)};if(!N.CHU[agent])throw Error('không có agent '+agent);const mon=s.hang.find(h=>h.id===v.mon)||s.hang[0];return this.model(id,uu,N.CHU[agent](s,{...v,mon}))}
+ async lam(id,agent,v={},uu=1){const s=this.shop.get(id),mon=s.hang.find(h=>h.id===v.mon)||s.hang[0];if(agent==='bt')return{loi:N.baoTri(s)}
+  if(agent==='hieu'){if(!this.nang.chu)return{viec:'',goi:[]};const p=N.deChu,lp=await this.chon(id,p,String(v.chu||''),uu),nen=this.nen.get(p.he),r=N.tron(N.CHUVIEC,new Map,lp,nen,1);return{viec:r[0].p>=(this.nang.chu<1?.6:.45)?r[0].h[0]:'',goi:r.filter(y=>y.h[0]!=='khac').slice(0,3).map(y=>y.h[0])}}
+  if(!['gian','bai','video','mkt','qc'].includes(agent))throw Error('không có agent '+agent);if(!mon&&agent!=='gian')throw Error('shop chưa có món');let cau='';if(this.nang.viet&&['bai','video','qc'].includes(agent))try{cau=await this.cau1(s,mon,async p=>this.model(id,uu,'goi',p))}catch{}return N.viet(agent,s,mon,{cau})}
  /* quản lý chạy nền: chỉ soạn, không tự gửi hay tự đổi giá */
- async quanLy(id){const s=this.shop.get(id),o=N.viecCanLam(s);for(const v of o.filter(v=>v.loai==='cham').slice(0,3))try{v.nhap=(await this.lam(id,'bai',{mon:v.mon},2)).bai}catch{}s.duyet=o;return o}}
+ async quanLy(id){const s=this.shop.get(id),o=N.viecCanLam(s);for(const v of o.filter(v=>v.loai==='cham').slice(0,3))try{v.nhap=(await this.lam(id,'bai',{mon:v.mon},2)).bai[0].chu}catch{}s.duyet=o;return o}}
