@@ -1,5 +1,5 @@
 /* Hàng mẫu. Giá và thông số là ví dụ. Ảnh: Unsplash (Unsplash License). */
-window.SHOP={ten:'Tiệm Mẫu',phi:30000,mien:500000,luat:'Giao 2 đến 4 ngày. Phí giao 30.000đ, đơn từ 500.000đ được miễn phí giao. Đồ uống giao trong ngày, nội thành. Trả tiền khi nhận hàng. Đổi trong 7 ngày nếu còn nguyên.'}
+window.SHOP={ten:'Chốt',phi:30000,mien:500000,luat:'Giao 2 đến 4 ngày. Phí giao 30.000đ, đơn từ 500.000đ được miễn phí giao. Đồ uống giao trong ngày, nội thành. Trả tiền khi nhận hàng. Đổi trong 7 ngày nếu còn nguyên.'}
 window.HANG=[
 {id:'khoac',goi:['áo khoác','bomber'],ten:'Áo khoác bomber cam đất',gia:489000,loai:'Quần áo',size:['S','M','L'],mo:'Áo khoác mỏng, cổ bo, khoá kéo trước. Hợp trời se lạnh, đi chơi hay đi học.',tt:['Vải dù mỏng, có lót','Size S, M, L','Hai túi hông, một túi tay áo']},
 {id:'balo',goi:['balo'],ten:'Balo vải xanh than',gia:420000,loai:'Phụ kiện',mo:'Balo dáng đứng, ngăn chính rộng và một ngăn trước. Hợp đi học, đi làm.',tt:['Đựng vừa laptop 15 inch','Cao 44cm, rộng 30cm','Vải chống thấm mưa nhỏ']},

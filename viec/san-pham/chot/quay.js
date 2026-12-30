@@ -63,7 +63,7 @@ async function nhanDon(d){const mon=d.hang.map(m=>({id:m.id,ten:M(m.id).ten,size
 /* ---------- có việc mới thì vẽ lại, kêu một tiếng ---------- */
 const viecMoi=()=>DON.soViec()+moi().length+xin().filter(l=>!l[0].yc.in).length;let truoc=0,ac=null,hoan=false
 const keu=()=>{try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch{}}
-const dangGo=()=>{const e=document.activeElement;return e&&e.closest('#tram')&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)}
+const dangGo=()=>{const e=document.activeElement;return e&&e.closest('#viec')&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)}
 /* tiền tự về thì kêu và đọc số tiền, nếu máy có giọng tiếng Việt */
 const daThay=new Set;let lan1=true;function ngheTien(){const l=P().filter(p=>p.tu_dong&&!daThay.has(p.id));for(const p of l)daThay.add(p.id);if(lan1){lan1=false;return}if(!l.length||$('tram').hidden)return;for(const p of l)soDon(p,p.bill,p.cach,p.tra);keu();try{const g=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang));if(g){const u=new SpeechSynthesisUtterance(`Đã nhận ${l.reduce((a,p)=>a+tong(p),0)} đồng. ${noi(l[0])}`);u.voice=g;u.lang=g.lang;speechSynthesis.speak(u)}}catch{}}
 addEventListener('DOMContentLoaded',()=>KENH.san.then(ngheTien));KENH.khi(()=>{if(!window.WEB)return;ngheTien();const n=viecMoi(),mo=!$('tram').hidden;if(mo&&n>truoc)keu();truoc=n;CH.veDau();if(!mo)return;if(dangGo())hoan=true;else ve_()})
