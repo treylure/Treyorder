@@ -26,7 +26,7 @@ function doc(cau,hang,cho=''){let s=tron(cau),r={mon:[],mo:[],ban:0,nhan:''};con
  else if(/(xong|co|duoc|ra) chua|(toi|den) dau roi|bao lau nua|sao lau/.test(s)&&!co)r.y='hoidon';else if(/(?<![a-z])(huy|bo)\s*(don|mon|het|phieu)?(?![a-z])/.test(s)&&/huy|thoi/.test(s)&&!co)r.y='huy'
  else if(co&&!hoi&&(ra||r.ban||r.nhan||vt.some(v=>v.sl)||r.mon.some(m=>m.size||m.ghi)||s.trim().length<=vt.reduce((a,v)=>a+v.n,0)+6))r.y='goi';else r.y=''
  return r}
-const gia=(h,z)=>h.gia+(h.ly?.[z]||0)
+const gia=(h,z,pl)=>(h.pl?.ds.find(x=>x.ten===pl)?.gia||h.gia)+(h.ly?.[z]||0)
 /* ---------- mã chuyển khoản theo chuẩn VietQR của Napas ---------- */
 const NH={970436:'Vietcombank',970415:'VietinBank',970418:'BIDV',970405:'Agribank',970407:'Techcombank',970422:'MB Bank',970416:'ACB',970432:'VPBank',970423:'TPBank',970403:'Sacombank',970437:'HDBank',970441:'VIB',970443:'SHB',970448:'OCB',970426:'MSB',970440:'SeABank',970431:'Eximbank',970449:'LPBank'}
 const o=(k,v)=>k+String(v.length).padStart(2,'0')+v

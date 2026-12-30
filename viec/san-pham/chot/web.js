@@ -1,11 +1,11 @@
 /* Web shop riêng của từng chủ: tên, logo, màu, tên miền phụ, tên miền riêng. Lưu lên máy chủ nếu có, không thì cất trong trình duyệt. */
 {const{$,esc,src}=CH,S=()=>CH.S,KS='chot-shop',MC=window.MAYCHU;let tin='',loi='',nh={},dang=0,cu='',co=!!MC
 const khongDau=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)
-const dau=()=>JSON.stringify([S().hang,S().ten,S().mau,S().logo,S().cau]),gia=()=>({ten:nh.ten??S().ten,cau:nh.cau??S().cau??'',mau:nh.mau??S().mau??'#0d5a44',sub:nh.sub??S().sub??khongDau(nh.ten??S().ten),ten_mien:nh.ten_mien??S().ten_mien??''})
+const dau=()=>JSON.stringify([S().hang,S().ten,S().mau,S().logo,S().cau,MC?0:S().ton]),gia=()=>({ten:nh.ten??S().ten,cau:nh.cau??S().cau??'',mau:nh.mau??S().mau??'#0d5a44',sub:nh.sub??S().sub??khongDau(nh.ten??S().ten),ten_mien:nh.ten_mien??S().ten_mien??''})
 /* Trang nền tảng chỉ để mua. Shop riêng nằm ở kho khác, chỉ có sau khi mở shop. S.tai: 'san' hoặc 'shop' */
 const donGio=()=>{const s=S();for(const i of Object.keys(s.gio))if(!CH.M(i))delete s.gio[i];Object.assign(s,{chon:[],loai:'',bo:null,phong:null,nguoi:null,tv:null})}
-function san(){if(MC)return;const l=nap(),h=l?.hang||[];Object.assign(S(),{tai:'san',ten:SHOP.ten,cau:'',mau:'',logo:'',sub:'',ten_mien:'',rieng:false,hang:[...h,...HANG.filter(x=>!h.some(y=>y.id===x.id))]});donGio()}
-function shop(){if(MC||S().tai==='shop')return;const l=nap();if(!l)return;Object.assign(S(),{cau:'',mau:'',logo:'',sub:'',ten_mien:''},l,{tai:'shop'});co=true;donGio();cu=dau()}
+function san(){if(MC)return;const l=nap(),h=l?.hang||[];Object.assign(S(),{tai:'san',ten:SHOP.ten,cau:'',mau:'',logo:'',sub:'',ten_mien:'',rieng:false,ton:l?.ton||{},hang:[...h,...HANG.filter(x=>!h.some(y=>y.id===x.id))]});donGio()}
+function shop(){if(MC||S().tai==='shop')return;const l=nap();if(!l)return;Object.assign(S(),{cau:'',mau:'',logo:'',sub:'',ten_mien:'',ton:{}},l,{tai:'shop'});co=true;donGio();cu=dau()}
 const coShop=()=>MC?!!KENH.khoa():!!nap()
 function moShop(){const d=$('moshop');d.innerHTML=`<form class="ngan doc"><div class="tua"><h2>Mở shop</h2><button type="button" class="phu" data-dong>Đóng</button></div><label>Tên shop<input name="ten" required minlength="2" maxlength="30" autocomplete="off"></label><label>Shop bán gì<input name="cau" maxlength="120" placeholder="Ví dụ: cà phê và bánh ngọt" autocomplete="off"></label><label class="tich"><input type="checkbox" name="mau" checked><span>Bày sẵn hàng mẫu để tôi thử trước</span></label><p class="loi" id="loims" role="alert"></p><button>Mở shop</button></form>`;d.showModal()}
 document.addEventListener('submit',e=>{if(e.target.closest('#moshop')){e.preventDefault();const x=Object.fromEntries(new FormData(e.target)),ten=x.ten.trim();if(ten.length<2)return;try{localStorage.setItem(KS,JSON.stringify({ten,cau:x.cau.trim(),mau:'',logo:'',sub:khongDau(ten).padEnd(3,'0'),ten_mien:'',hang:x.mau?structuredClone(HANG):[],rieng:!x.mau}))}catch{$('loims').textContent='Trình duyệt này không cho lưu shop. Tắt chế độ ẩn danh rồi thử lại.';return}$('moshop').close();CHU.vao()}})
@@ -13,10 +13,12 @@ document.addEventListener('submit',e=>{if(e.target.closest('#moshop')){e.prevent
 const hoiMo=t=>!MC&&/(?<![a-z])(mo|tao|lap|dang ky)\s+(mot |1 |cai )?(shop|gian hang|cua hang|tiem|quan)|(muon|dang ky) ban hang/.test(GM.tron(t))
 addEventListener('storage',e=>{if(e.key===KS&&S().tai==='san'){san();CH.veHet()}})
 const nap=()=>{if(MC)return null;try{return JSON.parse(localStorage.getItem(KS))}catch{return null}}
+/* khách đặt thì bớt số còn, khách huỷ thì cộng lại. Máy chủ chưa giữ số còn. */
+function truTon(mon,dau_){const s=S();for(const m of mon)if(s.ton[m.id]>=0)s.ton[m.id]=Math.max(0,s.ton[m.id]+dau_*m.sl);if(!MC){const l=nap();if(l)try{localStorage.setItem(KS,JSON.stringify({...l,ton:Object.fromEntries(Object.entries(s.ton).filter(([i])=>l.hang.some(h=>h.id===i)))}))}catch{}}}
 const blobCua=async u=>{const[h,b]=u.split(','),t=atob(b);return new Blob([Uint8Array.from(t,c=>c.charCodeAt(0))],{type:h.match(/data:([^;]+)/)[1]})},len=async u=>u?.startsWith('data:')?(await KENH.goi('anh',await blobCua(u))).anh:u
 /* cất cả shop. Ảnh mới thì đưa lên máy chủ trước. */
-async function luu(){const s=S();if(MC){s.logo=await len(s.logo)||'';for(const h of s.hang)if(h.anh)h.anh=await len(h.anh);await KENH.goi('shop',{ten:s.ten,cau:s.cau||'',mau:s.mau||'',logo:s.logo,ten_mien:s.ten_mien||'',hang:s.hang})}
- else{try{localStorage.setItem(KS,JSON.stringify({ten:s.ten,cau:s.cau,mau:s.mau,logo:s.logo,sub:s.sub,ten_mien:s.ten_mien,hang:s.hang,rieng:s.rieng}))}catch{throw{noi:'Ảnh nhiều quá nên trình duyệt không cất hết được. Bớt vài món có ảnh riêng rồi lưu lại.'}}}co=true;cu=dau()}
+async function luu(){const s=S();if(MC){s.logo=await len(s.logo)||'';for(const h of s.hang){if(h.anh)h.anh=await len(h.anh);for(const x of h.pl?.ds||[])if(x.anh)x.anh=await len(x.anh)}await KENH.goi('shop',{ten:s.ten,cau:s.cau||'',mau:s.mau||'',logo:s.logo,ten_mien:s.ten_mien||'',hang:s.hang})}
+ else{try{localStorage.setItem(KS,JSON.stringify({ten:s.ten,cau:s.cau,mau:s.mau,logo:s.logo,sub:s.sub,ten_mien:s.ten_mien,hang:s.hang,rieng:s.rieng,ton:s.ton}))}catch{throw{noi:'Ảnh nhiều quá nên trình duyệt không cất hết được. Bớt vài món có ảnh riêng rồi lưu lại.'}}}co=true;cu=dau()}
 /* agent hay chủ shop đổi hàng thì tự cất, sau khi shop đã được lưu một lần */
 async function kiem(){if(!MC&&S().tai!=='shop')return;if(!co||dang||MC&&!KENH.khoa()||S().don.some(d=>d.mau)||dau()===cu)return;dang=1;try{await luu();loi=''}catch(e){loi=e?.noi||'Chưa lưu được thay đổi của shop.'}dang=0}
 function ve(){if(MC&&!KENH.khoa())return QUAY.ve();const g=gia(),goc=MC?.mien_goc,d=MC?(goc?`${MC.id}.${goc}`:location.host+MC.goc+'/'):`${g.sub}.ten-mien-cua-ban.vn`
@@ -39,4 +41,4 @@ async function themMon(f){const x=Object.fromEntries(new FormData(f)),gia=doiGia
  const size=x.size.split(/[,;/ ]+/).map(z=>z.trim().toUpperCase().slice(0,8)).filter(Boolean).slice(0,8),s=S();s.hang=[{id:'m'+Date.now().toString(36),ten:x.ten.trim(),gia,loai:x.loai.trim()||'Khác',mo:x.mo.trim(),tt:[],...(size.length?{size}:{}),anh:c.toDataURL('image/jpeg',.84)},...s.hang];s.rieng=true}
 /* agent đổi giúp, dùng chung luật kiểm với nút Lưu */
 async function dat(x){nh={...x};await bam('luu',{},()=>{});const l=loi;nh={};loi=tin='';return l}
-window.WEB={san,shop,coShop,moShop,hoiMo,dat,formMon,themMon,doiGia,blobCua,ve,bam,nap,kiem,datLogo,khongDau,async tepLogo(f){const u=URL.createObjectURL(f);try{await datLogo(u)}finally{URL.revokeObjectURL(u)}},danh(){cu=dau()},set co(v){co=v},baoLoi(t){loi=t}}}
+window.WEB={truTon,san,shop,coShop,moShop,hoiMo,dat,formMon,themMon,doiGia,blobCua,ve,bam,nap,kiem,datLogo,khongDau,async tepLogo(f){const u=URL.createObjectURL(f);try{await datLogo(u)}finally{URL.revokeObjectURL(u)}},danh(){cu=dau()},set co(v){co=v},baoLoi(t){loi=t}}}

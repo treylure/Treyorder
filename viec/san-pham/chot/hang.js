@@ -1,10 +1,10 @@
-/* Hàng mẫu. Giá và thông số là ví dụ. Ảnh: Unsplash (Unsplash License). */
+/* Hàng mẫu. Giá và thông số là ví dụ. Ảnh: Unsplash (Unsplash License), ảnh các màu khác của bình và quần là ảnh gốc đổi màu. */
 window.SHOP={ten:'Chốt',phi:30000,mien:500000,luat:'Giao 2 đến 4 ngày. Phí giao 30.000đ, đơn từ 500.000đ được miễn phí giao. Đồ uống giao trong ngày, nội thành. Trả tiền khi nhận hàng. Đổi trong 7 ngày nếu còn nguyên.'}
 window.HANG=[
 {id:'khoac',goi:['áo khoác','bomber'],ten:'Áo khoác bomber cam đất',gia:489000,loai:'Quần áo',size:['S','M','L'],mo:'Áo khoác mỏng, cổ bo, khoá kéo trước. Hợp trời se lạnh, đi chơi hay đi học.',tt:['Vải dù mỏng, có lót','Size S, M, L','Hai túi hông, một túi tay áo']},
 {id:'balo',goi:['balo'],ten:'Balo vải xanh than',gia:420000,loai:'Phụ kiện',mo:'Balo dáng đứng, ngăn chính rộng và một ngăn trước. Hợp đi học, đi làm.',tt:['Đựng vừa laptop 15 inch','Cao 44cm, rộng 30cm','Vải chống thấm mưa nhỏ']},
 {id:'kinh',goi:['kính'],ten:'Kính mát tròn gọng vàng',gia:260000,loai:'Phụ kiện',mo:'Gọng kim loại mảnh, tròng xanh rêu. Hợp đi biển, đi dạo.',tt:['Tròng chống UV400','Ngang mặt kính 138mm','Kèm hộp cứng']},
-{id:'binh',goi:['bình nước'],ten:'Bình giữ nhiệt xanh rêu',gia:240000,loai:'Đồ nhà',mo:'Bình thon, sơn lì, cầm không trơn. Mang đi học, đi làm, tập thể thao.',tt:['Dung tích 500ml','Ruột inox 304','Giữ lạnh 12 giờ']},
+{id:'binh',goi:['bình nước'],ten:'Bình giữ nhiệt',gia:240000,pl:{ten:'Màu',ds:[{ten:'Xanh rêu',anh:'anh/binh.jpg'},{ten:'Xanh biển',anh:'anh/binh-xanh.jpg'},{ten:'Đỏ gạch',anh:'anh/binh-do.jpg'}]},loai:'Đồ nhà',mo:'Bình thon, sơn lì, cầm không trơn. Mang đi học, đi làm, tập thể thao.',tt:['Dung tích 500ml','Ruột inox 304','Giữ lạnh 12 giờ']},
 {id:'ao',ten:'Áo thun trắng cổ tròn',gia:159000,loai:'Quần áo',size:['S','M','L','XL'],mo:'Áo thun trơn, dễ phối với mọi thứ trong tủ.',tt:['Cotton 100%','Size S, M, L, XL','Giặt máy được']},
 {id:'dong-ho',ten:'Đồng hồ dây trắng mặt đen',gia:690000,loai:'Phụ kiện',mo:'Mặt tròn tối giản, dây trắng. Đeo được cả nam lẫn nữ.',tt:['Mặt 38mm','Dây silicon','Bảo hành máy 12 tháng']},
 {id:'nen',goi:['nến thơm'],tieu:1,ten:'Nến thơm ly thuỷ tinh',gia:185000,loai:'Đồ nhà',mo:'Nến rót trong ly dày, thắp buổi tối cho phòng ấm. Hay được chọn làm quà.',tt:['Mùi gỗ và vani','Cháy khoảng 35 giờ','Có hộp quà']},
@@ -14,7 +14,7 @@ window.HANG=[
 {id:'tui',tieu:1,ten:'Túi xách giấy kraft dày',gia:45000,loai:'Phụ kiện',mo:'Túi vuông có quai, đựng quà hoặc đi chợ.',tt:['Rộng 35cm, cao 38cm','Chịu khoảng 5kg']},
 {id:'chau',cat:1,cao:24,ten:'Sen đá chậu xanh ngọc',gia:120000,loai:'Đồ nhà',mo:'Cây nhỏ để bàn, dễ chăm. Hợp bàn học, bàn làm việc.',tt:['Chậu sứ rộng 9cm','Tưới 1 tuần 1 lần']},
 {id:'quan-kaki',ten:'Quần kaki nâu rêu',gia:329000,loai:'Quần áo',size:['S','M','L','XL'],mo:'Quần dài ống ôm, gấu bo nhẹ. Đi chơi, đi học, đi làm đều được.',tt:['Vải kaki co giãn nhẹ','Size S, M, L, XL','Bốn túi']},
-{id:'quan-hong',ten:'Quần jogger nữ hồng đất',gia:289000,loai:'Quần áo',size:['S','M','L'],mo:'Quần nữ lưng thun, ống suông bo gấu. Nhẹ, dễ vận động.',tt:['Vải mềm, rũ nhẹ','Size S, M, L','Hai túi hông']},
+{id:'quan-hong',ten:'Quần jogger nữ',gia:289000,pl:{ten:'Màu',ds:[{ten:'Hồng đất',anh:'anh/quan-hong.jpg'},{ten:'Xanh da trời',anh:'anh/quan-xanh.jpg'},{ten:'Đen',anh:'anh/quan-den.jpg'}]},loai:'Quần áo',size:['S','M','L'],mo:'Quần nữ lưng thun, ống suông bo gấu. Nhẹ, dễ vận động.',tt:['Vải mềm, rũ nhẹ','Size S, M, L','Hai túi hông']},
 {id:'vay',goi:['váy'],ten:'Váy hoa đỏ thắt eo',gia:459000,loai:'Quần áo',size:['S','M','L'],mo:'Váy nữ cổ chữ V, tay ngắn, đai eo, chân xoè. Hợp đi tiệc, đi biển, chụp ảnh.',tt:['Vải mỏng, có lót','Size S, M, L','Kèm đai eo']},
 {id:'giay-xanh',goi:['giày'],ten:'Giày da lộn xanh ngọc',gia:590000,loai:'Phụ kiện',mo:'Giày thấp, đế gỗ nhẹ, hoạ tiết đục lỗ. Hợp đi tiệc, đi cà phê, không hợp đi cát.',tt:['Da lộn','Size 36 đến 43, shop hỏi size khi gọi xác nhận','Đế cao 2cm']},
 {id:'non',goi:['nón'],ten:'Nón lưỡi trai xám',gia:129000,loai:'Phụ kiện',mo:'Nón vải mềm, che nắng khi đi chơi ngoài trời. Nam nữ đều đội được.',tt:['Vải cotton','Khoá chỉnh phía sau']},

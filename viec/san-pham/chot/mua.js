@@ -1,0 +1,19 @@
+/* Phiếu chọn hàng: ảnh, giá, số còn, màu hay phân loại, size, số lượng. Trên điện thoại kéo lên từ dưới, trên máy tính nằm giữa. */
+{const{$,esc,tien,src,M}=CH,S=()=>CH.S,o=$('chonhang');let C=null
+const anhPl=(h,t)=>h?.pl?.ds.find(x=>x.ten===t)?.anh||src(h),khoa=(id,pl,z)=>pl||z?`${id}~${pl||''}~${z||''}`:id
+const con=h=>S().ton[h.id]>=0?S().ton[h.id]:null,toiDa=h=>Math.min(20,con(h)??20),coChon=h=>!!(h.pl||GM.sizes(h).length)
+const thieu=(h,c)=>[h.pl&&!c.pl&&h.pl.ten.toLowerCase(),GM.sizes(h).length&&!c.size&&'size'].filter(Boolean)
+function ve(){const h=M(C.id),z=GM.sizes(h),t=thieu(h,C),g=GM.gia(h,C.size,C.pl),n=con(h),het=n===0,chua=h.pl&&!C.pl&&h.pl.ds.some(x=>x.gia)||h.ly&&!C.size
+ const nh=o.contains(document.activeElement)?document.activeElement.dataset?.c:'',cu=o.querySelector('.cuon_')?.scrollTop||0
+ o.innerHTML=`<div class="chon_"><header><img src="${esc(anhPl(h,C.pl))}" alt="${esc(h.ten+(C.pl?', '+C.pl:''))}"><div><h2>${esc(h.ten)}</h2><p>${chua?'<span class="nho">Từ </span>':''}<b class="gia">${tien(g)}</b>${h.giacu>g?` <s>${tien(h.giacu)}</s>`:''}</p>${n!==null?`<p class="nho">${het?'Hết hàng':`Còn ${n}`}</p>`:''}</div><button type="button" class="phu" data-dong aria-label="Đóng">Đóng</button></header><div class="cuon_">
+${h.pl?`<section><h3>${esc(h.pl.ten)}${C.pl?`<span>${esc(C.pl)}</span>`:''}</h3><div class="oc" role="group" aria-label="${esc(h.pl.ten)}">${h.pl.ds.map(x=>`<button type="button" class="${x.anh?'coanh':''}" data-c="pl|${esc(x.ten)}" aria-pressed="${C.pl===x.ten}">${x.anh?`<img src="${esc(x.anh)}" alt="">`:''}<span>${esc(x.ten)}</span></button>`).join('')}</div></section>`:''}
+${z.length?`<section><h3>Size${C.size?`<span>${esc(C.size)}</span>`:''}</h3><div class="oc" role="group" aria-label="Size">${z.map(x=>`<button type="button" data-c="size|${esc(x)}" aria-pressed="${C.size===x}"><span>${esc(x)}</span></button>`).join('')}</div>${h.loai==='Quần áo'?'<button type="button" class="chu_" data-chonsize>Chưa biết mặc size nào? Agent xem giúp</button>':''}</section>`:''}
+<section class="sl_"><h3>Số lượng</h3><div class="sl"><button type="button" data-c="sl|-1" aria-label="Bớt một" ${C.sl<2?'disabled':''}>−</button><b aria-live="polite">${C.sl}</b><button type="button" data-c="sl|1" aria-label="Thêm một" ${C.sl>=toiDa(h)?'disabled':''}>+</button></div></section></div>
+<footer>${t.length&&!het?`<p class="nho" role="status">Bạn chọn ${t.join(' và ')} trước nhé.</p>`:het?'':`<div class="dongmon to"><span class="nho">Tiền hàng</span><b class="gia">${tien(g*C.sl)}</b></div>`}<div class="hang"><button type="button" class="phu" data-xongchon="gio" ${t.length||het?'disabled':''}>Thêm vào giỏ</button><button type="button" data-xongchon="mua" ${t.length||het?'disabled':''}>${het?'Hết hàng':'Mua ngay'}</button></div></footer></div>`
+ o.querySelector('.cuon_').scrollTop=cu;if(nh)[...o.querySelectorAll('[data-c]')].find(b=>b.dataset.c===nh&&!b.disabled)?.focus({preventScroll:true})}
+function mo(id,x={}){const h=M(id);if(!h)return;const z=GM.sizes(h);C={id:h.id,pl:h.pl?.ds.some(p=>p.ten===x.pl)?x.pl:h.pl?.ds.length===1?h.pl.ds[0].ten:'',size:z.includes(x.size)?x.size:z.includes(S().size[h.id])?S().size[h.id]:z.length===1?z[0]:'',sl:Math.max(1,Math.min(toiDa(h),x.sl||1))};ve();if(!o.open)o.showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset
+ if(d.c&&C&&b.closest('#chonhang')){const[k,...v]=d.c.split('|'),x=v.join('|');if(k==='sl')C.sl=Math.min(toiDa(M(C.id)),Math.max(1,C.sl+ +x));else C[k]=C[k]===x?'':x;ve()}
+ if('chonsize'in d){o.close();$('xem').close();CH.phieu('do')}
+ if(d.xongchon){const h=M(C.id),k=khoa(C.id,C.pl,C.size);if(d.xongchon==='gio'){CH.them(k,C.sl);b.textContent='Đã thêm vào giỏ';b.disabled=true;setTimeout(()=>o.close(),650)}else{o.close();$('xem').close();CH.muaNgay({[k]:C.sl})}}})
+window.MUA={mo,khoa,anhPl,coChon,ten:m=>[m.pl,m.size].filter(Boolean).join(', ')}}

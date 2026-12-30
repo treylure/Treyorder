@@ -7,8 +7,16 @@ function mon(cau,hang){const c0=cau.normalize('NFC').toLowerCase();if(/[^\x00-\x
 const sauTu=(cau,r)=>{const g=cau.normalize('NFC'),m=T(g).match(new RegExp(`(?:${r})[^:]*?(?:\\bthanh\\b|\\bla\\b|:)\\s*:?\\s*`))||T(g).match(new RegExp(`(?:${r})\\s+`));return m?g.slice(m.index+m[0].length).replace(/^["“']+|["”'.]+$/g,'').trim():''}
 const MAU={'xanh la|xanh ngoc|xanh reu':'#0d5a44','xanh duong|xanh bien|xanh navy|xanh':'#14508c',do:'#b3261e',hong:'#b0306a',tim:'#5b3a96',cam:'#b04a00',vang:'#8a5a00',nau:'#6b4226',den:'#1c1f1e',xam:'#4a5350'}
 const tenMoi=(cau,g)=>{let x=cau.normalize('NFC');if(g)x=x.slice(0,g.i)+' '+x.slice(g.i+g.n);return x.replace(/(?<!\p{L})(đưa|hãy|giùm|up|post|bày|sản phẩm|hàng mới|này lên (?:kệ|shop|web|sàn|chốt)|này lên|này|lên (?:kệ|shop|web|sàn|chốt)|thêm|đăng bán|đăng|bán thêm|tạo|nhập|lên kệ|vào kệ|món mới|món|giá bán|giá|bán|giúp mình|giúp tôi|cho mình|cho tôi|nhé|với|là|vào shop|đồng)(?!\p{L})/giu,' ').replace(/[,.:;"“”]+/g,' ').replace(/\s+/g,' ').trim().replace(/^./,c=>c.toUpperCase()).slice(0,60)}
+/* "đen, xanh 60k và khói" thành danh sách màu, kèm giá riêng nếu có ghi */
+const NHOM={mau:'Màu','phan loai':'Phân loại',mui:'Mùi',vi:'Vị',kieu:'Kiểu','dung tich':'Dung tích'}
+function tachPl(t){return t.normalize('NFC').split(/\s*(?:,|;|\/|\n|(?<!\p{L})và(?!\p{L}))\s*/iu).map(x=>{const g=tien(T(x)),co=g?.ro&&g.v>=1000&&/k|tr|ngh|ng|đ|dong|\d{4}|\.\d{3}/i.test(x.slice(g.i,g.i+g.n));let n=co?x.slice(0,g.i)+x.slice(g.i+g.n):x;n=n.replace(/^(?:cái\s+)?(?:màu|mùi|vị|loại|kiểu)\s+/iu,'').replace(/\s+(?:giá|nhé|nha|ạ)$/iu,'').replace(/[~|"“”.]+/g,' ').trim().slice(0,24);return n?{ten:n[0].toUpperCase()+n.slice(1),...(co?{gia:g.v}:{})}:0}).filter(Boolean).slice(0,12)}
+const tachSize=t=>[...new Set(t.toUpperCase().split(/[\s,;/]+|VÀ/).map(x=>x.trim()).filter(x=>/^(\d?X{0,3}[SL]|M|\d{1,3}(?:[.,]\d)?(?:CM|ML|L|G|KG)?|FREESIZE)$/.test(x)).map(x=>x.slice(0,8)))].slice(0,8)
+function tuyChon(cau,s,hang){const c=cau.normalize('NFC'),cho_=s.search(/ cho (?!minh|toi)/),m0=s.match(/(?<![a-z])(?:them|co|gom|bo sung)\s+(?:cac\s+|nhieu\s+|\d+\s+)?(phan loai|dung tich|mau|mui|vi|kieu)(?![a-z])\s*:?/),mauThat=!m0||m0[1]!=='mau'||!/[^\x00-\x7f]/.test(c)||/màu/i.test(c.slice(m0.index,m0.index+m0[0].length))
+ const z=!m0&&s.match(/(?<![a-z])(?:them|co|gom|bo sung|dat|doi)\s+(?:cac\s+)?size(?![a-z])\s*:?/),k=m0&&mauThat&&!/mau (shop|web|chinh)/.test(s)?m0:z;if(!k)return;const a=k.index+k[0].length,cuoi=cho_>a?cho_:c.length,ten=c.slice(a,cuoi),o=mon(cho_>=0?c.slice(cho_+5,cho_>a?undefined:k.index):c.slice(0,k.index),hang)
+ return k===z?{viec:'size',mon:o,ds:tachSize(ten)}:{viec:'pl',mon:o,nhom:NHOM[m0[1]],ds:tachPl(ten)}}
 function doc(cau,hang,anh=0){const s=T(cau),m=mon(cau,hang),g=tien(s),pt=s.match(/(\d{1,2})\s*(?:%|phan tram)/),r={mon:m,chu:cau},v=(viec,x={})=>({...r,viec,...x})
  if(co(s,'(doi|dat|sua|thay) (lai )?ten')&&!co(s,'ten (shop|quan|tiem|cua hang|web|mien)')){const i=s.search(/ thanh | la /),t=i<0?cau:cau.normalize('NFC').slice(0,i);return{...v('tenmon',{gt:i<0?'':sauTu(cau,'ten')}),mon:mon(t,hang)}}
+ const tc=tuyChon(cau,s,hang);if(tc&&(tc.mon.length||!anh))return{...r,...tc}
  if(co(s,'(go|xoa|bo|don) (het |tat ca |sach )?(cac |may )?(hang|mon|san pham|do) mau'))return v('gomau')
  if(co(s,'logo')&&!co(s,'gan logo|them logo vao|chen logo|dong logo')&&(anh||co(s,'doi logo|dat logo|thay logo|lam logo|logo moi')))return v('logo')
  if(co(s,'sua anh|sua hinh|chinh anh|chinh hinh|cat anh|xoa nen|tach nen|doi nen|bo nen|phong nen|nen (trang|den|xam|hong|kem|vang|xanh|trong suot)|gan logo|chen logo|lam net|khung vuong|anh (sang|net|dep|ro|tuoi) hon|sang anh|xoay anh')||anh&&co(s,'sang hon|net hon|tuoi hon|vuong|dep hon'))return v('agent',{ds:['anh']})
@@ -34,4 +42,4 @@ function doc(cau,hang,anh=0){const s=T(cau),m=mon(cau,hang),g=tien(s),pt=s.match
  if(co(s,'don hang|don online|don moi|don nao|don cho|xem don|co don|van don|giao hang'))return v('trang',{gt:'don'})
  if(co(s,'web shop|xem web|trang web|xem shop'))return v('trang',{gt:'web'});if(co(s,'(xem|mo) (kho|mon|hang)|danh sach mon|dang ban nhung gi|mon hang'))return v('trang',{gt:'hang_'})
  if(them||anh)return v('them',{ten:tenMoi(cau,g),gt:g?.v||0});return v('')}
-window.LENH={doc,mon,tien,tenMoi}}
+window.LENH={doc,mon,tien,tenMoi,tachPl,tachSize}}
