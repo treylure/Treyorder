@@ -3,16 +3,24 @@
 const cat=x=>{me={...me,...x};try{localStorage.setItem(KV,JSON.stringify(me))}catch{}CH.veHet()}
 const toaDo=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4)]),no,{timeout:12000,maximumAge:3e5}):no())
 const ds=()=>{const l=window.WEB?.nap();return[...(l?.hang?.length?[{...l,id:'shop'}]:[]),...G.MAU]}
-const san=()=>({id:'san',ten:'Chốt',cau:'',hang:S().hang})
+/* hàng mẫu trên trang chính chia về từng shop mẫu, để khách biết shop nào bán gì */
+const SHOP_=[{id:'tu-do',ten:'Shop mẫu Tủ Đồ',cau:'Quần áo và phụ kiện',loai:['Quần áo','Phụ kiện'],mau:'#8d452b'},{id:'goc-nha',ten:'Shop mẫu Góc Nhà',cau:'Đồ nhà, đèn và cây',loai:['Đồ nhà'],mau:'#2c5d3f'},{id:'ly-nuoc',ten:'Shop mẫu Ly Nước',cau:'Cà phê, trà và nước ép',loai:['Đồ uống'],mau:'#0b6b8a'},{id:'nha-be',ten:'Shop mẫu Nhà Bé',cau:'Đồ chơi và áo cho bé',loai:['Trẻ em'],mau:'#7a3b8f'}].map(q=>({...q,laMau:1}))
+const nhieu=()=>!window.MAYCHU&&S().tai==='san'
+/* trả về hàm: món này của shop nào. Chỉ đọc kho một lần cho cả kệ */
+const chuMon=()=>{if(!nhieu())return()=>null;const l=window.WEB?.nap(),co=new Set((l?.hang||[]).map(h=>h.id)),toi=l&&{id:'shop',ten:l.ten,cau:l.cau,logo:l.logo,mau:l.mau};return h=>co.has(h.id)?toi:SHOP_.find(q=>q.loai.includes(h.loai))||null}
+/* chia danh sách món theo shop, giữ thứ tự gặp */
+const chia=ds=>{const f=chuMon(),m=new Map;for(const x of ds){const q=f(x.h||x),k=q?.id||'';if(!m.has(k))m.set(k,{q,ds:[]});m.get(k).ds.push(x)}return[...m.values()]}
+const tenCac=ids=>chia(ids.map(i=>CH.M(i)).filter(Boolean)).map(n=>n.q?.ten).filter(Boolean).join(', ')
+const san=()=>({...SHOP_[2],id:'san',hang:S().hang})
 const duoc=()=>!window.MAYCHU&&S().tai==='san'
-const the=(x,h)=>{const q=x.q;return`<li><button data-quan="${esc(q.id)}">${huy(q)}<span><b>${esc(q.ten)}</b><small>${q.id==='san'?'Cửa hàng bạn đang xem':esc(G.noi(x))}</small>${h?`<span>${esc(h.ten)} <b class="gia">${tien(h.gia)}</b></span>`:q.cau?`<span>${esc(q.cau)}</span>`:''}</span></button></li>`}
+const the=(x,h)=>{const q=x.q;return`<li><button data-quan="${esc(q.id)}">${huy(q)}<span><b>${esc(q.ten)}</b><small>${q.id==='san'?'Có ngay trên trang này':esc(G.noi(x))}</small>${h?`<span>${esc(h.ten)} <b class="gia">${tien(h.gia)}</b></span>`:q.hang?.length?`<span class="mini">${q.hang.slice(0,4).map(m=>`<img src="${esc(CH.src(m))}" alt="" loading="lazy">`).join('')}</span><span class="banmon">${esc(q.hang.slice(0,3).map(m=>m.ten).join(', '))}${q.hang.length>3?` và ${q.hang.length-3} món nữa`:''}</span>`:''}</span></button></li>`}
 /* hàng shop trên trang chính */
 function veGan(){const l=G.xep(ds(),me);return`<div class="gan"><div class="gan_"><h2>Shop gần bạn</h2><button class="phu" data-vitri ${dangLay?'disabled':''}>${dangLay?'Đang lấy vị trí':me.vt?'Cập nhật vị trí':'Dùng vị trí của tôi'}</button><select id="gantinh" aria-label="Tỉnh, thành phố của bạn"><option value="">Chọn tỉnh, thành</option>${DON.TINH.map(t=>`<option ${me.tinh===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>${bao?`<p class="loi" role="alert">${esc(bao)}</p>`:''}<ul class="dsquan">${l.map(x=>the(x)).join('')}</ul></div>`}
 function ve(){const o=$('quan'),c=S().quan;o.hidden=!c||!duoc();o.innerHTML=o.hidden?'':`<h2>${esc(c.tua)}</h2><ul class="dsquan">${c.ds.map(x=>the(x,x.h)).join('')}</ul>`}
 const tim=t=>{const k=G.tim(ds(),t),x=G.xep(k.map(y=>y.q),me);return x.map(y=>({...y,h:k.find(z=>z.q===y.q).h}))}
 const hien=(tua,cau,l)=>{S().quan={tua,cau,ds:l};ve();scrollTo({top:0,behavior:CH.TAY.it?'auto':'smooth'})}
 /* khách gọi đồ uống ở trang chung: nhiều quán cùng có thì để khách chọn, không tự chọn thay */
-function hoi(t,r){if(!duoc()||S().quanChon||!r.mon.length||!r.mon.every(m=>CH.M(m.id).loai==='Đồ uống'))return false;const l=tim(t);if(!l.length)return false;const h=CH.M(r.mon[0].id),ten=window.LOGIC.hoi(t)?.ten||h.ten.toLowerCase();hien(`Quán có ${ten}`,t,[...l,{q:san(),km:null,h}]);CH.noiLai(`Có ${l.length+1} nơi bán ${ten}${l[0].km!=null?`, gần nhất là ${l[0].q.ten}, ${G.noi(l[0])}`:''}. Bạn lấy ở đâu?`,[...l.slice(0,3).map(x=>x.q.ten),'Chốt']);return true}
+function hoi(t,r){if(!duoc()||S().quanChon||!r.mon.length||!r.mon.every(m=>CH.M(m.id).loai==='Đồ uống'))return false;const l=tim(t);if(!l.length)return false;const h=CH.M(r.mon[0].id),ten=window.LOGIC.hoi(t)?.ten||h.ten.toLowerCase();hien(`Quán có ${ten}`,t,[...l,{q:san(),km:null,h}]);CH.noiLai(`Có ${l.length+1} nơi bán ${ten}${l[0].km!=null?`, gần nhất là ${l[0].q.ten}, ${G.noi(l[0])}`:''}. Bạn lấy ở đâu?`,[...l.slice(0,3).map(x=>x.q.ten),san().ten]);return true}
 /* Chốt không có đúng món thì chỉ quán có */
 function them(r,t){if(!duoc())return;const l=tim(t);if(!l.length)return;hien(`Quán có ${r.khong}`,t,l);r.t=`Ở đây chưa có ${r.khong}. ${l[0].q.ten} có ${l[0].h.ten}, ${CH.tien(l[0].h.gia)}, ${G.noi(l[0])}.`;r.goi=[`Lấy ở ${l[0].q.ten}`,...r.goi].slice(0,4);S().quanChon='san'}
 async function chon(id){const c=S().quan,cau=c?.cau;S().quan=null;DAT.gac();if(id==='san'){S().quanChon='san';ve()}else if(id==='shop'){window.WEB.shop();CH.veHet()}else{window.WEB.quan(G.MAU.find(q=>q.id===id));CH.veHet()}scrollTo(0,0);if(cau&&!/\?/.test(cau))return __t.noi(cau);CH.noiLai(`Bạn đang ở ${S().ten}. Bạn gọi món gì?`,S().goi)}
@@ -21,4 +29,4 @@ const goTen=t=>{const c=S().quan;if(!c)return false;const x=GM.tron(t).replace(/
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.quan)chon(b.dataset.quan);if('timanh'in b.dataset)$('anhtim').click()
  if('vitri'in b.dataset){dangLay=1;bao='';CH.veHet();let v=null;try{v=await toaDo()}catch{bao='Máy chưa cho lấy vị trí. Bạn chọn tỉnh, thành ở ô bên cạnh nhé.'}dangLay=0;v?cat({vt:v}):CH.veHet()}})
 document.addEventListener('change',e=>{if(e.target.id==='gantinh'){bao='';cat({tinh:e.target.value,vt:null})}})
-window.QUAN={veGan,ve,hoi,them,goTen,chon,toaDo,get me(){return me}}}
+window.QUAN={nhieu,chuMon,chia,tenCac,veGan,ve,hoi,them,goTen,chon,toaDo,get me(){return me}}}
