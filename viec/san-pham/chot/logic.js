@@ -8,10 +8,10 @@ Quần áo|đồ ngủ,đồ bộ,pijama|
 Quần áo|đồ bơi,bikini|
 Quần áo|vest,bộ vest,com lê|
 Quần áo|tất,vớ|
-Giày dép|giày|giày thể thao,giày sneaker,sneaker,giày chạy bộ;giày da,giày tây;giày cao gót,cao gót,guốc;giày búp bê;giày đá bóng,giày đá banh;giày leo núi;giày bé,giày trẻ em
+Giày dép|giày|giày thể thao,giày sneaker,sneaker,giày chạy bộ;giày da,giày tây;giày cao gót,cao gót,guốc;giày búp bê;giày đá bóng,giày đá banh;giày leo núi;giày bảo hộ;giày bé,giày trẻ em
 Giày dép|bốt,ủng|
 Giày dép|dép,dép lê,dép tổ ong|sandal,dép quai hậu
-Phụ kiện|kính,kiếng|kính mát,kính râm;kính gọng,kính cận,gọng kính;kính lúp;kính bơi;kính áp tròng;kính thực tế ảo,kính vr;kính cường lực
+Phụ kiện|kính,kiếng|kính mát,kính râm;kính gọng,kính cận,gọng kính;kính lúp;kính hiển vi;kính thiên văn;kính bơi;kính áp tròng;kính thực tế ảo,kính vr;kính cường lực
 Phụ kiện|đồng hồ,đồng hồ đeo tay|đồng hồ thông minh,smartwatch;đồng hồ treo tường;đồng hồ báo thức
 Phụ kiện|thắt lưng,dây nịt|
 Phụ kiện|ví,bóp|

@@ -8,11 +8,16 @@ function timSize(s,h){const z=sizes(h);if(!z.length)return{};const t=s.match(/(\
  let k=(s.match(/(?:size|sz|co|ly|coc)\s*(xxl|xl|s|m|l)(?![a-z])/)||s.match(/(?:^|[\s,])(xxl|xl|l|m|s)(?=[\s,.]|$)/)||[])[1]?.toUpperCase();if(!k&&/(ly|size|coc|co) (lon|to)/.test(s))k=z.at(-1);if(!k&&/(ly|size|coc|co) (nho|vua|thuong)/.test(s))k=z[0]
  return k?z.includes(k)?{size:k}:{sai:k}:{}}
 const GHI=/(?:it|khong|nhieu|them|bot|nua|ko|k)\s+(?:da|duong|ngot|sua|cay|chanh|nong|topping|tran chau|bot|kem)(?![a-z])|\d{1,3}\s?% ?(?:da|duong)|(?:da|sua|duong) (?:de )?rieng|(?:goi|boc) qua|kem thiep|uong nong|uong lanh/g
+/* tên chỉ một chữ như "kính", "giày" dễ nhầm: gõ có dấu thì dấu phải khớp ("vay tiền" không phải "váy"), chữ lạ theo sau thì không tự nhận ("kính hiển vi") */
+const DEM=new Set(('va voi cho nhe nha a di nay kia do nao gi loai mau den trang xanh vang nau hong tim xam be cam kem size sz co nam nu to lon nho dep re moi gia duoi tren tam khoang cua de la thi ma nong lanh da it nhieu khong ko bot them mang giao lay tai o ship ban con may chiec cai doi luon nua thoi minh em anh chi toi ngay hom tu qua den ve dat mua goi roi oi voi xl xxl l m s x ly coc roi duoc size').split(' '))
+const dauChu=x=>x.normalize('NFD').toLowerCase().split('').sort().join('')
+function chac(h,a,cau,s,i){if(a.includes(' ')||a.length<2)return true;const goc=cau.normalize('NFC'),go=goc.slice(i,i+a.length),ds=[...(h.goi||[]),...h.ten.split(/\s+/)].filter(x=>tron(x)===a);if(/[^\x00-\x7f]/.test(goc)&&ds.length&&!ds.some(x=>dauChu(x)===dauChu(go)))return false
+ const sau=s.slice(i+a.length).match(/^\s+([a-z0-9]+)/)?.[1];return!sau||/\d/.test(sau)||DEM.has(sau)||!!SO[sau]||tron([h.ten,h.mo||'',...(h.tt||[]),...(h.pl?.ds||[]).map(x=>x.ten)].join(' ')).split(/[^a-z0-9]+/).includes(sau)}
 /* cau: tin của khách. hang: món của shop. cho: agent đang chờ khách trả lời điều gì */
 function doc(cau,hang,cho=''){let s=tron(cau),r={mon:[],mo:[],ban:0,nhan:''};const xoa=re=>{s=s.replace(re,x=>' '.repeat(x.length))}
  const b=s.match(/(?<![a-z])ban\s*(?:so\s*)?(\d{1,3})(?!\d|\s*(?:trieu|k\b))/)||(cho==='ban'&&s.match(/^\D{0,12}(\d{1,3})\D{0,8}$/));if(b&&!/bán\s*(số\s*)?\d/i.test(cau.normalize('NFC'))){r.ban=+b[1];s=s.replace(b[0],' '.repeat(b[0].length))}
  if(/mang (di|ve)|dem (di|ve)|take ?away/.test(s))r.nhan='di';else if(/(?<![a-z])(giao|ship)(?![a-z])/.test(s))r.nhan='giao';else if(/(tai|o|den|qua|ghe) (shop|quan|cua hang)|tu (den|qua) lay|mua truc tiep/.test(s))r.nhan='shop';xoa(/mang (di|ve)|dem (di|ve)/g)
- const thay=[];for(const h of hang)for(const a of ten(h))for(const m of s.matchAll(new RegExp('(?<![a-z0-9])'+thoat(a)+'(?![a-z0-9])','g')))if(!window.LOGIC||window.LOGIC.dung(h,cau,m.index))thay.push({i:m.index,n:a.length,h})
+ const thay=[];for(const h of hang)for(const a of ten(h))for(const m of s.matchAll(new RegExp('(?<![a-z0-9])'+thoat(a)+'(?![a-z0-9])','g')))if(!window.LOGIC||window.LOGIC.dung(h,cau,m.index)&&chac(h,a,cau,s,m.index))thay.push({i:m.index,n:a.length,h})
  thay.sort((a,b)=>a.i-b.i||b.n-a.n);const vt=[];for(const x of thay){const c=vt.at(-1);if(c&&x.i<c.i+c.n){if(x.i===c.i&&x.n===c.n&&!c.hs.includes(x.h))c.hs.push(x.h);continue}vt.push({i:x.i,n:x.n,hs:[x.h]})}
  const reSl=new RegExp(`(?<![a-z0-9])(\\d{1,2}|${Object.keys(SO).join('|')})\\s*(?:(?:${DV})\\s*)?$`)
  let dau=0;vt.forEach(v=>{const m=s.slice(dau,v.i).match(reSl);v.sl=m?+m[1]||SO[m[1]]:0;v.dau=m?v.i-m[0].length:v.i;dau=v.i+v.n})
@@ -23,7 +28,7 @@ function doc(cau,hang,cho=''){let s=tron(cau),r={mon:[],mo:[],ban:0,nhan:''};con
  const hoi=/\?|^\s*(cho )?xem |bao nhieu|bao lau|la gi|the nao|(co|duoc) .{0,30}khong\s*$|gia sao|so sanh|tu van|goi y|hop voi|doi .* sang/.test(s),ra=/(?<![a-z])(cho(?! (?:be|con|chau|me|ba|bo|vo|chong|nguoi|ong|em be)(?![a-z]))|goi|dat|lay|order|mua|them|chot|uong)(?![a-z])/.test(s)
  const co=r.mon.length+r.mo.length;r.size=cho==='size'?s:'';
  if(/tinh tien|thanh toan|tra tien|(lay|in|xin|xuat|cho|check|tinh) ?(cai |to )?(bill|hoa don)|(?<![a-z])ma qr|quet (ma|qr)|chuyen khoan/.test(s)&&!co){r.y='tien';r.cach=/qr|quet|chuyen khoan/.test(s)?'qr':/hoa don|bill|tien mat|truc tiep/.test(s)?'bill':''}
- else if(/(xong|co|duoc|ra) chua|(toi|den) dau roi|bao lau nua|sao lau/.test(s)&&!co)r.y='hoidon';else if(/(?<![a-z])(huy|bo)\s*(don|mon|het|phieu)?(?![a-z])/.test(s)&&/huy|thoi/.test(s)&&!co)r.y='huy'
+ else if(/(xong|co|duoc|ra) chua|(toi|den) dau roi|bao lau nua|sao lau/.test(s)&&!co)r.y='hoidon';else if(/(?<![a-z])(huy|bo)\s*(don|mon|het|phieu)?(?![a-z])/.test(s)&&/huy|thoi|bo don/.test(s)&&!co)r.y='huy'
  else if(co&&!hoi&&(ra||r.ban||r.nhan||vt.some(v=>v.sl)||r.mon.some(m=>m.size||m.ghi)||s.trim().length<=vt.reduce((a,v)=>a+v.n,0)+6))r.y='goi';else r.y=''
  return r}
 const gia=(h,z,pl)=>(h.pl?.ds.find(x=>x.ten===pl)?.gia||h.gia)+(h.ly?.[z]||0)

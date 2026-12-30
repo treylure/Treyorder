@@ -1,6 +1,6 @@
 /* Phiếu chọn hàng: ảnh, giá, số còn, màu hay phân loại, size, số lượng. Trên điện thoại kéo lên từ dưới, trên máy tính nằm giữa. */
 {const{$,esc,tien,src,M}=CH,S=()=>CH.S,o=$('chonhang');let C=null
-const anhPl=(h,t)=>h?.pl?.ds.find(x=>x.ten===t)?.anh||src(h),khoa=(id,pl,z)=>pl||z?`${id}~${pl||''}~${z||''}`:id
+const anhPl=(h,t)=>h?.pl?.ds.find(x=>x.ten===t)?.anh||src(h),khoa=(id,pl,z,ghi)=>ghi?`${id}~${pl||''}~${z||''}~${ghi.replace(/~/g,' ')}`:pl||z?`${id}~${pl||''}~${z||''}`:id
 const con=h=>S().ton[h.id]>=0?S().ton[h.id]:null,toiDa=h=>Math.min(20,con(h)??20),coChon=h=>!!(h.pl||GM.sizes(h).length)
 const thieu=(h,c)=>[h.pl&&!c.pl&&h.pl.ten.toLowerCase(),GM.sizes(h).length&&!c.size&&'size'].filter(Boolean)
 function ve(){const h=M(C.id),z=GM.sizes(h),t=thieu(h,C),g=GM.gia(h,C.size,C.pl),n=con(h),het=n===0,chua=h.pl&&!C.pl&&h.pl.ds.some(x=>x.gia)||h.ly&&!C.size
