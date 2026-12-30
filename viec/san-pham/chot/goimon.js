@@ -1,0 +1,36 @@
+/* Đọc tin khách gọi món bằng mã: món, số lượng, size, ghi chú, số bàn, cách nhận, tính tiền. Không cần AI, không đụng tới trang, máy chủ quán dùng chung. */
+{const tron=s=>s.normalize('NFC').split('').map(c=>c.normalize('NFD')[0].toLowerCase().replace('đ','d')).join('')
+const SO={mot:1,hai:2,ba:3,bon:4,nam:5,sau:6,bay:7,tam:8,chin:9,muoi:10},DV='ly|coc|cai|phan|chiec|doi|bo|cay|chai|tach|mon|em|con'
+const thoat=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+function ten(h){const w=tron(h.ten).split(/\s+/),l=new Set((h.goi||[]).map(tron));if(w.length===1)l.add(w[0]);for(let i=2;i<=w.length;i++)l.add(w.slice(0,i).join(' '));return[...l]}
+const sizes=h=>h.ly?Object.keys(h.ly):h.size||[]
+function timSize(s,h){const z=sizes(h);if(!z.length)return{};const t=s.match(/(\d)\s*-\s*(\d)/),n=s.match(/(\d{1,2})\s*tuoi/);if(z[0].includes('tuổi')){const k=t?z.find(x=>x.startsWith(t[1]+'-')):n&&z.find(x=>{const[a,b]=x.match(/\d+/g).map(Number);return+n[1]>=a&&+n[1]<=b});return k?{size:k}:{}}
+ let k=(s.match(/(?:size|sz|co|ly|coc)\s*(xxl|xl|s|m|l)(?![a-z])/)||s.match(/(?:^|[\s,])(xxl|xl|l|m|s)(?=[\s,.]|$)/)||[])[1]?.toUpperCase();if(!k&&/(ly|size|coc|co) (lon|to)/.test(s))k=z.at(-1);if(!k&&/(ly|size|coc|co) (nho|vua|thuong)/.test(s))k=z[0]
+ return k?z.includes(k)?{size:k}:{sai:k}:{}}
+const GHI=/(?:it|khong|nhieu|them|bot|nua|ko|k)\s+(?:da|duong|ngot|sua|cay|chanh|nong|topping|tran chau|bot|kem)(?![a-z])|\d{1,3}\s?% ?(?:da|duong)|(?:da|sua|duong) (?:de )?rieng|(?:goi|boc) qua|kem thiep|uong nong|uong lanh/g
+/* cau: tin của khách. hang: món của shop. cho: agent đang chờ khách trả lời điều gì */
+function doc(cau,hang,cho=''){let s=tron(cau),r={mon:[],mo:[],ban:0,nhan:''};const xoa=re=>{s=s.replace(re,x=>' '.repeat(x.length))}
+ const b=s.match(/(?<![a-z])ban\s*(?:so\s*)?(\d{1,3})(?!\d|\s*(?:trieu|k\b))/)||(cho==='ban'&&s.match(/^\D{0,12}(\d{1,3})\D{0,8}$/));if(b&&!/bán\s*(số\s*)?\d/i.test(cau.normalize('NFC'))){r.ban=+b[1];s=s.replace(b[0],' '.repeat(b[0].length))}
+ if(/mang (di|ve)|dem (di|ve)|take ?away/.test(s))r.nhan='di';else if(/(?<![a-z])(giao|ship)(?![a-z])/.test(s))r.nhan='giao';else if(/(tai|o|den|qua|ghe) (shop|quan|cua hang)|tu (den|qua) lay|mua truc tiep/.test(s))r.nhan='shop';xoa(/mang (di|ve)|dem (di|ve)/g)
+ const thay=[];for(const h of hang)for(const a of ten(h))for(const m of s.matchAll(new RegExp('(?<![a-z0-9])'+thoat(a)+'(?![a-z0-9])','g')))thay.push({i:m.index,n:a.length,h})
+ thay.sort((a,b)=>a.i-b.i||b.n-a.n);const vt=[];for(const x of thay){const c=vt.at(-1);if(c&&x.i<c.i+c.n){if(x.i===c.i&&x.n===c.n&&!c.hs.includes(x.h))c.hs.push(x.h);continue}vt.push({i:x.i,n:x.n,hs:[x.h]})}
+ const reSl=new RegExp(`(?<![a-z0-9])(\\d{1,2}|${Object.keys(SO).join('|')})\\s*(?:(?:${DV})\\s*)?$`)
+ let dau=0;vt.forEach(v=>{const m=s.slice(dau,v.i).match(reSl);v.sl=m?+m[1]||SO[m[1]]:0;v.dau=m?v.i-m[0].length:v.i;dau=v.i+v.n})
+ vt.forEach((v,k)=>{const a=v.i+v.n,z=vt[k+1]?.dau??s.length;let d=s.slice(a,z);const g0=cau.normalize('NFC').slice(a,z);const x=d.match(new RegExp(`^\\s*(?:x\\s*(\\d{1,2})|(\\d{1,2})\\s*(?:${DV})(?![a-z]))`));if(!v.sl&&x)v.sl=+(x[1]||x[2])
+  if(vt.length===1)d=s.slice(0,v.dau)+' '+d;if(v.hs.length>1){const be=/(?<![a-z])be(?![a-z])|\d\s*(-\s*\d\s*)?tuoi/.test(d),l=v.hs.filter(h=>(h.loai==='Trẻ em')===be);if(be&&l.length===1)v.hs=l;else{const z=v.hs.filter(h=>timSize(d,h).size);if(z.length===1)v.hs=z}}
+  const ghi=[...s.slice(a,z).matchAll(GHI)].map(m=>g0.slice(m.index,m.index+m[0].length).trim());if(vt.length===1)for(const m of s.slice(0,v.dau).matchAll(GHI))ghi.push(cau.normalize('NFC').slice(m.index,m.index+m[0].length).trim())
+  const sl=Math.min(50,Math.max(1,v.sl||1));if(v.hs.length>1)r.mo.push({ds:v.hs.map(h=>h.id),sl,ghi:ghi.join(', '),d});else r.mon.push({id:v.hs[0].id,sl,ghi:ghi.join(', '),...timSize(d,v.hs[0])})})
+ const hoi=/\?|bao nhieu|bao lau|la gi|the nao|(co|duoc) .{0,30}khong\s*$|gia sao|so sanh|tu van|goi y|hop voi|doi .* sang/.test(s),ra=/(?<![a-z])(cho|goi|dat|lay|order|mua|them|chot|uong)(?![a-z])/.test(s)
+ const co=r.mon.length+r.mo.length;r.size=cho==='size'?s:'';
+ if(/tinh tien|thanh toan|tra tien|(lay|in|xin|xuat|cho|check|tinh) ?(cai |to )?(bill|hoa don)|(?<![a-z])ma qr|quet (ma|qr)|chuyen khoan/.test(s)&&!co){r.y='tien';r.cach=/qr|quet|chuyen khoan/.test(s)?'qr':/hoa don|bill|tien mat|truc tiep/.test(s)?'bill':''}
+ else if(/(xong|co|duoc|ra) chua|(toi|den) dau roi|bao lau nua|sao lau/.test(s)&&!co)r.y='hoidon';else if(/(?<![a-z])(huy|bo)\s*(don|mon|het|phieu)?(?![a-z])/.test(s)&&/huy|thoi/.test(s)&&!co)r.y='huy'
+ else if(co&&!hoi&&(ra||r.ban||r.nhan||vt.some(v=>v.sl)||r.mon.some(m=>m.size||m.ghi)||s.trim().length<=vt.reduce((a,v)=>a+v.n,0)+6))r.y='goi';else r.y=''
+ return r}
+const gia=(h,z)=>h.gia+(h.ly?.[z]||0)
+/* ---------- mã chuyển khoản theo chuẩn VietQR của Napas ---------- */
+const NH={970436:'Vietcombank',970415:'VietinBank',970418:'BIDV',970405:'Agribank',970407:'Techcombank',970422:'MB Bank',970416:'ACB',970432:'VPBank',970423:'TPBank',970403:'Sacombank',970437:'HDBank',970441:'VIB',970443:'SHB',970448:'OCB',970426:'MSB',970440:'SeABank',970431:'Eximbank',970449:'LPBank'}
+const o=(k,v)=>k+String(v.length).padStart(2,'0')+v
+function crc(s){let c=0xffff;for(const x of s){c^=x.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=c&0x8000?(c<<1^0x1021)&0xffff:c<<1&0xffff}return c.toString(16).toUpperCase().padStart(4,'0')}
+const vietqr=({nh,stk},tien,nd)=>{const s=o('00','01')+o('01','12')+o('38',o('00','A000000727')+o('01',o('00',String(nh))+o('01',stk))+o('02','QRIBFTTA'))+o('53','704')+o('54',String(Math.round(tien)))+o('58','VN')+o('62',o('08',tron(nd).replace(/[^a-z0-9 ]/g,'').toUpperCase().slice(0,25)))+'6304';return s+crc(s)}
+const nhOk=x=>x&&NH[x.nh]&&/^[0-9A-Z]{5,19}$/.test(x.stk||'')
+window.GM={doc,tron,sizes,gia,timSize,NH,vietqr,nhOk,crc}}

@@ -1,0 +1,2 @@
+qrcode-generator 2.0.4, tác giả Kazuhiko Arase, giấy phép MIT.
+Nguồn: https://github.com/kazuhikoarase/qrcode-generator

@@ -2,7 +2,7 @@
    Mục tiêu: câu gửi model thật ngắn, câu model viết ra thật ngắn. */
 import vm from 'node:vm';import fs from 'node:fs'
 const D=new URL('../chot/',import.meta.url),ctx={window:{},document:{getElementById:()=>null,addEventListener(){}},localStorage:null,console};vm.createContext(ctx)
-for(const f of['hang.js','tuvan.js','quanly.js','nganh.js'])vm.runInContext(fs.readFileSync(new URL(f,D),'utf8'),ctx)
+for(const f of['hang.js','tuvan.js','quanly.js','nganh.js','goimon.js'])vm.runInContext(fs.readFileSync(new URL(f,D),'utf8'),ctx)
 export const TV=ctx.window.TV,MAU={...JSON.parse(JSON.stringify(ctx.window.SHOP)),hang:JSON.parse(JSON.stringify(ctx.window.HANG))}
 export const tien=n=>n.toLocaleString('vi-VN')+'đ'
 export const gon=s=>String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\d\s,.]/gu,' ').replace(/\s+/g,' ').trim()
@@ -95,4 +95,4 @@ export const baoTri=s=>s.hang.flatMap(h=>[!h.gia&&`${h.ten}: thiếu giá`,(h.mo
 /* ---------- quản lý: tự xem shop, soạn sẵn, chờ chủ duyệt ---------- */
 export const viecCanLam=s=>ctx.window.QL.viec(s).filter(v=>!(s.qua||[]).includes(v.k))
 /* quy trình theo ngành, cùng một tệp với trang Chốt */
-export const NGANH=ctx.window.NGANH
+export const NGANH=ctx.window.NGANH,GM=ctx.window.GM

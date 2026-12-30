@@ -59,4 +59,11 @@ Lưu đơn vào cơ sở dữ liệu, đăng nhập, thanh toán, nhìn ảnh kh
 Kiểm tra mã: `node --test kiem-tra.mjs`.
 
 ## Quy trình theo ngành
-Quy trình nằm ở `../chot/nganh.js`, chỉ có dữ liệu và luật, không cần AI. Máy chủ đã nạp sẵn (`NGANH` trong `nao.mjs`). Muốn thêm ngành thì thêm một mục vào `MAU`. Muốn nhiều điện thoại cùng thấy một phiếu thì phải làm thêm phần lưu phiếu trên máy chủ, hiện chưa có.
+Quy trình nằm ở `../chot/nganh.js`, chỉ có dữ liệu và luật, không cần AI. Máy chủ đã nạp sẵn (`NGANH` trong `nao.mjs`). Muốn thêm ngành thì thêm một mục vào `MAU`. 
+## Khách gọi món bằng điện thoại
+1. Chạy `NGHE=0.0.0.0 node may.mjs` trên máy của quán. Không có `NGHE` thì chỉ máy đó mở được.
+2. Trên máy của quán mở `http://<địa chỉ máy trong wifi>:8080/ten-shop/`, vào Chủ shop, Quầy, nhập khoá chủ shop, rồi điền tài khoản nhận tiền.
+3. Mục "Mã QR đặt ở từng bàn" có mã cho mỗi bàn. Khách nối wifi của quán, quét mã rồi nhắn agent.
+
+Gọi món và tính tiền chạy bằng mã, không cần AI. Phiếu cất ở `shop/ten-shop.phieu`, có tên và số điện thoại khách đặt giao hàng, nên đừng chia sẻ tệp này. Muốn khách ở ngoài wifi vào được thì đặt sau đường hầm có https.
+Màn hình quán in bằng hộp in của trình duyệt. Muốn in thẳng không hỏi thì mở Chrome với `--kiosk-printing` và chọn sẵn máy in bill. Quán tự xem tiền về rồi bấm xác nhận, máy chưa tự nối với ngân hàng.
