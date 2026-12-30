@@ -5,8 +5,8 @@ import {RoundedBoxGeometry} from './three/RoundedBoxGeometry.js'
 import {RoomEnvironment} from './three/RoomEnvironment.js'
 const kep=(x,a,b)=>Math.min(Math.max(x,a),b),PI=Math.PI
 /* món nào mặc vào phần nào */
-export const MAC={ao:'ao',khoac:'khoac','quan-kaki':'quan','quan-hong':'quan',vay:'vay','giay-xanh':'giay',non:'non',kinh:'kinh',balo:'balo','dong-ho':'dong-ho',tui:'tui'}
-export const co=id=>id in MAC
+const MAC={ao:'ao',khoac:'khoac','quan-kaki':'quan','quan-hong':'quan',vay:'vay','giay-xanh':'giay',non:'non',kinh:'kinh',balo:'balo','dong-ho':'dong-ho',tui:'tui'}
+const co=id=>id in MAC
 const kho={}
 async function tai(g){return kho[g]??=(async()=>{const r=await fetch(new URL(`./nguoi/nguoi-${g}.json`,import.meta.url));if(!r.ok)throw Error('Thiếu dữ liệu người mẫu');const j=await r.json(),s=atob(j.du),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);delete j.du;const o={h:j.h,neo:j.neo,m:{},che:{}};for(const[k,e]of Object.entries(j.mang)){o.m[k]={p:e.p.map(([v,t])=>{const a=new Int16Array(b.buffer,v,e.n*3),f=new Float32Array(e.n*3);for(let i=0;i<f.length;i++)f[i]=a[i]*t;return f}),f:e.f&&new Uint16Array(b.buffer.slice(e.f[0],e.f[0]+e.f[1]*2))}}for(const[k,[v,n]]of Object.entries(j.che))o.che[k]=new Set(new Uint16Array(b.buffer.slice(v,v+n*2)));return o})()}
 /* dáng = dáng chuẩn + nhẹ/nặng + thấp/cao */
@@ -15,7 +15,7 @@ const caoCua=p=>{let a=1e9,b=-1e9;for(let i=1;i<p.length;i+=3){if(p[i]<a)a=p[i];
 const nangCua=(p,f)=>{let v=0;for(let i=0;i<f.length;i+=3){const a=f[i]*3,b=f[i+1]*3,c=f[i+2]*3;v+=p[a]*(p[b+1]*p[c+2]-p[b+2]*p[c+1])+p[a+1]*(p[b+2]*p[c]-p[b]*p[c+2])+p[a+2]*(p[b]*p[c+1]-p[b+1]*p[c])}return Math.abs(v)/6*.985}
 function khop(d,cao,nang){const m=d.m.than,tim=(f,a,b)=>{for(let i=0;i<18;i++){const c=(a+b)/2;f(c)?a=c:b=c}return(a+b)/2};const h=tim(x=>caoCua(dang(m,0,x,d.h))[0]<cao,-.62,.75);const w=nang?tim(x=>nangCua(dang(m,x,h,d.h),m.f)<nang,-1.7,4.4):0;return[w,h]}
 /* ---------- vải ---------- */
-const canh=(n,f,mau)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(mau)t.colorSpace=T.SRGBColorSpace;else t.repeat.set(5,5);return t}
+const canh=(n,f,mau)=>{const c=typeof document==='undefined'?new OffscreenCanvas(n,n):Object.assign(document.createElement('canvas'),{width:n,height:n});f(c.getContext('2d'),n);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(mau)t.colorSpace=T.SRGBColorSpace;else t.repeat.set(5,5);return t}
 let hat=11;const rnd=()=>(hat=(hat*16807)%2147483647)/2147483647
 const VT={}
 const det=k=>VT[k]??=canh(128,(g,n)=>{g.fillStyle='#808080';g.fillRect(0,0,n,n);for(let y=0;y<n;y+=2)for(let x=0;x<n;x+=2){const t=k==='cheo'?((x+y)/2)%4<2:((x/2|0)+(y/2|0))%2;const v=(t?150:100)+rnd()*34;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,2,2)}})
@@ -32,14 +32,19 @@ const PK={
  'dong-ho'(A){const g=new T.Group,c=V(...A.coL),d=V(...A.tayL).sub(c).normalize(),day_=st('#f3f2ee',.6);c.addScaledVector(d,-.12);g.position.copy(c);g.quaternion.setFromUnitVectors(V(0,1,0),d);const r=L(new T.CylinderGeometry(.335,.345,.2,36,1,true),day_);day_.side=T.DoubleSide;r.scale.set(.82,1,1.02);const m=new T.Group;m.add(L(new T.CylinderGeometry(.2,.2,.07,40),st('#c9ccd0',.25,.9),0,0,0,0,0,PI/2),L(new T.CylinderGeometry(.175,.175,.08,40),st('#15171a',.3),.004,0,0,0,0,PI/2));m.position.x=.31;g.add(r,m);return g},
  balo(A){const g=new T.Group,m=vai('#26304a',{k:'cheo'}),t=st('#171d2e',.8),l=V(...A.lung),y=l.y-.35;g.add(L(new RoundedBoxGeometry(2.7,4,1.05,6,.42),m,0,y,l.z-.6),L(new RoundedBoxGeometry(2.05,1.75,.4,5,.18),m,0,y-.85,l.z-1.2),L(new RoundedBoxGeometry(1.7,.045,.03,2,.01),t,0,y-.18,l.z-1.4),day([[-.4,y+1.95,l.z-.5],[0,y+2.3,l.z-.5],[.4,y+1.95,l.z-.5]],.055,t));const D=A.dinhvai,N=A.nguc;for(const s of[-1,1]){const c=new T.CatmullRomCurve3([[s*.8,y+1.6,l.z-.18],[s*D[0],D[1]+.14,D[2]-.25],[s*(D[0]+.08),D[1]-.02,D[2]+.55],[s*(N[0]+1.12),N[1]+.6,N[2]+.12],[s*(N[0]+1.35),N[1]-.7,N[2]-.3],[s*1.72,N[1]-1.5,A.vaiL[2]-.2],[s*1.15,y-1.35,l.z-.15]].map(a=>V(...a)));const ds=c.getPoints(70),ps=[],ix=[],rong=.23,dy_=.05;ds.forEach((p,i)=>{const t=c.getTangent(i/70),n=V().crossVectors(V(1,0,0),t).normalize();if(n.z*(p.z-A.vaiL[2]+.1)+n.y*.6<0)n.negate();for(const[u,w]of[[-1,0],[1,0],[1,1],[-1,1]])ps.push(p.x+u*rong*(w?.94:1),p.y+n.y*dy_*w*2,p.z+n.z*dy_*w*2);if(i<70)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4;ix.push(a,b,a+4,b,b+4,a+4)}});const q=new T.BufferGeometry;q.setAttribute('position',new T.Float32BufferAttribute(ps,3));q.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(ps.length/3*2),2));q.setIndex(ix);const q2=q.toNonIndexed();q2.computeVertexNormals();g.add(L(q2,m))}return g},
  tui(A){const g=new T.Group,m=st('#b98d5c',.95),t=V(...A.tayR);g.add(L(new T.BoxGeometry(2.6,2.9,1),m,t.x-.1,t.y-2.25,t.z),day([[t.x-.6,t.y-.85,t.z+.3],[t.x-.4,t.y-.02,t.z+.1],[t.x+.2,t.y-.02,t.z+.1],[t.x+.4,t.y-.85,t.z+.3]],.05,m));return g}}
-/* ---------- phòng thử đồ ---------- */
-export async function mo(hop_,X,{bao=()=>{}}={}){
+/* tải sẵn dữ liệu dáng người, làm trước lúc khách cần thì tới lúc mở không phải chờ */
+export const nong=nu=>tai(nu?'nu':'nam').then(()=>{hoa();det('tron');det('cheo')})
+/* nhường cho trang vẽ một khung giữa các việc nặng */
+const nhuong=()=>new Promise(r=>setTimeout(r))
+/* ---------- phòng thử đồ ----------
+   K là khung vẽ: {cv, kich(), dpr, song()}. Chạy được cả ở luồng riêng lẫn trên trang. */
+export async function mo(K,X,{bao=()=>{}}={}){
  const nu=X.kieu==='Nữ'||X.mon.includes('vay')||X.kieu!=='Nam'&&X.mon.includes('quan-hong'),d=await tai(nu?'nu':'nam'),cao=kep(+X.cao||(nu?158:168),140,195),nang=kep(+X.nang||0,0,140),[w,h]=khop(d,cao,nang)
  const P={};for(const k in d.m)P[k]=dang(d.m[k],w,h,d.h);const A={};d.neo.forEach((k,i)=>A[k]=[...P.neo.slice(i*3,i*3+3)]);const[ca,y0]=caoCua(P.than),kg=nangCua(P.than,d.m.than.f)
- const re=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});re.setPixelRatio(Math.min(2,devicePixelRatio));re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;re.toneMapping=T.NeutralToneMapping;re.toneMappingExposure=.84
- const cv=re.domElement;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label',`Người mẫu 3D cao ${Math.round(ca)}cm mặc thử`);hop_.append(cv)
- const sc=new T.Scene,pm=new T.PMREMGenerator(re);sc.environment=pm.fromScene(new RoomEnvironment,.04).texture;sc.environmentIntensity=.55;pm.dispose()
- const cam=new T.PerspectiveCamera(24,1,1,200),ct=new OrbitControls(cam,cv);Object.assign(ct,{enableDamping:true,enablePan:false,enableZoom:false,minPolarAngle:.9,maxPolarAngle:1.62});cv.style.touchAction='pan-y'
+ const re=new T.WebGLRenderer({canvas:K.cv,antialias:true,alpha:true});const net=Math.min(2,K.dpr);re.setPixelRatio(net);re.shadowMap.autoUpdate=false;re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;re.toneMapping=T.NeutralToneMapping;re.toneMappingExposure=.84
+ const cv=K.cv;await nhuong()
+ const sc=new T.Scene,pm=new T.PMREMGenerator(re);sc.environment=pm.fromScene(new RoomEnvironment,.04).texture;sc.environmentIntensity=.55;pm.dispose();await nhuong()
+ const cam=new T.PerspectiveCamera(24,1,1,200),ct=new OrbitControls(cam,K.xoay);Object.assign(ct,{enableDamping:true,enablePan:false,enableZoom:false,minPolarAngle:.9,maxPolarAngle:1.62});let bong=1
  const nang_=new T.DirectionalLight('#fff4e6',2.6);nang_.position.set(9,20,16);nang_.castShadow=true;nang_.shadow.mapSize.set(2048,2048);Object.assign(nang_.shadow.camera,{left:-10,right:10,top:12,bottom:-12,near:1,far:60});nang_.shadow.bias=-.0006;nang_.shadow.normalBias=.03;nang_.shadow.radius=5;const vien=new T.DirectionalLight('#dbe8ff',1.3);vien.position.set(-12,9,-12);sc.add(nang_,nang_.target,vien,new T.HemisphereLight('#fff','#c9c2b8',.7))
  const ng=new T.Group;ng.position.y=-y0;sc.add(ng);const san=L(new T.CylinderGeometry(5.4,5.6,.35,80),st('#ffffff',.6),0,-.19,0);san.castShadow=false;sc.add(san)
  const than=new T.MeshPhysicalMaterial({color:'#e9e1d6',roughness:.52,clearcoat:.12,clearcoatRoughness:.5});let O={},mac=[],dem=false,ve=3,song=true,quay=0
@@ -52,19 +57,19 @@ export async function mo(hop_,X,{bao=()=>{}}={}){
   if(co_('giay-xanh')){const[a]=biên('giay');gan('giay-xanh',ne('giay',VAI['giay-xanh'](),{mau:(x,y)=>y<a+.13?.35:1}),ne('tat',vai('#e4e2dc'),{bo:vay?null:(()=>{const p=P.tat,f=d.m.tat.f,z=new Set;let lo=1e9;for(let i=1;i<P.quan.length;i+=3)lo=Math.min(lo,P.quan[i]);for(let i=0;i<f.length/3;i++)if(p[f[i*3]*3+1]>lo+.22)z.add(i);return z})()}));them('giay')}
   if(co_('non')){const m=VAI.non(),n=A.non,g=new T.BufferGeometry,p=[],f=[];const NU=24,NV=8,R=1.02;for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const t=(i/NU-.5)*1.9,v=j/NV,k=Math.sin(t)*(R-.1),s=Math.cos(t);p.push(k*(1-.06*v),n[1]+.03-.2*v*v-.1*(Math.sin(t)**2)*(.4+v*.6),n[2]-R+.0+s*R+v*1.05*Math.pow(Math.max(0,Math.cos(t*.95)),.55))}for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+NU+1;f.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(f);g.computeVertexNormals();let top=-1e9,tz=0;for(let i=0;i<P.non.length;i+=3)if(P.non[i+1]>top){top=P.non[i+1];tz=P.non[i+2]}gan('non',ne('non',m),L(g,m),L(new T.SphereGeometry(.07,12,8),m,0,top+.01,tz))}
   for(const k in PK)if(co_(k))gan(k,PK[k](k==='balo'&&co_('khoac')?{...A,nguc:[A.nguc[0]+.1,A.nguc[1],A.nguc[2]+.34],dinhvai:[A.dinhvai[0]+.1,A.dinhvai[1]+.24,A.dinhvai[2]],lung:[0,A.lung[1],A.lung[2]-.22]}:A));
-  const t=L(luoi(P.than,d.m.than.f,goc('than'),{bo}),than);ng.add(t);const an=ds.filter(i=>!co(i));bao({cao:Math.round(ca),nang:Math.round(kg),lech:nang&&Math.abs(kg-nang)>4,nen:!vay&&(!co_('ao')||!q),khong:an});ve=3}
- const THU=['ao','quan-kaki','quan-hong','vay','giay-xanh','khoac','non','kinh','balo','dong-ho','tui'];let dich=[...X.mon].sort((a,b)=>THU.indexOf(a)-THU.indexOf(b));matDo(dich)
+  const t=L(luoi(P.than,d.m.than.f,goc('than'),{bo}),than);ng.add(t);const an=ds.filter(i=>!co(i));bao({cao:Math.round(ca),nang:Math.round(kg),lech:nang&&Math.abs(kg-nang)>4,nen:!vay&&(!co_('ao')||!q),khong:an});ve=3;bong=1}
+ const THU=['ao','quan-kaki','quan-hong','vay','giay-xanh','khoac','non','kinh','balo','dong-ho','tui'];let dich=[...X.mon].sort((a,b)=>THU.indexOf(a)-THU.indexOf(b));matDo(dich);await nhuong()
  const NEO={ao:'nguc',khoac:'nguc',vay:'nguc','giay-xanh':'chan','quan-kaki':'dui','quan-hong':'dui',non:'non',kinh:'mui',balo:'dinhvai','dong-ho':'coL',tui:'tayR'};A.chan=[.9,y0+.5,1];A.dui=[.9,y0+5,.8]
- const co2=()=>{const r=hop_.getBoundingClientRect();if(!r.width)return;re.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();nhin(gan_);ve=3};let gan_=0
+ const co2=()=>{const r=K.kich();if(!r.width)return;re.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();nhin(gan_);ve=3};let gan_=0
  const nhin=k=>{gan_=k;const H=ca/10,f=Math.tan(cam.fov*PI/360),y=k===1?H*.8:k===2?H*.3:H*.5,s=k?H*.52:H*1.16,r=Math.max(s/2/f,(k?4.5:6.4)/2/f/cam.aspect),a=ct.getAzimuthalAngle()||.38;ct.target.set(0,y,0);cam.position.set(Math.sin(a)*r,y+(k?.6:1.4),Math.cos(a)*r);ct.update();ve=3}
- ct.addEventListener('change',()=>ve=Math.max(ve,2));const ro=new ResizeObserver(co2);ro.observe(hop_);co2()
+ ct.addEventListener('change',()=>ve=Math.max(ve,2));co2()
  /* card màn hình biên dịch chất liệu ở nền, xong mới vẽ khung đầu nên trang không đứng */
  await Promise.race([re.compileAsync(sc,cam).catch(()=>{}),new Promise(r=>setTimeout(r,5000))])
- let q0=null;const vong=t=>{if(!song)return;requestAnimationFrame(vong);if(q0!==null){const k=Math.min(1,(t-q0)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ng.rotation.y=e*PI*2;if(k===1){q0=null;ng.rotation.y=0}ve=2}ct.update();if(ve>0&&cv.isConnected){ve--;re.render(sc,cam)}};requestAnimationFrame(vong)
+ /* máy yếu thì lúc đang chuyển động vẽ nhẹ bớt, đứng yên thì vẽ lại đủ nét */
+ const khung=globalThis.requestAnimationFrame||(f=>setTimeout(f,16));let q0=null,truoc=0,cham=0,nhe=false;const doNet=n=>{nhe=n;re.setPixelRatio(n?Math.max(1,net*.6):net);const r=K.kich();if(r.width)re.setSize(r.width,r.height,false)}
+ const vong=()=>{if(!song)return;khung(vong);const t=performance.now();if(!K.song()){truoc=0;return}if(q0!==null){const k=Math.min(1,(t-q0)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ng.rotation.y=e*PI*2;if(k===1){q0=null;ng.rotation.y=0}ve=2;bong=1}ct.update();if(ve>0){if(truoc){cham=t-truoc>30?cham+1:Math.max(0,cham-1);if(cham>5&&!nhe)doNet(true)}truoc=t;ve--;re.shadowMap.needsUpdate=!!bong;bong=0;re.render(sc,cam)}else{truoc=0;if(nhe){doNet(false);cham=0;ve=1}}};khung(vong)
  const v=V()
- return{loai:'nguoi',el:hop_,cac:()=>dich.filter(co),dangMac:()=>mac.filter(co),nhin,goc:a=>{ng.rotation.y=a;ve=3},xoay:()=>{q0=performance.now()},an:()=>matDo([]),hien(){if(mac.join()!==dich.join())matDo(dich)},
-  tam(id){const a=A[NEO[id]];if(!a)return null;ng.updateMatrixWorld(true);v.set(...a).applyMatrix4(ng.matrixWorld).project(cam);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},
-  async tha(id){if(!mac.includes(id))matDo([...mac,id])},
-  /* khách tự bấm: mặc vào hoặc cởi ra, món cùng chỗ thì thay nhau */
-  thu(id){const p=MAC[id],co_=dich.includes(id),bo=p==='vay'?['ao','quan','vay']:p==='ao'||p==='quan'?[p,'vay']:[p];dich=co_?dich.filter(i=>i!==id):[...dich.filter(i=>!bo.includes(MAC[i])),id];matDo(dich);return dich},
-  huy(){song=false;ro.disconnect();ct.dispose();sc.traverse(m=>{m.geometry?.dispose?.()});sc.environment?.dispose();re.dispose();re.forceContextLoss();cv.remove()}}}
+ return{doiCo:co2,nhin,goc:a=>{ng.rotation.y=a;ve=3;bong=1},xoay:()=>{q0=performance.now()},an:()=>matDo([]),hien(){if(mac.join()!==dich.join())matDo(dich)},
+  tam(id){const a=A[NEO[id]];if(!a)return null;ng.updateMatrixWorld(true);v.set(...a).applyMatrix4(ng.matrixWorld).project(cam);return[(v.x+1)/2,(1-v.y)/2]},
+  tha(id){if(!mac.includes(id))matDo([...mac,id])},dat(ds){dich=ds.filter(co).sort((a,b)=>THU.indexOf(a)-THU.indexOf(b));if(mac.join()!==dich.join())matDo(dich)},
+  huy(){song=false;ct.dispose();sc.traverse(m=>{m.geometry?.dispose?.()});sc.environment?.dispose();re.dispose();re.forceContextLoss()}}}

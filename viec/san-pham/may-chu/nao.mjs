@@ -7,4 +7,4 @@ export const{tien,gon,hieu,monNoiToi,bangMa,coNhom,loc,tim,dungBo,CHUNG_BAN,soan
 /* ---------- quản lý: tự xem shop, soạn sẵn, chờ chủ duyệt ---------- */
 export const viecCanLam=s=>ctx.window.QL.viec(s).filter(v=>!(s.qua||[]).includes(v.k))
 /* quy trình theo ngành, cùng một tệp với trang Chốt */
-export const NGANH=ctx.window.NGANH,GM=ctx.window.GM,LOGIC=ctx.window.LOGIC,GAN=ctx.window.GAN
+export const NGANH=ctx.window.NGANH,GM=ctx.window.GM,LOGIC=ctx.window.LOGIC,GAN=ctx.window.GAN,NAO=ctx.window.NAO

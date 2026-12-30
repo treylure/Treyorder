@@ -22,7 +22,7 @@ function di(x,y,nhanh=1){const t=luc(),h=6,cu=g;let a=o_||{x:innerWidth/2,y:inne
 function nhan(){if(it)return;mui.firstElementChild.animate([{transform:'none'},{transform:'scale(.68) rotate(-7deg)',offset:.35},{transform:'scale(1.12)',offset:.72},{transform:'none'}],{duration:340,easing:'ease-out'});for(const[e,tre]of[[$('song'),70],[$('song2'),150]])e.animate([{transform:'scale(.2)',opacity:.95},{transform:'scale(1.5)',opacity:0}],{duration:460,delay:tre,easing:'cubic-bezier(.2,.7,.3,1)'})}
 /* nhãn nảy ra mỗi khi agent đổi việc */
 const nay=e=>{if(!it)e.animate([{transform:'scale(.72)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.65},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'})}
-window.CONTRO={di,nhan,nay,it}
+window.CONTRO={dau:()=>g&&luc()<g.ms?tai(g,luc())[0]:o_?.x??innerWidth/2,di,nhan,nay,it}
 
 /* ---------- kệ hàng: món nào không đổi thì giữ nguyên thẻ và ảnh đang hiện ---------- */
 const khoa=e=>e.querySelector('[data-them]')?.dataset.them||e.querySelector('[data-xem]')?.dataset.xem

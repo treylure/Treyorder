@@ -107,9 +107,9 @@ export function mo(hop_,P,{bao=()=>{},ten=i=>i}={}){
  const vong_=t=>{if(!song)return;requestAnimationFrame(vong_);if(bayCam){const k=Math.min(1,(t-bayCam.s)/650),e=1-Math.pow(1-k,3);cam.position.lerpVectors(bayCam.p0,bayCam.p,e);ct.target.lerpVectors(bayCam.t0,bayCam.t,e);if(k===1)bayCam=null;can()}
   for(const r of[...roi]){const k=Math.min(1,Math.max(0,(t-r.s)/430)),e=1-Math.pow(1-k,3);r.o.g.position.y=r.y+(1-e)*.55;const n=k>.8?1-Math.sin((k-.8)*5*PI)*.03:1;r.o.g.scale.set(1/Math.sqrt(n),n,1/Math.sqrt(n));if(k===1){r.o.g.scale.set(1,1,1);roi.splice(roi.indexOf(r),1);r.ok()}doi()}
   ct.update();if(ve>0&&cv.isConnected){ve--;for(const[g,t]of phu){v.set(0,0,1).applyQuaternion(g.quaternion);t.visible=v.dot(cam.position.clone().sub(g.position))>0}re.render(sc,cam)}}
- co_();goc('dau',1);doi();const san=Promise.race([re.compileAsync(sc,cam).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]).then(()=>{if(song)requestAnimationFrame(vong_)})
+ co_();goc('dau',1);doi();const sanSang=Promise.race([re.compileAsync(sc,cam).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]).then(()=>{if(song)requestAnimationFrame(vong_)})
  const NP=o=>{for(const k of Object.values(Đ))if(!o)k.g.visible=true}
- return{P,san,el:hop_,chon,xoay,goc,gan,ngayDem,get dem(){return dem},cac:()=>Object.keys(Đ),an(){for(const o of Object.values(Đ))o.g.visible=false;doi()},hien(){NP();doi()},
+ return{P,sanSang,el:hop_,chon,xoay,goc,gan,ngayDem,get dem(){return dem},cac:()=>Object.keys(Đ),an(){for(const o of Object.values(Đ))o.g.visible=false;doi()},hien(){NP();doi()},
   tam(id){const o=Đ[id];if(!o)return null;v.copy(o.g.position);v.y+=KT[id][2]*.6;v.project(cam);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},
   tha(id){const o=Đ[id];if(!o)return Promise.resolve();o.g.visible=true;if(it){doi();return Promise.resolve()}return new Promise(ok=>{roi.push({o,y:o.g.position.y,s:performance.now(),ok});setTimeout(ok,900)})},
   huy(){song=false;ro.disconnect();ct.dispose();sc.traverse(m=>{m.geometry?.dispose?.();for(const x of[].concat(m.material||[])){x.map?.dispose?.();x.dispose?.()}});sc.environment?.dispose();re.dispose();re.forceContextLoss();cv.remove()}}}
