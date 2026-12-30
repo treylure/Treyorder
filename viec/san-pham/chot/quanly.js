@@ -7,6 +7,7 @@ window.QL={
   for(const h of s.hang){const c=ton[h.id];if(!(c>=0))continue;const b=ban(h.id,7),m=ban(h.id,30)
    if(b&&c/(b/7)<=5){const them=Math.max(1,Math.ceil(b*2-c));o.push({loai:'ton',k:'ton'+h.id,mon:h.id,t:`${h.ten} sắp hết, còn ${c}`,ly:`7 ngày qua bán ${b}. Với đà này còn đủ bán khoảng ${Math.floor(c/(b/7))} ngày. Nhập thêm ${them} là đủ hai tuần.`,nhap:`Chào anh chị, cho shop đặt thêm ${them} ${h.ten.toLowerCase()}. Khi nào có hàng thì báo shop nhé.`})}
    else if(!m&&c>=10){const gia=tron(h.gia*.9);o.push({loai:'cham',k:'cham'+h.id,mon:h.id,gia,cu:h.gia,t:`${h.ten} bán chậm, còn ${c}`,ly:`30 ngày qua chưa bán được cái nào. Đề xuất giảm 10%, từ ${tien(h.gia)} còn ${tien(gia)}, và đăng một bài.`,nhap:''})}}
+  for(const[ten,x]of Object.entries(s.thieu||{}).filter(([ten])=>!window.LOGIC?.LOAI[ten]||!s.hang.some(h=>window.LOGIC.hop(h,window.LOGIC.LOAI[ten]))).sort((a,b)=>b[1].n-a[1].n).slice(0,5))o.push({loai:'thieu',k:'thieu'+ten+x.n,t:`Khách tìm ${ten}, shop chưa có`,ly:`Đã có ${x.n} lần hỏi. Có hàng thì gửi ảnh, tên và giá để mình bày lên kệ.`,nhap:''})
   return o},
  /* số liệu mẫu để thử: ghi rõ là mẫu, gỡ được */
  mau(s,nay=Date.now()){const co=i=>s.hang.find(h=>h.id===i),a=co('ao')||s.hang[0],b=co('nen')||s.hang[1]||a,cham=[co('dong-ho')||s.hang[2],co('tau-go')||s.hang[3]].filter(Boolean),ton=Object.fromEntries(s.hang.map((h,i)=>[h.id,4+i%5]));ton[a.id]=3;ton[b.id]=20;for(const h of cham)ton[h.id]=14

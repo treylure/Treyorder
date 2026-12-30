@@ -136,6 +136,8 @@ function viecNgay(cau,da=[]){const s=gon(cau);if(da.length&&/^(ok |ừ |vâng |d
 const CHU4=[...'ABCD'],conHang=(shop,h)=>shop.ton?.[h.id]!==0
 async function traLoi(shop,cau,{phieu={},truoc='',da=[],m=null}={}){const n=viecNgay(cau,da),lay=da.map(i=>shop.hang.find(h=>h.id===i)).filter(Boolean);if(n?.lay||n?.dat)return{t:n.lay?'Mình bỏ vào giỏ cho bạn rồi.':'Bạn điền chỗ nhận hàng giúp mình nhé.',mon:n.lay||[],...n,nguon:'mã'}
  const b=!n&&bangMa(shop,cau);if(b)return{...b,nguon:'mã'}
+ /* agent logic: khách hỏi đúng một loại hàng mà shop không bán thì nói thẳng, không đưa món chỉ trùng một chữ */
+ const k=!n&&(window.LOGIC?.thieu(shop.hang,cau));if(k)return{t:k.t,mon:[],khong:k.loai.ten,goi:k.gan.length?[`Xem ${k.gan[0].ten}`,'Món khác']:[],nguon:'mã'}
  const goc=n&&truoc||cau,x=hieu(goc,phieu);if(n?.re)x.tien=Math.min(x.tien||1/0,cong(shop,lay)-1);const nho={};for(const k of['cao','nang','tuoi','kieu'])if(x[k])nho[k]=x[k];if(x.tien&&!n?.re)nho.tien=x.tien
  if(x.viec&&!coNhom(shop,x.viec))x.viec='';
  /* có món ngoài nhóm đó khớp rõ hơn hẳn thì đưa món, không ghép bộ */
@@ -144,10 +146,10 @@ async function traLoi(shop,cau,{phieu={},truoc='',da=[],m=null}={}){const n=viec
 async function ghep(shop,cau,x,da,m){const ds=loc(shop,cau,x).filter(h=>conHang(shop,h)),k=da.slice().sort().join();let bo=dungBo(shop,cau,x,ds),i=0,nguon='mã';if(da.length)bo=bo.filter(b=>b.map(h=>h.id).sort().join()!==k);if(!bo.length)return{t:da.length?'Shop hết bộ khác hợp ý rồi. Bạn đổi dịp mặc hoặc số tiền, mình ghép lại nhé.':loiBo(shop,cau,x,[]),mon:[],nguon}
  if(bo.length>1&&m)try{const chu=CHU4.slice(0,bo.length),z=(await m.chon({chu,he:'Khách tả điều cần, shop có vài bộ. Trả lời bằng một chữ cái của bộ hợp nhất với dịp và ý khách.'},`Khách: ${cau.slice(0,160)}\n${bo.map((b,i)=>`${chu[i]}: ${b.map(h=>h.ten).join(', ')}`).join('\n')}`)).map((v,i)=>v*m.tin-i*.35);i=z.indexOf(Math.max(...z));nguon='model'}catch{nguon='mã tự chọn'}
  const r=soat(shop,cau,x,ds,bo[i]),a=r.mon.map(i=>shop.hang.find(h=>h.id===i));return{...r,t:loiBo(shop,cau,x,a),bo:1,nguon}}
-async function mon1(shop,cau,x,da,m){const D=new Map(tim(shop,cau).map(r=>[r.h,r.d])),duoc=h=>D.has(h)&&!da.includes(h.id)&&conHang(shop,h)&&!TV.hop(h,x)&&(!x.tien||h.gia<=x.tien)&&(x.viec!=='uong'||h.loai==='Đồ uống'),ok=shop.hang.filter(duoc);let nguon='mã',r=null
+async function mon1(shop,cau,x,da,m){const lg=window.LOGIC?.hoi(cau),dl=lg&&shop.hang.filter(h=>window.LOGIC.hop(h,lg)),D=new Map(tim(shop,cau).map(r=>[r.h,r.d])),duoc=h=>D.has(h)&&(!dl?.length||dl.includes(h))&&!da.includes(h.id)&&conHang(shop,h)&&!TV.hop(h,x)&&(!x.tien||h.gia<=x.tien)&&(x.viec!=='uong'||h.loai==='Đồ uống'),ok=shop.hang.filter(duoc);let nguon='mã',r=null
  if(!ok.length)return da.length?{t:x.tien?`Trong mức ${tien(x.tien)} shop hết món khác rồi. Bạn nới thêm một chút nhé.`:'Shop hết món khác hợp ý rồi. Bạn kể thêm điều cần nhé.',mon:[],nguon}:{...loiMon(shop,cau,x,[]),nguon}
  const trongMuc=()=>{const l=[...ok].sort((a,b)=>b.gia-a.gia).slice(0,4);return{t:`Trong mức ${tien(x.tien)} shop có: ${l.map(h=>`${h.ten} ${tien(h.gia)}`).join(', ')}. Bạn cần cho việc gì để mình chọn giúp?`,mon:l.map(h=>h.id),nguon}};if(x.tien&&chiTien(cau))return trongMuc()
- const g=goiTen(shop,cau);if(g&&duoc(g))return{...loiMon(shop,cau,x,[{h:g,p:1}]),nguon}
+ const g=dl?.length===1?dl[0]:goiTen(shop,cau);if(g&&duoc(g))return{...loiMon(shop,cau,x,[{h:g,p:1}]),nguon}
  if(m&&ok.length>1)try{const xep=async ds=>{if(ds.length<2)return tron(ds,D);const p=deMon(shop,ds);return tron(ds,D,await m.chon(p,cau),m.nen(p),m.tin)}
   if(shop.hang.length<=16)r=await xep(shop.hang);else{let k=chiaNgan(shop).filter(n=>n.ds.some(duoc));const E=new Map(k.map(n=>[n,Math.max(...n.ds.map(h=>duoc(h)?D.get(h):0))]));if(k.length>16)k=k.sort((a,b)=>E.get(b)-E.get(a)).slice(0,16)
    if(k.length>1){const p=deNgan(shop,k),y=tron(k,E,await m.chon(p,cau),m.nen(p),m.tin);k=y.filter((v,i)=>!i||v.p>.08).slice(0,y[0].p>.8?1:3).map(v=>({...v.h,p:v.p}))}else k[0]={...k[0],p:1}

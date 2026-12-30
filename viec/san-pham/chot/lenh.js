@@ -41,6 +41,6 @@ function doc(cau,hang,anh=0){const s=T(cau),m=mon(cau,hang),g=tien(s),pt=s.match
   if(pt&&(giam||tang))return v('gia',{pt:(giam?-1:1)*+pt[1]});if(g&&(co(s,'gia|ban|doi|sua|con|thanh')||giam||tang))return v('gia',(giam||tang)&&!co(s,'con|xuong|thanh|len|toi')?{lech:(giam?-1:1)*g.v}:{gt:g.v});if(co(s,'gia'))return v('gia')}
  if(co(s,'(go|xoa|doi gia|sua gia|giam gia|tang gia)')&&!m.length)return v(co(s,'go|xoa')?'go':'gia',g?{gt:g.v}:pt?{pt:-pt[1]}:{})
  if(co(s,'don hang|don online|don moi|don nao|don cho|xem don|co don|van don|giao hang'))return v('trang',{gt:'don'})
- if(co(s,'web shop|xem web|trang web|xem shop'))return v('trang',{gt:'web'});if(co(s,'(xem|mo) (kho|mon|hang)|danh sach mon|dang ban nhung gi|mon hang'))return v('trang',{gt:'hang_'})
+ if(co(s,'cai dat|web shop|xem web|trang web|xem shop'))return v('trang',{gt:'web'});if(co(s,'(xem|mo) (kho|mon|hang)|danh sach mon|dang ban nhung gi|mon hang'))return v('trang',{gt:'hang_'})
  if(them||anh)return v('them',{ten:tenMoi(cau,g),gt:g?.v||0});return v('')}
 window.LENH={doc,mon,tien,tenMoi,tachPl,tachSize}}

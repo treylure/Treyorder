@@ -2,7 +2,7 @@
 import http from 'node:http';import fs from 'node:fs';import zlib from 'node:zlib';import{timingSafeEqual,createHash}from'node:crypto'
 import{TrungTam}from'./trung-tam.mjs';import{ollama,local,claude}from'./ai.mjs';import{SoPhieu}from'./phieu.mjs';import{KhoShop,trangChung}from'./shop.mjs'
 const E=process.env,THU=E.THU_MUC_SHOP||new URL('shop',import.meta.url).pathname
-const CHOT=new URL('../chot/',import.meta.url).pathname,LOAI={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',jpg:'image/jpeg',png:'image/png',webp:'image/webp',txt:'text/plain; charset=utf-8'}
+const CHOT=new URL('../chot/',import.meta.url).pathname,LOAI={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',jpg:'image/jpeg',png:'image/png',webp:'image/webp',txt:'text/plain; charset=utf-8',wasm:'application/wasm',onnx:'application/octet-stream'}
 /* trang của quán: cùng tệp với Chốt, chỉ thêm tên quán và hàng của quán. Không đưa khoá ra ngoài. */
 /* tệp chữ nén sẵn một lần rồi giữ trong máy, trình duyệt hỏi lại thì chỉ đáp là chưa đổi */
 const giu=new Map
