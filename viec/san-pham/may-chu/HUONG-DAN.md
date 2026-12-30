@@ -57,3 +57,6 @@ Chất lượng: `Qwen3.5-9B` bản Q4_K_M trả lời 12 câu thử, 12 câu đ
 Lưu đơn vào cơ sở dữ liệu, đăng nhập, thanh toán, nhìn ảnh khách gửi. Đơn và số hàng còn đọc một lần từ tệp shop lúc khởi động.
 
 Kiểm tra mã: `node --test kiem-tra.mjs`.
+
+## Quy trình theo ngành
+Quy trình nằm ở `../chot/nganh.js`, chỉ có dữ liệu và luật, không cần AI. Máy chủ đã nạp sẵn (`NGANH` trong `nao.mjs`). Muốn thêm ngành thì thêm một mục vào `MAU`. Muốn nhiều điện thoại cùng thấy một phiếu thì phải làm thêm phần lưu phiếu trên máy chủ, hiện chưa có.
