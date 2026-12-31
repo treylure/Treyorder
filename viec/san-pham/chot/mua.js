@@ -15,6 +15,6 @@ ${z.length?`<section><h3>Size${C.size?`<span>${esc(C.size)}</span>`:''}</h3><div
 function mo(id,x={}){const h=M(id);if(!h)return;const z=GM.sizes(h);C={id:h.id,pl:h.pl?.ds.some(p=>p.ten===x.pl)?x.pl:h.pl?.ds.length===1?h.pl.ds[0].ten:'',...(k=>z.includes(x.size)?{size:x.size}:z.includes(S().size[h.id])?{size:S().size[h.id]}:z.length===1?{size:z[0]}:z.includes(k)?{size:k,tu:1}:{size:''})(KHACH.size(h)),ai:KHACH.canHoi(h)?'':(m=>m.ten==='?'?'Người khác':m.ten||'Mình')(KHACH.mua),sl:Math.max(1,Math.min(toiDa(h),x.sl||1))};ve();if(!o.open)o.showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset
  if(d.c&&C&&b.closest('#chonhang')){const[k,...v]=d.c.split('|'),x=v.join('|');if(k==='ai'){KHACH.datAi(x);C.ai=x;const z=KHACH.size(M(C.id));C.size=GM.sizes(M(C.id)).includes(z)?z:'';C.tu=C.size?1:0}else if(k==='sl')C.sl=Math.min(toiDa(M(C.id)),Math.max(1,C.sl+ +x));else{C[k]=C[k]===x?'':x;if(k==='size')C.tu=0}ve()}
- if('chonsize'in d){o.close();$('xem').close();CH.phieu('do')}
+ if('chonsize'in d){o.close();$('xem').close();KHACH.suaSoDo()}
  if(d.xongchon){const h=M(C.id),k=khoa(C.id,C.pl,C.size);if(d.xongchon==='gio'){CH.them(k,C.sl);b.textContent='Đã thêm vào giỏ';b.disabled=true;setTimeout(()=>o.close(),650)}else{o.close();$('xem').close();CH.muaNgay({[k]:C.sl})}}})
 window.MUA={mo,khoa,anhPl,coChon,ten:m=>[m.pl,m.size].filter(Boolean).join(', ')}}

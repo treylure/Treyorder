@@ -33,6 +33,7 @@ function doc(cau,hang,anh=0){const s=T(cau),m=mon(cau,hang),g=tien(s),pt=s.match
  if(co(s,'(doi|dat|sua|thay) (lai )?ten (shop|quan|tiem|cua hang|web)|ten (shop|quan|tiem) (la|moi)'))return v('ten',{gt:sauTu(cau,'ten (?:shop|quan|tiem|cua hang|web)')})
  if(co(s,'gioi thieu|slogan|cau chao')&&!m.length)return v('cau',{gt:sauTu(cau,'gioi thieu|slogan|cau chao')})
  if(co(s,'(doi|chon|dat|sua|thay) mau|mau (shop|web|chinh|chu dao)')){let gt=(cau.match(/#[0-9a-f]{6}(?![0-9a-f])/i)||[''])[0];if(!gt)for(const[k,x]of Object.entries(MAU))if(co(s,k)){gt=x;break}return v('mau',{gt})}
+ if(co(s,'nguoi theo doi|khach theo doi|bao (co )?hang moi'))return v('trang',{gt:'khach'})
  if(co(s,'tai khoan (ngan hang|nhan tien)|so tai khoan|ma qr|man hinh quan|quay tai quan|(?:mo|vao|xem) quay|hoa don'))return v('trang',{gt:'quay'})
  const them=co(s,'dua (?!.*dau ke).*len|them|dang ban|ban them|len ke|mon moi|tao mon')&&!co(s,'nhap them|them (size|hang)')
  if(m.length&&!(them&&g?.ro)){if(co(s,'go|xoa|bo|ngung ban|ngung|thoi ban'))return v('go')
