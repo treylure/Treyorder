@@ -44,3 +44,4 @@ Tiền đã nhận: 0đ
 - 2026-12-31: Đơn từ web tại quán vào Quầy: có máy chủ thì tự vào và khách thấy quán nhận hay chưa; chưa có máy chủ thì nhân viên chụp mã QR trên phiếu (jsQR, Apache-2.0).
 - 2026-12-31: Web tại quán do Chốt cấp sẵn, shop tự đặt tên miền phụ, Quầy nằm trong đó. Điều khoản hiện lúc mở shop và phải đồng ý. Khách chấm món từ web của quán, shop chỉ trả lời.
 - 2026-12-31: Phần cho Google và iPhone: mô tả, sitemap, thông tin quán, biểu tượng từng shop, thêm ra màn hình chính, chỗ chủ shop xem trước trên Google. Chờ tên miền và máy chủ mới chạy thật.
+- 2026-12-31: Sửa con trỏ và nhãn che nhầm trong giỏ (bám theo khi cuộn, tự sang ô còn thiếu). Phối đồ có bảng đang mặc kèm giá, giữ món, đổi món còn lại. Phòng 3D bày thêm, dọn bớt ngay. Thêm Vuốt chọn gu. Người mẫu như người thật chưa có, chờ người dùng duyệt chi phí tạo ảnh.
