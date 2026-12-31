@@ -19,6 +19,8 @@ const loai=x=>window.LOGIC.tim(x.ten)||{ten:x.ten.toLowerCase(),nganh:x.nganh,ch
 async function timMon(f,noi){const S=CH.S,co=window.LOGIC,r=await xem(f,p=>noi(`Lần đầu dùng, đang tải mắt nhìn ${p}%`));noi('Đang xem ảnh của bạn');const goc={xem:'',dong:'',mon:[],gio:[],bo:[],size:{},dat:false,hoi:'',goi:[],y:[],phong:null},a=r.ds[0],l=loai(a),n=l.ten
  const ung=S.hang.filter(h=>co.hop(h,l)),la=ung.length?[]:S.hang.filter(h=>!co.cua(h)).slice(0,10),x=await giong(r.v,[...ung.slice(0,12),...la]),trung=x.filter(y=>y.g>.93)
  if(a.p<.5&&!trung.length)return{...goc,t:`Mình chưa chắc trong ảnh là gì. Bạn đang tìm món nào trong số này?`,goi:[...new Set(r.ds.map(y=>'Tìm '+loai(y).ten))]}
- const dung=ung.length?x.filter(y=>ung.includes(y.h)):x.filter(y=>y.g>.8);if(!dung.length){const k=co.thieu(S.hang,l)||{t:`Shop chưa có ${n}.`,gan:[]};return{...goc,t:`Trong ảnh là ${n}. ${k.t}`,khong:n,goi:k.gan.length?[`Xem ${k.gan[0].ten}`,'Món khác']:[]}}
+ /* món đã hết thì không mời mua */
+ const con=h=>S.ton[h.id]!==0,co_=ung.length?ung:x.filter(y=>y.g>.8).map(y=>y.h);if(co_.length&&!co_.some(con))return{...goc,t:`Trong ảnh là ${n}. Shop có bán ${co_.slice(0,2).map(h=>h.ten).join(', ')} nhưng vừa hết hàng.`,goi:['Món khác']}
+ const dung=(ung.length?x.filter(y=>ung.includes(y.h)):x.filter(y=>y.g>.8)).filter(y=>con(y.h));if(!dung.length){const k=co.thieu(S.hang,l)||{t:`Shop chưa có ${n}.`,gan:[]};return{...goc,t:`Trong ảnh là ${n}. ${k.t}`,khong:n,goi:k.gan.length?[`Xem ${k.gan[0].ten}`,'Món khác']:[]}}
  const d=dung.slice(0,4).map(y=>y.h),chac=dung[0].g>.93;return{...goc,t:chac?`Đúng món này shop có: ${d[0].ten}, ${CH.tien(d[0].gia)}.`:`Trong ảnh là ${n}. Shop có ${d.map(h=>h.ten).join(', ')}.`,mon:d.map((h,i)=>({id:h.id,vi:i===0&&chac?'Giống ảnh của bạn':'Cùng loại '+n})),goi:d.length>1?['Món khác']:['Lấy món này','Món khác'],anhTim:1}}
 window.NHIN={xem,loai,timMon,giong}}

@@ -18,10 +18,12 @@ function moShop(){const d=$('moshop');d.innerHTML=`<form class="ngan doc"><div c
 document.addEventListener('submit',e=>{if(e.target.closest('#moshop')){e.preventDefault();const x=Object.fromEntries(new FormData(e.target)),ten=x.ten.trim();if(ten.length<2)return;try{localStorage.setItem(KS,JSON.stringify({ten,cau:x.cau.trim(),mau:'',logo:'',sub:tenSub(ten),ten_mien:'',hang:x.mau?mauHop(x.cau+', '+ten):[],rieng:!x.mau}))}catch{$('loims').textContent='Trình duyệt này không cho lưu shop. Tắt chế độ ẩn danh rồi thử lại.';return}$('moshop').close();CHU.vao()}})
 /* khách nhắn "tôi muốn mở shop" thì mở phiếu luôn */
 const hoiMo=t=>!MC&&/(?<![a-z])(mo|tao|lap|dang ky)\s+(mot |1 |cai )?(shop|gian hang|cua hang|tiem|quan)|(muon|dang ky) ban hang/.test(GM.tron(t))
-addEventListener('storage',e=>{if(e.key===KS&&S().tai==='san'){san();CH.veHet()}})
+addEventListener('storage',e=>{if(e.key===KS&&S().tai==='san'){san();CH.veHet()}/* khách đặt ở thẻ khác thì số còn ở thẻ chủ shop đổi theo */else if(e.key===KS&&S().tai==='shop'){const l=nap(),yen=dau()===cu;if(l){S().ton=l.ton||{};if(yen)cu=dau()}}})
 const nap=()=>{if(MC)return null;try{return JSON.parse(localStorage.getItem(KS))}catch{return null}}
 /* khách đặt thì bớt số còn, khách huỷ thì cộng lại. Máy chủ chưa giữ số còn. */
-function truTon(mon,dau_){const s=S();for(const m of mon)if(s.ton[m.id]>=0)s.ton[m.id]=Math.max(0,s.ton[m.id]+dau_*m.sl);if(!MC){const l=nap();if(l)try{localStorage.setItem(KS,JSON.stringify({...l,ton:Object.fromEntries(Object.entries(s.ton).filter(([i])=>l.hang.some(h=>h.id===i)))}))}catch{}}}
+function truTon(mon,dau_,ten){const s=S(),q=String(s.tai).startsWith('q:');
+ /* đơn của quán mẫu không được đụng vào kho của shop thật, dù trùng mã món */
+ if(!MC&&window.GAN.MAU.some(x=>x.ten===(ten??s.ten)))return;const l=nap(),ton=q?{...l?.ton}:s.ton;for(const m of mon)if(ton[m.id]>=0)ton[m.id]=Math.max(0,ton[m.id]+dau_*m.sl);if(l)try{localStorage.setItem(KS,JSON.stringify({...l,ton:Object.fromEntries(Object.entries(ton).filter(([i])=>l.hang.some(h=>h.id===i)))}))}catch{}}
 const blobCua=async u=>{const[h,b]=u.split(','),t=atob(b);return new Blob([Uint8Array.from(t,c=>c.charCodeAt(0))],{type:h.match(/data:([^;]+)/)[1]})},len=async u=>u?.startsWith('data:')?(await KENH.goi('anh',await blobCua(u))).anh:u
 /* cất cả shop. Ảnh mới thì đưa lên máy chủ trước. */
 async function luu(){const s=S();if(MC){s.logo=await len(s.logo)||'';for(const h of s.hang){if(h.anh)h.anh=await len(h.anh);for(const x of h.pl?.ds||[])if(x.anh)x.anh=await len(x.anh)}await KENH.goi('shop',{ten:s.ten,cau:s.cau||'',mau:s.mau||'',logo:s.logo,ten_mien:s.ten_mien||'',tinh:s.tinh||'',dc:s.dc||'',vt:s.vt||null,hang:s.hang})}

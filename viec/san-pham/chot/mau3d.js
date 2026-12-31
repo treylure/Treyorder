@@ -10,7 +10,7 @@ const nuKhong=X=>X.kieu==='Nữ'||X.mon.includes('vay')||X.kieu!=='Nam'&&X.mon.i
 /* làm nóng: tải thư viện và dữ liệu dáng trước, ở luồng riêng */
 export async function nong(nu=true){const w=await moTho();if(w)await hoi(w,{v:'nong',nu}).catch(()=>{})}
 function khung(el){const cv=document.createElement('canvas');cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','Người mẫu 3D mặc thử');cv.style.cssText='touch-action:pan-y;width:100%;height:100%;display:block';el.append(cv);return cv}
-export async function mo(el,X,{bao=()=>{}}={}){let dich=xep(X.mon),mac=[...dich],goi,ro,cv=khung(el),tat=()=>{};const p=++phien,bao2=t=>{if(t.cao)cv.setAttribute('aria-label',`Người mẫu 3D cao ${t.cao}cm mặc thử`);bao(t)},kich=()=>el.getBoundingClientRect(),dpr=devicePixelRatio||1
+export async function mo(el,X,{bao=()=>{}}={}){const nu0=nuKhong(X),cao0=+X.cao||0,nang0=+X.nang||0;let dich=xep(X.mon),mac=[...dich],goi,ro,cv=khung(el),tat=()=>{};const p=++phien,bao2=t=>{if(t.cao)cv.setAttribute('aria-label',`Người mẫu 3D cao ${t.cao}cm mặc thử`);bao(t)},kich=()=>el.getBoundingClientRect(),dpr=devicePixelRatio||1
  const w=await moTho();let duoc=false
  if(w){const r=kich(),of=cv.transferControlToOffscreen();bao_.set(p,bao2);try{await hoi(w,{v:'mo',cv:of,X,w:r.width||360,h:r.height||400,dpr,phien:p},[of]);duoc=true}catch(e){bao_.delete(p);if(/hình khác/.test(e.message))throw e;console.warn('Dựng 3D trên trang vì luồng riêng lỗi:',e.message);hong=true;cv.remove();cv=khung(el)}}
  if(duoc){goi=(ten,...a)=>hoi(w,{v:'goi',ten,a}).catch(()=>null);const G=['clientX','clientY','pageX','pageY','pointerId','pointerType','button','buttons','ctrlKey','metaKey','shiftKey','isPrimary'];
@@ -22,7 +22,9 @@ export async function mo(el,X,{bao=()=>{}}={}){let dich=xep(X.mon),mac=[...dich]
   async tam(id){const t=await goi('tam',id);if(!t)return null;const r=cv.getBoundingClientRect();return[r.left+t[0]*r.width,r.top+t[1]*r.height]},
   tha(id){if(!mac.includes(id))mac.push(id);return goi('tha',id)},
   /* đổi cả bộ, giữ nguyên người mẫu */
-  dat(l){dich=xep(l);mac=[...dich];return goi('dat',dich)},hopDang:X2=>nuKhong(X2)===nuKhong(X)&&(+X2.cao||0)===(+X.cao||0)&&(+X2.nang||0)===(+X.nang||0),
+  dat(l){dich=xep(l);mac=[...dich];return goi('dat',dich)},hopDang:X2=>nuKhong(X2)===nu0&&(+X2.cao||0)===cao0&&(+X2.nang||0)===nang0,
+  /* dáng nam không có dữ liệu váy, phải dựng lại dáng nữ */
+  macDuoc:l=>nu0||!l.includes('vay'),
   /* khách tự bấm: mặc vào hoặc cởi ra, món cùng chỗ thì thay nhau */
   thu(id){const q=MAC[id],bo=q==='vay'?['ao','quan','vay']:q==='ao'||q==='quan'?[q,'vay']:[q];dich=xep(dich.includes(id)?dich.filter(i=>i!==id):[...dich.filter(i=>!bo.includes(MAC[i])),id]);mac=[...dich];goi('dat',dich);return[...dich]},
   huy(){ro.disconnect();tat();cv.remove()}}}
