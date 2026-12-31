@@ -1,2 +1,5 @@
 qrcode-generator 2.0.4, tác giả Kazuhiko Arase, giấy phép MIT.
 Nguồn: https://github.com/kazuhikoarase/qrcode-generator
+
+jsQR 1.4.0 (jsqr.js), tác giả Cosmo Wolfe, giấy phép Apache-2.0, toàn văn ở GIAY-PHEP-JSQR.txt
+Nguồn: https://github.com/cozmo/jsQR

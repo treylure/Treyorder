@@ -113,3 +113,6 @@ Người bán chịu trách nhiệm về hàng mình bán. Trước khi mở cho
 - "Đã bán" đếm từ đơn đã giao, trừ đơn trả lại. Máy chưa chặn được chủ shop tự đặt mua rồi tự khen.
 - Số đo, phòng và tuổi bé của khách chỉ nằm trên máy khách, không gửi về máy chủ. Khách bật Claude thì số đo của khách đi kèm câu hỏi gửi cho Claude.
 - Trang chung chạy tới 200 shop, mỗi shop 60 món đầu, tổng 3000 món. Hơn nữa thì cần làm tìm kiếm ở máy chủ.
+
+## Web của quán đặt ở nơi khác (Netlify, Cloudflare Pages)
+Mở shop trên máy chủ có https, vào Cài đặt, mục "Web ở nơi khác", bấm Tạo web. Web tạo từ đây gửi đơn về `/<shop>/phieu`, đơn hiện ở Quầy. Các web đó chỉ gửi đơn, xem và huỷ đơn của chính khách, không dùng được khoá chủ shop. Máy chủ tắt hoặc mất mạng thì web hiện mã QR, nhân viên bấm "Chụp phiếu của khách" ở Quầy.
