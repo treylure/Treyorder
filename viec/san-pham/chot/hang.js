@@ -32,3 +32,5 @@ window.HANG=[
 {id:'ghe-banh',ten:'Ghế bành trắng chần nút',gia:1890000,loai:'Đồ nhà',cat:1,cao:80,mo:'Ghế đơn lưng ôm, đặt cạnh cửa sổ hoặc trong phòng ngủ.',tt:['Rộng 70cm, cao 80cm','Nệm bọc vải']},
 {id:'ghe',ten:'Ghế đẩu gỗ trắng ngà',gia:350000,loai:'Đồ nhà',cat:1,cao:60,mo:'Ghế cao gọn, ngồi bàn bếp hoặc làm kệ đặt chậu cây.',tt:['Cao 60cm','Gỗ sơn trắng ngà']},
 {id:'xuong-rong',ten:'Xương rồng chậu đất cam',gia:85000,loai:'Đồ nhà',cat:1,cao:28,mo:'Cây nhỏ, chậu đất nung, đặt bệ cửa sổ có nắng.',tt:['Cao cả chậu 28cm','Tưới 2 tuần 1 lần']}]
+/* trang chung có shop thật: bỏ hàng mẫu, dùng hàng của các shop. Phí giao mỗi shop một khác nên xem ở quan.js */
+if(window.SAN){window.HANG.splice(0,1e9,...SAN.hang);Object.assign(window.SHOP,{phi:Math.max(0,...SAN.shops.map(s=>s.phi||0)),mien:1e15,luat:'Mỗi shop tự giao và nhận tiền riêng. Phí giao từng shop hiện ở giỏ hàng.'})}

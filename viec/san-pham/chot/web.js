@@ -1,5 +1,5 @@
 /* Web shop riêng của từng chủ: tên, logo, màu, tên miền phụ, tên miền riêng. Lưu lên máy chủ nếu có, không thì cất trong trình duyệt. */
-{const{$,esc,src}=CH,S=()=>CH.S,KS='chot-shop',MC=window.MAYCHU;let tin='',loi='',nh={},dang=0,cu='',co=!!MC
+{const{$,esc,src}=CH,S=()=>CH.S,KS='chot-shop',MC=window.MAYCHU,SAN=window.SAN,LG={phi:SHOP.phi,mien:SHOP.mien,luat:SHOP.luat};let tin='',loi='',nh={},dang=0,cu='',co=!!MC
 const khongDau=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)
 /* tên miền phụ dành riêng cho nền tảng thì thêm đuôi */
 const tenSub=t=>{const k=khongDau(t).padEnd(3,'0');return window.LOGIC.GIU.has(k)?k+'-shop':k}
@@ -8,20 +8,20 @@ const KT='chot-thieu',thieu=()=>{try{return JSON.parse(localStorage.getItem(KT))
 const dau=()=>JSON.stringify([S().hang,S().ten,S().mau,S().logo,S().cau,S().giu||0,S().tinh||'',S().dc||'',S().vt||0,MC?0:S().ton]),gia=()=>({ten:nh.ten??S().ten,cau:nh.cau??S().cau??'',mau:nh.mau||S().mau||'#0d5a44',sub:nh.sub??(S().sub||tenSub(nh.ten??S().ten)),ten_mien:nh.ten_mien??S().ten_mien??'',tinh:nh.tinh??S().tinh??'',dc:nh.dc??S().dc??''})
 /* Trang nền tảng chỉ để mua. Shop riêng nằm ở kho khác, chỉ có sau khi mở shop. S.tai: 'san' hoặc 'shop' */
 const donGio=()=>{const s=S();window.DAT?.quen();CH.napGio();s.quan=null;s.quanChon='';s.goi=s.tai!=='san'?s.hang.slice(0,2).map(h=>'1 '+h.ten.toLowerCase()):CH.GOI;Object.assign(s,{chon:[],loai:'',xemShop:'',bo:null,phong:null,nguoi:null,tv:null})}
-function san(){if(MC)return;const l=nap(),h=l?.hang||[];Object.assign(S(),{tai:'san',ten:SHOP.ten,cau:'',mau:'',logo:'',sub:'',ten_mien:'',rieng:false,ton:l?.ton||{},hang:[...h,...HANG.filter(x=>!h.some(y=>y.id===x.id))]});donGio()}
-function quan(q){if(!q||MC)return;Object.assign(S(),{tai:'q:'+q.id,ten:q.ten,cau:q.cau,mau:q.mau,logo:'',sub:'',ten_mien:'',rieng:true,ton:{},hang:structuredClone(q.hang)});donGio()}
+function san(){if(MC)return;if(SAN)Object.assign(SHOP,LG);const l=nap(),h=l?.hang||[];Object.assign(S(),{tai:'san',ten:SHOP.ten,cau:'',mau:'',logo:'',sub:'',ten_mien:'',rieng:false,ton:l?.ton||{},hang:[...h,...HANG.filter(x=>!h.some(y=>y.id===x.id))]});donGio()}
+function quan(q){if(!q||MC)return;if(SAN)Object.assign(SHOP,{phi:q.phi||0,mien:q.mien??1e15,luat:q.luat||LG.luat});Object.assign(S(),{tai:'q:'+q.id,ten:q.ten,cau:q.cau,mau:q.mau,logo:q.logo||'',sub:'',ten_mien:'',rieng:true,ton:{},hang:structuredClone(q.hang)});donGio()}
 function shop(){if(MC||S().tai==='shop')return;const l=nap();if(!l)return;Object.assign(S(),{cau:'',mau:'',logo:'',sub:'',ten_mien:'',tinh:'',dc:'',vt:null,ton:{}},l,{tai:'shop',thieu:thieu()});if(window.LOGIC.GIU.has(S().sub))S().sub+='-shop';co=true;donGio();cu=dau()}
 /* hàng mẫu phải đúng ngành shop bán. Ngành chưa có hàng mẫu thì để kệ trống. */
 const mauHop=c=>{const n=window.LOGIC.nganhCua(c);return structuredClone(n.length?HANG.filter(h=>window.LOGIC.cua(h)&&window.LOGIC.dungNganh(h,n)):HANG)}
-const coShop=()=>MC?!!KENH.khoa():!!nap()
-function moShop(){const d=$('moshop');d.innerHTML=`<form class="ngan doc"><div class="tua"><h2>Mở shop</h2><button type="button" class="phu" data-dong>Đóng</button></div><label>Tên shop<input name="ten" required minlength="2" maxlength="30" autocomplete="off"></label><label>Shop bán gì<input name="cau" maxlength="120" placeholder="Ví dụ: cà phê và bánh ngọt" autocomplete="off"></label><label class="tich"><input type="checkbox" name="mau" checked><span>Bày sẵn vài món mẫu đúng ngành để thử trước, nếu có</span></label><p class="loi" id="loims" role="alert"></p><button>Mở shop</button></form>`;d.showModal()}
+const coShop=()=>SAN?false:MC?!!KENH.khoa():!!nap()
+function moShop(){if(SAN){location.href='/ban-hang';return}const d=$('moshop');d.innerHTML=`<form class="ngan doc"><div class="tua"><h2>Mở shop</h2><button type="button" class="phu" data-dong>Đóng</button></div><label>Tên shop<input name="ten" required minlength="2" maxlength="30" autocomplete="off"></label><label>Shop bán gì<input name="cau" maxlength="120" placeholder="Ví dụ: cà phê và bánh ngọt" autocomplete="off"></label><label class="tich"><input type="checkbox" name="mau" checked><span>Bày sẵn vài món mẫu đúng ngành để thử trước, nếu có</span></label><p class="loi" id="loims" role="alert"></p><button>Mở shop</button></form>`;d.showModal()}
 document.addEventListener('submit',e=>{if(e.target.closest('#moshop')){e.preventDefault();const x=Object.fromEntries(new FormData(e.target)),ten=x.ten.trim();if(ten.length<2)return;try{localStorage.setItem(KS,JSON.stringify({ten,cau:x.cau.trim(),mau:'',logo:'',sub:tenSub(ten),ten_mien:'',hang:x.mau?mauHop(x.cau+', '+ten):[],rieng:!x.mau}))}catch{$('loims').textContent='Trình duyệt này không cho lưu shop. Tắt chế độ ẩn danh rồi thử lại.';return}$('moshop').close();CHU.vao()}})
 /* khách nhắn "tôi muốn mở shop" thì mở phiếu luôn */
 const hoiMo=t=>!MC&&/(?<![a-z])(mo|tao|lap|dang ky)\s+(mot |1 |cai )?(shop|gian hang|cua hang|tiem|quan)|(muon|dang ky) ban hang/.test(GM.tron(t))
 addEventListener('storage',e=>{if(e.key===KS&&S().tai==='san'){san();CH.veHet()}/* khách đặt ở thẻ khác thì số còn ở thẻ chủ shop đổi theo */else if(e.key===KS&&S().tai==='shop'){const l=nap(),yen=dau()===cu;if(l){S().ton=l.ton||{};if(yen)cu=dau()}}})
-const nap=()=>{if(MC)return null;try{return JSON.parse(localStorage.getItem(KS))}catch{return null}}
+const nap=()=>{if(MC||SAN)return null;try{return JSON.parse(localStorage.getItem(KS))}catch{return null}}
 /* khách đặt thì bớt số còn, khách huỷ thì cộng lại. Máy chủ chưa giữ số còn. */
-function truTon(mon,dau_,ten){const s=S(),q=String(s.tai).startsWith('q:');
+function truTon(mon,dau_,ten){if(SAN)return;const s=S(),q=String(s.tai).startsWith('q:');
  /* đơn của quán mẫu không được đụng vào kho của shop thật, dù trùng mã món */
  if(!MC&&window.GAN.MAU.some(x=>x.ten===(ten??s.ten)))return;const l=nap(),ton=q?{...l?.ton}:s.ton;for(const m of mon)if(ton[m.id]>=0)ton[m.id]=Math.max(0,ton[m.id]+dau_*m.sl);if(l)try{localStorage.setItem(KS,JSON.stringify({...l,ton:Object.fromEntries(Object.entries(ton).filter(([i])=>l.hang.some(h=>h.id===i)))}))}catch{}}
 const blobCua=async u=>{const[h,b]=u.split(','),t=atob(b);return new Blob([Uint8Array.from(t,c=>c.charCodeAt(0))],{type:h.match(/data:([^;]+)/)[1]})},len=async u=>u?.startsWith('data:')?(await KENH.goi('anh',await blobCua(u))).anh:u

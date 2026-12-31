@@ -96,9 +96,17 @@ https:// {
 }
 ```
 
-- `chot.vn`: danh sách shop và chỗ mở shop. Mỗi người mở tối đa 3 shop một ngày.
+- `chot.vn`: trang chung. Có shop nào bày hàng thì khách mua được hàng của mọi shop ở đây, giỏ tự tách mỗi shop một đơn, tiền về thẳng từng shop. Chưa shop nào có hàng thì hiện chỗ mở shop.
+- `chot.vn/ban-hang`: danh sách shop và chỗ mở shop. Mỗi người mở tối đa 3 shop một ngày.
 - `ten-shop.chot.vn`: web của shop. Chủ shop vào bằng `ten-shop.chot.vn/?chu=1` và khoá nhận lúc mở shop. Mất khoá thì xem trong `shop/ten-shop.json`.
 - Tên miền riêng: chủ shop điền ở mục Web shop rồi trỏ DNS theo hướng dẫn hiện ra.
 
 Nhớ sao lưu cả thư mục `shop/`: hàng, ảnh và đơn đều nằm trong đó. Chỉ dùng `SAU_CADDY=1` khi thật sự đứng sau Caddy.
 Người bán chịu trách nhiệm về hàng mình bán. Trước khi mở cho người lạ tự mở shop, hãy hỏi cơ quan quản lý về thủ tục cho sàn thương mại điện tử.
+
+## Tin nhắn và đánh giá
+- Khách bấm **Nhắn shop**, chủ shop trả lời ở mục **Khách hàng**. Agent soạn sẵn câu trả lời từ thông tin của shop, chủ shop đọc rồi mới bấm gửi.
+- Chỉ người đã nhận hàng qua web mới chấm sao và viết được. Mỗi món trong đơn một lần, gửi lại là sửa. Tên khách chỉ hiện chữ đầu. Chủ shop trả lời được nhưng không xoá được. Muốn gỡ lời xúc phạm thì người giữ máy chủ sửa tệp `shop/ten-shop.phieu` lúc máy tắt.
+- "Đã bán" đếm từ đơn đã giao, trừ đơn trả lại. Máy chưa chặn được chủ shop tự đặt mua rồi tự khen.
+- Số đo, phòng và tuổi bé của khách chỉ nằm trên máy khách, không gửi về máy chủ. Khách bật Claude thì số đo của khách đi kèm câu hỏi gửi cho Claude.
+- Trang chung chạy tới 200 shop, mỗi shop 60 món đầu, tổng 3000 món. Hơn nữa thì cần làm tìm kiếm ở máy chủ.

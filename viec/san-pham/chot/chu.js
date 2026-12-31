@@ -8,8 +8,8 @@ addEventListener('error',e=>lois.push(e.message||'Tệp không tải được'),
 const soViec=()=>S().hoi.length
 function ve(){if(!$('lenh'))X.innerHTML=`<header></header><nav aria-label="Việc của shop"></nav><div id="giua"><div id="viec"></div><form id="lenh"><div id="doi" aria-live="polite"></div><div id="anhgui"></div><label class="nut_"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.500" r="1.600"/><path d="m4 17 5-4 3.500 2.700L16 12l4.500 4"/></svg><input type="file" id="ltep" multiple accept="image/jpeg,image/png,image/webp" aria-label="Gửi ảnh cho agent"></label><input type="text" id="lcau" maxlength="800" autocomplete="off" placeholder="Nhắn agent việc cần làm" aria-label="Nhắn agent việc cần làm"><button>Gửi</button></form></div>`
  const khoa=window.MAYCHU&&!KENH.khoa();$('lenh').hidden=khoa;X.querySelector('header').innerHTML=`<b>${xem==='nha'&&!window.MAYCHU?'Chốt':esc(S().ten)}</b><div><button class="phu" data-raw>Xem web</button>${window.MAYCHU?'':'<button class="phu" data-ra>Về Chốt</button>'}</div>`
- X.querySelector('nav').innerHTML=[['nha','Cửa hàng',soViec()],['don','Đơn online',DON.soViec()],['quay','Quầy tại quán',QUAY.dangLam()],['hang_','Món hàng'],['web','Cài đặt']].map(([k,t,n])=>`<button data-x="${k}" aria-pressed="${xem===k}">${t}${n?`<span class="so">${n}</span>`:''}</button>`).join('')
- veDoi();if(xem==='nha'&&!khoa)return veBan();$('viec').innerHTML=xem==='quay'||khoa?QUAY.ve():xem==='don'?DON.veQuan():xem==='web'?WEB.ve():veHangHoa()}
+ X.querySelector('nav').innerHTML=[['nha','Cửa hàng',soViec()],['don','Đơn online',DON.soViec()],['quay','Quầy tại quán',QUAY.dangLam()],['khach','Khách hàng',KHACH.soViec()],['hang_','Món hàng'],['web','Cài đặt']].map(([k,t,n])=>`<button data-x="${k}" aria-pressed="${xem===k}">${t}${n?`<span class="so">${n}</span>`:''}</button>`).join('')
+ veDoi();if(xem==='nha'&&!khoa)return veBan();$('viec').innerHTML=xem==='quay'||khoa?QUAY.ve():xem==='khach'?KHACH.veChu():xem==='don'?DON.veQuan():xem==='web'?WEB.ve():veHangHoa()}
 /* ---------- trò chuyện với agent ---------- */
 let L=[],tiep=null,gui=[]
 const veGui=()=>{$('anhgui').innerHTML=gui.length?gui.map(a=>`<img src="${a.url}" alt="Ảnh sắp gửi">`).join('')+'<button type="button" class="phu" data-boanh>Bỏ ảnh</button>':''}
@@ -220,4 +220,4 @@ function vao(){CH.dung();document.querySelectorAll('dialog[open]').forEach(d=>d.
 async function ra(web){TAY.luot();TAY.an();await WEB.kiem();if(!web)WEB.san();X.hidden=true;document.body.classList.remove('chu');scrollTo(0,0);veHet()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='chu')return window.MAYCHU||WEB.coShop()?vao():WEB.moShop();if('san'in b.dataset||'vaoshop'in b.dataset){'san'in b.dataset?WEB.san():WEB.shop();scrollTo(0,0);veHet()}})
 window.CHU={vao,ra}
-window.claude?.use?.('downloads').then(x=>{tai=x;if(!X.hidden)veNav()}).catch(()=>{});QUAY.khiDoi=()=>veNav();CH.toi=toi;window.__chu={chay,R,ban:()=>ban}}
+window.claude?.use?.('downloads').then(x=>{tai=x;if(!X.hidden)veNav()}).catch(()=>{});QUAY.khiDoi=()=>veNav();KHACH.khiDoi=()=>{if(!X.hidden&&xem==='khach')veNav()};CH.toi=toi;window.__chu={chay,R,ban:()=>ban}}

@@ -1,15 +1,32 @@
 /* Sổ phiếu của từng quán, cất trong một tệp. Giá luôn lấy từ hàng của quán, không tin giá máy khách gửi. */
 import fs from'node:fs';import{randomBytes}from'node:crypto';import{NGANH,GM}from'./nao.mjs'
 const chu=(x,n)=>String(x??'').replace(/\s+/g,' ').trim().slice(0,n),loi=(ma,t)=>Object.assign(Error(t),{ma}),tong=p=>p.mon.reduce((a,m)=>a+m.gia*m.sl,0)+(p.phi||0)
-export class SoPhieu{constructor(shop,tep){this.shop=shop;this.tep=tep;let co='';try{co=fs.readFileSync(tep,'utf8')}catch{}this.d=co?JSON.parse(co):{phieu:{},cai:{}};this.d.tien??={khoa:randomBytes(24).toString('hex'),gd:{},la:[],cuoi:0}}
- luu(){const l=Object.values(this.d.phieu).filter(p=>p.t>Date.now()-60*864e5).sort((a,b)=>b.t-a.t).slice(0,20000);this.d.phieu=Object.fromEntries(l.map(p=>[p.id,p]));fs.writeFileSync(this.tep+'.moi',JSON.stringify(this.d),{mode:0o600});fs.renameSync(this.tep+'.moi',this.tep)}
+/* khách đã nhận hàng: đơn giao qua bước giao, đơn tại quán làm xong. Đơn trả lại thì không tính */
+const daXong=p=>!p.huy&&p.th?.tt!=='dong_y'&&(!!p.xong||p.k!=='rieng'&&NGANH.giai(NGANH.MAU[p.k]||NGANH.MAU.giao,p)==='da')
+export class SoPhieu{constructor(shop,tep){this.shop=shop;this.tep=tep;let co='';try{co=fs.readFileSync(tep,'utf8')}catch{}this.d=co?JSON.parse(co):{phieu:{},cai:{}};this.d.tien??={khoa:randomBytes(24).toString('hex'),gd:{},la:[],cuoi:0};this.d.tro??={};this.d.dg??=[];this.d.daBan??={}}
+ luu(){this.nhoTk=null;/* đơn cũ bị dọn thì lượt mua vẫn phải còn */for(const p of Object.values(this.d.phieu))if(p.t<=Date.now()-60*864e5&&daXong(p))for(const m of p.mon)this.d.daBan[m.id]=(this.d.daBan[m.id]||0)+m.sl
+  const l=Object.values(this.d.phieu).filter(p=>p.t>Date.now()-60*864e5).sort((a,b)=>b.t-a.t).slice(0,20000);this.d.phieu=Object.fromEntries(l.map(p=>[p.id,p]));fs.writeFileSync(this.tep+'.moi',JSON.stringify(this.d),{mode:0o600});fs.renameSync(this.tep+'.moi',this.tep)}
  /* khách chỉ thấy đơn của mình. Khoá nhận tiền và tiền lạ chỉ chủ shop thấy. */
- xem(chuShop,ids){const m=Date.now()-3*864e5,t=this.d.tien;return{cai:this.d.cai,phieu:Object.values(this.d.phieu).filter(p=>chuShop?p.t>m||!p.xong||p.dc:ids.includes(p.id)),tu:!!t.cuoi,...(chuShop?{tien:{khoa:t.khoa,la:t.la,cuoi:t.cuoi}}:{})}}
+ xem(chuShop,ids,tro=[]){const m=Date.now()-3*864e5,t=this.d.tien;return{cai:this.d.cai,phieu:Object.values(this.d.phieu).filter(p=>chuShop?p.t>m||!p.xong||p.dc:ids.includes(p.id)),tro:chuShop?Object.values(this.d.tro):tro.filter(i=>Object.hasOwn(this.d.tro,i)).map(i=>this.d.tro[i]),...(chuShop?{dg:this.d.dg}:{}),tu:!!t.cuoi,...(chuShop?{tien:{khoa:t.khoa,la:t.la,cuoi:t.cuoi}}:{})}}
  them(x,chuShop){const mon=(Array.isArray(x.mon)?x.mon:[]).slice(0,30).map(m=>{const h=this.shop.hang.find(h=>h.id===m?.id);if(!h)throw loi(400,'Món này quán không có');const z=GM.sizes(h).includes(m.size)?m.size:'',pl=h.pl?.ds.some(x=>x.ten===m.pl)?m.pl:'';return{id:h.id,ten:h.ten,...(pl?{pl}:{}),size:z,gia:GM.gia(h,z,pl),sl:Math.min(50,Math.max(1,m.sl|0)),ghi:chu(m.ghi,120)}});if(!mon.length)throw loi(400,'Đơn chưa có món')
   if(!chuShop&&Object.values(this.d.phieu).filter(p=>p.b<0&&!p.xong).length>=200)throw loi(429,'Quán đang có quá nhiều đơn chờ')
   const t=Date.now(),tm=mon.reduce((a,m)=>a+m.gia*m.sl,0),giao=!!x.dc&&!chuShop,p={id:randomBytes(12).toString('hex'),khach:chu(x.khach,20),k:x.k==='rieng'||NGANH.MAU[x.k]?x.k:'giao',ban:Math.min(99,Math.max(0,x.ban|0)),b:-1,mon,loi:chu(x.loi,300),ghi:chu(x.ghi,120),phi:giao&&tm<(this.shop.mien??Infinity)?this.shop.phi||0:0,t,tu:t}
   if(giao){Object.assign(p,{ten:chu(x.ten,60),sdt:chu(x.sdt,15),dc:chu(x.dc,300),tr:x.tr==='ck'?'ck':'cod',vet:[{t,s:'Đã đặt hàng'}]});if(!/^0[\d .]{8,13}$/.test(p.sdt)||!p.ten)throw loi(400,'Thiếu tên hoặc số điện thoại chưa đúng')}
-  if(chuShop)Object.assign(p,{b:Math.max(-1,x.b|0),so:x.so|0,tt:chu(x.tt,30),tien:x.tien?1:0});this.d.phieu[p.id]=p;this.luu();return p}
+  if(chuShop)Object.assign(p,{cs:1,b:Math.max(-1,x.b|0),so:x.so|0,tt:chu(x.tt,30),tien:x.tien?1:0});this.d.phieu[p.id]=p;this.luu();return p}
+ /* trò chuyện giữa khách và chủ shop. Mã cuộc trò chuyện là khoá của khách, ai gửi thì máy chủ tự ghi. */
+ chat(x,chuShop){const T=this.d.tro;let c=x.id&&Object.hasOwn(T,x.id)?T[x.id]:null;const s=chu(x.s,500);if(x.id&&!c)throw loi(404,'Không có cuộc trò chuyện này');if(x.doc&&c){c[chuShop?'dq':'dk']=Date.now();this.luu();return c}
+  if(!s)throw loi(400,'Tin trống');if(!c){if(chuShop)throw loi(403,'Khách nhắn trước thì shop mới trả lời được');c={id:randomBytes(12).toString('hex'),ten:chu(x.ten,40)||'Khách',tin:[],t:0,dq:0,dk:0};const l=Object.values(T).sort((a,b)=>a.t-b.t);if(l.length>=2000)delete T[l[0].id];T[c.id]=c}
+  if(!chuShop){let n=0;for(let i=c.tin.length-1;i>=0&&c.tin[i].a==='k';i--)n++;if(n>=20)throw loi(429,'Bạn đã nhắn nhiều tin, chờ shop trả lời nhé')}
+  const t=Date.now(),mon=this.shop.hang.some(h=>h.id===x.mon)?x.mon:'';c.tin=[...c.tin,{a:chuShop?'q':'k',t,s,...(mon?{mon}:{})}].slice(-100);c.t=t;c[chuShop?'dq':'dk']=t;this.luu();return c}
+ /* đánh giá: phải có đơn đã nhận và có món đó. Mỗi đơn một đánh giá cho mỗi món, gửi lại là sửa. Chủ shop chỉ trả lời được, không xoá được. */
+ danhGia(x,chuShop){const D=this.d.dg;if(chuShop){const d=D.find(d=>d.id===x.id);if(!d)throw loi(404,'Không có đánh giá này');d.tl=chu(x.tl,400);this.luu();return d}
+  const p=Object.hasOwn(this.d.phieu,x.phieu)?this.d.phieu[x.phieu]:null,m=p?.mon.find(m=>m.id===x.mon),sao=Math.round(+x.sao);if(!m||p.cs||!daXong(p))throw loi(409,'Nhận hàng rồi mới đánh giá được');if(!(sao>=1&&sao<=5))throw loi(400,'Bạn chọn số sao giúp mình')
+  const cu=D.find(d=>d.p===p.id&&d.mon===m.id),ten=(p.ten||'').split(' ').pop(),moi={sao,s:chu(x.s,500),t:Date.now()};if(cu)Object.assign(cu,moi);else{D.unshift({id:randomBytes(6).toString('hex'),p:p.id,mon:m.id,ten:ten?ten[0].toUpperCase()+'***':'Khách',loai:[m.pl,m.size&&'size '+m.size].filter(Boolean).join(', '),...moi});D.length=Math.min(D.length,5000)}
+  p.dg={...p.dg,[m.id]:sao};this.luu();return p}
+ docDg(mon){return this.d.dg.filter(d=>!mon||d.mon===mon).slice(0,100).map(({p,...d})=>d)}
+ /* điểm và lượt mua, tính từ đơn thật: {mon:{id:[sao trung bình, số đánh giá, đã bán]},sao,n,ban} */
+ tk(){if(this.nhoTk)return this.nhoTk;const mon={},o=i=>mon[i]??=[0,0,0];let t=0;for(const d of this.d.dg){const x=o(d.mon);x[0]+=d.sao;x[1]++;t+=d.sao}for(const[i,n]of Object.entries(this.d.daBan))o(i)[2]+=n;for(const p of Object.values(this.d.phieu))if(daXong(p))for(const m of p.mon)o(m.id)[2]+=m.sl
+  const n=this.d.dg.length,tb=(a,b)=>b?Math.round(a/b*10)/10:0;for(const x of Object.values(mon))x[0]=tb(x[0],x[1]);return this.nhoTk={mon,sao:tb(t,n),n,ban:Object.values(mon).reduce((a,x)=>a+x[2],0)}}
  qt(p){return p.k==='rieng'?NGANH.soat(this.d.cai.rieng)||NGANH.MAU.uong_ban:NGANH.MAU[p.k]||NGANH.MAU.giao}
  sua(id,x,chuShop){const p=Object.hasOwn(this.d.phieu,id)?this.d.phieu[id]:null;if(!p)throw loi(404,'Không có phiếu này')
   /* hai bên nhắn nhau trong từng đơn, ai gửi thì máy chủ tự ghi, không tin máy khách */
