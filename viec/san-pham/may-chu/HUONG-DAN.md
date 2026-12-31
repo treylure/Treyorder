@@ -116,3 +116,11 @@ Người bán chịu trách nhiệm về hàng mình bán. Trước khi mở cho
 
 ## Web của quán đặt ở nơi khác (Netlify, Cloudflare Pages)
 Mở shop trên máy chủ có https, vào Cài đặt, mục "Web ở nơi khác", bấm Tạo web. Web tạo từ đây gửi đơn về `/<shop>/phieu`, đơn hiện ở Quầy. Các web đó chỉ gửi đơn, xem và huỷ đơn của chính khách, không dùng được khoá chủ shop. Máy chủ tắt hoặc mất mạng thì web hiện mã QR, nhân viên bấm "Chụp phiếu của khách" ở Quầy.
+
+## Lên Google, Bing và iPhone
+Máy chủ tự làm cho từng shop: tên trang, câu mô tả, ảnh khi gửi link, thông tin quán theo schema.org, `robots.txt`, `sitemap.xml`, biểu tượng và tệp khai báo app. Việc phải làm tay, một lần cho cả nền tảng:
+1. Vào Google Search Console, thêm **Miền** (`chot.vn`), xác minh bằng bản ghi TXT ở nơi mua tên miền. Cách này gồm luôn mọi tên miền phụ.
+2. Mục Sơ đồ trang web, gửi `https://chot.vn/sitemap.xml`. Tệp này liệt kê web của mọi shop có hàng.
+3. Làm tương tự ở Bing Webmaster Tools nếu cần.
+
+Địa chỉ chính của shop là `ten-shop.chot.vn`. Tên miền riêng chỉ thành địa chỉ chính khi đã có người vào shop bằng tên miền đó. Shop chưa có món thì không cho lên Google.
