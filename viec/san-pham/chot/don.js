@@ -54,6 +54,6 @@ async function bam(v,nut,ve){const[k,a]=v.split('|'),p=KENH.lay(a);loi='';try{if
  if(k==='huy'&&p){if(nut.dataset.chac!=='1'){nut.dataset.chac='1';nut.textContent='Bấm lần nữa để huỷ';return}const lay=giai(p)==='lay';await KENH.sua(a,{huy:'quan',xong:1,tu:Date.now()});if(lay&&!window.MAYCHU)WEB.truTon(p.mon,1,p.shop)}
  if(k==='toi'&&p){const x=NGANH.sau(qt(p),p);if(giaoToi(p)){const c=i=>document.querySelector(`[data-${i}="${a}"]`)?.value.trim()||'';x.ship={hang:c('vc'),ma:c('mvd').replace(/[^\w-]/g,'')};x.vet.at(-1).s+=`. Giao cho ${x.ship.hang==='Tự giao'?'người của shop':x.ship.hang}`}await KENH.sua(a,x);const d=CH.S.don.find(d=>d.pid===a);if(d&&giai(KENH.lay(a))==='da')d.xong=1}
  }catch(e){loi=e?.noi||'Chưa lưu được. Kiểm tra mạng rồi bấm lại.'}ve()}
-const veNut=()=>{const n=cua().filter(p=>p.dc?!['da','huy'].includes(giai(p)):!p.huy&&!(p.xong&&p.tra)).length;$('donmua').hidden=!cua().length;$('sodon').textContent=n;$('sodon').hidden=!n;if(hop.open)veKhach()}
+const veNut=()=>{const n=cua().filter(p=>p.dc?!['da','huy'].includes(giai(p)):!p.huy&&!(p.xong&&p.tra)).length;$('sodon').textContent=n;$('sodon').hidden=!n;if(hop.open)veKhach()}
 KENH.khi(veNut);addEventListener('DOMContentLoaded',()=>KENH.san.then(veNut))
 window.DON={moiDC,ghiDC,timDC,noiGiao,macDinh,get tam(){return tam},TINH,so,boDC(i){luuSo(so().filter((_,j)=>j!==i))},veNut,monTen,form,doc,giai,ma,chang,moKhach,veQuan,bam,soViec:()=>online().filter(p=>giai(p)==='cho'||canXem(p)).length,mo(id){tab='';moKhach()}}}
