@@ -15,7 +15,9 @@ function chac(h,a,cau,s,i){if(a.includes(' ')||a.length<2)return true;const goc=
  const sau=s.slice(i+a.length).match(/^\s+([a-z0-9]+)/)?.[1];return!sau||/\d/.test(sau)||DEM.has(sau)||!!SO[sau]||tron([h.ten,h.mo||'',...(h.tt||[]),...(h.pl?.ds||[]).map(x=>x.ten)].join(' ')).split(/[^a-z0-9]+/).includes(sau)}
 /* kiểu đồ uống, đồ ăn khách nói rõ mà món của shop không phải: "trà sữa latte", "cà phê đen". Không lặng lẽ lấy món khác thay vào. */
 const KIEU=['latte','macchiato','mocha','espresso','americano','cappuccino','capuchino','bạc xỉu','đen','muối','trứng','cốt dừa','trân châu','khoai môn','matcha','socola','sôcôla','chocolate','cacao','dâu','dâu tây','kem cheese','phô mai','ô long','olong','oolong','thái','thái xanh','hồng trà','đường đen','hokkaido','đào','vải','bạc hà','gừng','táo','dứa','xoài','nhài','hạt dẻ','nóng','nâu','chay','bò','gà','heo','hải sản','xá xíu'],MO=new Set('den nau dao vai dau tao dua thai muoi trung bo ga chay gung nong heo'.split(' '))
-function khac(cau,hang){const g=cau.normalize('NFC').toLowerCase(),s=tron(cau),dau=/[^\x00-\x7f]/.test(g);const l=[];for(const h of hang)if(['Đồ uống','Đồ ăn'].includes(h.loai))for(const a of ten(h))for(const m of s.matchAll(new RegExp('(?<![a-z0-9])'+thoat(a)+'(?![a-z0-9])','g')))l.push({i:m.index,a,h})
+/* shop tự đặt tên loại, ví dụ "Trà", nên nhìn cả tên món */
+const AN=/^(trà|cà phê|cafe|cacao|matcha|latte|sinh tố|soda|bạc xỉu|sữa chua|chè|bánh mì|bún|phở|cơm|mì|nước (ép|cam|chanh|mía|dừa))(?!\p{L})/iu
+function khac(cau,hang){const g=cau.normalize('NFC').toLowerCase(),s=tron(cau),dau=/[^\x00-\x7f]/.test(g);const l=[];for(const h of hang)if(['Đồ uống','Đồ ăn'].includes(h.loai)||AN.test(h.ten.normalize('NFC')))for(const a of ten(h))for(const m of s.matchAll(new RegExp('(?<![a-z0-9])'+thoat(a)+'(?![a-z0-9])','g')))l.push({i:m.index,a,h})
  /* câu gọi nhiều món thì soát từng món, không chỉ món đầu */
  l.sort((x,y)=>x.i-y.i||y.a.length-x.a.length);let het=0;for(const v of l){if(v.i<het)continue;het=v.i+v.a.length;const r=khac1(v,cau,hang,g,s,dau);if(r)return r}return null}
 function khac1(v,cau,hang,g,s,dau){
