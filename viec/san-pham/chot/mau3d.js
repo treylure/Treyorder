@@ -1,12 +1,14 @@
 /* Người mẫu 3D nhìn từ phía trang: ưu tiên dựng ở luồng riêng, máy nào không chạy được thì dựng ngay trên trang. */
-const MAC={ao:'ao',khoac:'khoac','quan-kaki':'quan','quan-hong':'quan',vay:'vay','giay-xanh':'giay',non:'non',kinh:'kinh',balo:'balo','dong-ho':'dong-ho',tui:'tui'},co=i=>i in MAC
-const THU=['ao','quan-kaki','quan-hong','vay','giay-xanh','khoac','non','kinh','balo','dong-ho','tui'],xep=l=>[...l].filter(co).sort((a,b)=>THU.indexOf(a)-THU.indexOf(b))
+export const MAC={ao:'ao',khoac:'khoac','quan-kaki':'quan','quan-hong':'quan',vay:'vay','giay-xanh':'giay',non:'non',kinh:'kinh',balo:'balo','dong-ho':'dong-ho',tui:'tui'},co=i=>i in MAC
+const THU=['ao','quan-kaki','quan-hong','vay','giay-xanh','khoac','non','kinh','balo','dong-ho','tui'];export const xep=l=>[...l].filter(co).sort((a,b)=>THU.indexOf(a)-THU.indexOf(b))
 let tho=null,so=0,hong=false,phien=0;const cho=new Map,bao_=new Map
 function moTho(){if(hong)return Promise.resolve(null);return tho??=new Promise(ok=>{let w,h;const bo=()=>{clearTimeout(h);hong=true;tho=null;try{w?.terminate()}catch{}for(const[,no]of cho.values())no(Error('Luồng 3D dừng'));cho.clear();ok(null)}
  try{if(!HTMLCanvasElement.prototype.transferControlToOffscreen)return bo();w=new Worker(new URL('./tho3d.js',import.meta.url),{type:'module'})}catch{return bo()}
  h=setTimeout(bo,9000);w.onerror=bo;w.onmessage=e=>{const d=e.data;if(d.san){clearTimeout(h);return ok(w)}if(d.bao)return bao_.get(d.phien)?.(d.bao);const c=cho.get(d.so);cho.delete(d.so);if(c)d.loi?c[1](Error(d.loi)):c[0](d.kq)}})}
 const hoi=(w,m,ch)=>new Promise((ok,no)=>{const i=++so;cho.set(i,[ok,no]);w.postMessage({...m,so:i},ch||[])})
-const nuKhong=X=>X.kieu==='Nữ'||X.mon.includes('vay')||X.kieu!=='Nam'&&X.mon.includes('quan-hong')
+/* món cùng chỗ thì thay nhau, bấm món đang mặc thì cởi ra */
+export const doiMon=(l,id)=>{const q=MAC[id],bo=q==='vay'?['ao','quan','vay']:q==='ao'||q==='quan'?[q,'vay']:[q];return xep(l.includes(id)?l.filter(i=>i!==id):[...l.filter(i=>!bo.includes(MAC[i])),id])}
+export const nuKhong=X=>X.kieu==='Nữ'||X.mon.includes('vay')||X.kieu!=='Nam'&&X.mon.includes('quan-hong')
 /* làm nóng: tải thư viện và dữ liệu dáng trước, ở luồng riêng */
 export async function nong(nu=true){const w=await moTho();if(w)await hoi(w,{v:'nong',nu}).catch(()=>{})}
 function khung(el){const cv=document.createElement('canvas');cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','Người mẫu 3D mặc thử');cv.style.cssText='touch-action:pan-y;width:100%;height:100%;display:block';el.append(cv);return cv}
@@ -26,5 +28,5 @@ export async function mo(el,X,{bao=()=>{}}={}){const nu0=nuKhong(X),cao0=+X.cao|
   /* dáng nam không có dữ liệu váy, phải dựng lại dáng nữ */
   macDuoc:l=>nu0||!l.includes('vay'),
   /* khách tự bấm: mặc vào hoặc cởi ra, món cùng chỗ thì thay nhau */
-  thu(id){const q=MAC[id],bo=q==='vay'?['ao','quan','vay']:q==='ao'||q==='quan'?[q,'vay']:[q];dich=xep(dich.includes(id)?dich.filter(i=>i!==id):[...dich.filter(i=>!bo.includes(MAC[i])),id]);mac=[...dich];goi('dat',dich);return[...dich]},
+  thu(id){dich=doiMon(dich,id);mac=[...dich];goi('dat',dich);return[...dich]},
   huy(){ro.disconnect();tat();cv.remove()}}}

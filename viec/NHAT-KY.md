@@ -45,3 +45,4 @@ Tiền đã nhận: 0đ
 - 2026-12-31: Web tại quán do Chốt cấp sẵn, shop tự đặt tên miền phụ, Quầy nằm trong đó. Điều khoản hiện lúc mở shop và phải đồng ý. Khách chấm món từ web của quán, shop chỉ trả lời.
 - 2026-12-31: Phần cho Google và iPhone: mô tả, sitemap, thông tin quán, biểu tượng từng shop, thêm ra màn hình chính, chỗ chủ shop xem trước trên Google. Chờ tên miền và máy chủ mới chạy thật.
 - 2026-12-31: Sửa con trỏ và nhãn che nhầm trong giỏ (bám theo khi cuộn, tự sang ô còn thiếu). Phối đồ có bảng đang mặc kèm giá, giữ món, đổi món còn lại. Phòng 3D bày thêm, dọn bớt ngay. Thêm Vuốt chọn gu. Người mẫu như người thật chưa có, chờ người dùng duyệt chi phí tạo ảnh.
+- 2026-12-31: Khung thay đồ bằng ảnh người mẫu: vệt sáng quét đổi đồ, loại đồ, phóng gần, tự về 3D khi món chưa có ảnh. Có ảnh đầu tiên (áo thun, quần kaki) do người dùng tạo bằng AI, đã tách nền bằng cong-cu/tach-nguoi.py. Còn chờ ảnh váy hoa và áo khoác.
