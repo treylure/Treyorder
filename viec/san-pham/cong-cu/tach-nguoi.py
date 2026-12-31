@@ -1,5 +1,5 @@
 """Tách nền ảnh người mẫu (nền studio trơn) và canh cùng khổ, cùng chỗ đứng.
-Cách dùng: python3 tach-nguoi.py anh-vao.png ../chot/nguoi-anh/nu-1.webp"""
+Cách dùng: python3 tach-nguoi.py anh-vao.png nu-1.webp"""
 import sys,os,numpy as np,cv2,onnxruntime as ort
 RONG,CAO,DINH,DAY=720,1440,14,1426
 vao,ra=sys.argv[1:3];I=cv2.imread(vao);h,w=I.shape[:2]

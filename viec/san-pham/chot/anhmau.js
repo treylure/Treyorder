@@ -1,4 +1,3 @@
-/* Ảnh người mẫu cho khung thay đồ. Chưa có ảnh thì để null, trang tự dùng người mẫu 3D.
-   Mỗi dáng: {bo:[{mon:['ao','quan-kaki'],src:'nguoi-anh/nu-1.webp'},...]}
-   mon: đúng các món thấy được trong ảnh. Mọi ảnh của một dáng phải cùng người, cùng thế đứng, cùng khổ, đã tách nền. Ảnh đầu tiên là ảnh lúc mới mở. */
-window.ANHMAU={nu:{bo:[{mon:['ao','quan-kaki'],src:'nguoi-anh/nu-1.webp'}]},nam:null}
+/* Người mẫu bằng ảnh cho khung thay đồ. Mỗi món là một lớp ảnh trong suốt đã uốn theo dáng người, do cong-cu/ghep-do.py tạo ra.
+   mon: các món đã có lớp ảnh. lop: chỗ đặt từng lớp trên khổ kho [trái, trên, ngang, cao]. Dáng chưa có ảnh thì để null, trang dùng 3D. */
+window.ANHMAU={nu:{goc:'nguoi-anh/nu/',kho:[720,1440],mon:['ao','khoac','quan-kaki','quan-hong','vay','giay-xanh','non','kinh','balo','dong-ho','tui'],lop:{"quan-kaki":[200,506,347,849],"giay-trang":[258,1326,226,102],"than":[178,10,371,787],"toc":[230,10,237,424],"tay":[181,541,366,256],"khoac":[166,238,388,498],"than-khoac":[178,10,363,681],"tay-khoac":[181,706,366,91],"quan-hong":[230,507,259,857],"quan-xanh":[230,507,259,857],"quan-den":[230,507,259,857],"giay-xanh":[245,1339,239,89],"kinh":[301,86,128,75],"non":[257,4,207,137],"dong-ho":[486,659,54,61],"tui":[63,764,279,462],"balo-sau":[217,237,290,453],"balo":[240,242,247,233],"vay":[179,239,364,778],"vay-khoac":[182,253,361,764],"nguc":[296,227,135,143],"chan":[263,986,201,406],"than-vay":[181,10,366,787]}},nam:null}
