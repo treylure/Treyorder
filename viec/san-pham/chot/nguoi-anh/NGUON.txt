@@ -1,2 +1,1 @@
 Ảnh người mẫu ở đây do AI tạo, người dùng dự án cung cấp ngày 31/12/2026. Người trong ảnh không có thật. App phải ghi rõ là ảnh minh hoạ do AI tạo.
-Thư mục nu/: từng lớp cắt từ ảnh người mẫu trên và ảnh sản phẩm trong anh/ (Unsplash License), uốn theo dáng người bằng cong-cu/ghep-do.py. Thân váy, chân và quai balo dựng lại từ màu và vải trong ảnh.
