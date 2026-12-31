@@ -47,3 +47,4 @@ Tiền đã nhận: 0đ
 - 2026-12-31: Sửa con trỏ và nhãn che nhầm trong giỏ (bám theo khi cuộn, tự sang ô còn thiếu). Phối đồ có bảng đang mặc kèm giá, giữ món, đổi món còn lại. Phòng 3D bày thêm, dọn bớt ngay. Thêm Vuốt chọn gu. Người mẫu như người thật chưa có, chờ người dùng duyệt chi phí tạo ảnh.
 - 2026-12-31: Khung thay đồ bằng ảnh người mẫu: vệt sáng quét đổi đồ, loại đồ, phóng gần, tự về 3D khi món chưa có ảnh. Có ảnh đầu tiên (áo thun, quần kaki) do người dùng tạo bằng AI, đã tách nền bằng cong-cu/tach-nguoi.py. Còn chờ ảnh váy hoa và áo khoác.
 - 2026-12-31: Gỡ bản ghép đồ từ ảnh sản phẩm lên ảnh người mẫu theo yêu cầu. Khung thay đồ về lại như trước, chờ người mẫu mới làm bằng Meshy.
+- 2026-12-31: Thêm Tủ đồ để khách có lý do quay lại sau khi mua: agent phối sẵn bộ mỗi ngày từ đồ khách đang có, khách chụp thêm đồ ở nhà, canh giá và báo khi giảm hoặc có hàng lại, mua cả bộ thì chỉ tính món chưa có.
