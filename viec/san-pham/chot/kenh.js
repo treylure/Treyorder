@@ -10,6 +10,8 @@ async function goi(d,b,goc=MC.goc){const r=await fetch(`${goc}/${d}`,{method:b?'
 /* mã cuộc trò chuyện của khách với từng shop: {mã shop: mã trò chuyện}. Trang của một shop thì khoá là id của shop đó */
 const KT='chot-tro',maTro=()=>lay_(KT,{}),nhoTro=(sh,id)=>cat_(KT,{...maTro(),[sh]:id})
 /* ---------- trang chung: mã món có kèm mã shop, gửi đi thì bỏ, nhận về thì ghép lại ---------- */
+/* gửi tệp lớn, báo được đã gửi tới đâu */
+const guiTep=(d,b,bao,sg)=>new Promise((ok,no)=>{const x=new XMLHttpRequest,bo=()=>x.abort();x.open('POST',`${MC.goc}/${d}`);x.setRequestHeader('content-type',b.type);x.setRequestHeader('x-khoa',khoa());x.upload.onprogress=e=>e.lengthComputable&&bao?.(e.loaded/e.total);x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status===200?ok(j):no({noi:j.loi||'Máy chủ chưa nhận được video. Bạn thử lại nhé.'})};x.onerror=()=>no({noi:'Mất mạng khi đang gửi. Bạn thử lại nhé.'});x.onabort=()=>no({huy:1});sg?.addEventListener('abort',bo);x.onloadend=()=>sg?.removeEventListener('abort',bo);x.send(b)})
 const KSD='chot-san-don',bo=i=>String(i).split('__').pop(),shopSan=i=>SAN.shops.find(s=>s.id===i),goiS=(sh,d,b)=>goi(d,b,'/'+encodeURIComponent(sh)),vao=(sh,p)=>({...p,sh,shop:shopSan(sh)?.ten||sh,mon:p.mon.map(m=>({...m,id:`${sh}__${m.id}`})),...(p.dg?{dg:Object.fromEntries(Object.entries(p.dg).map(([k,v])=>[`${sh}__${k}`,v]))}:{})}),caiS={}
 async function hoiSan(){const don=lay_(KSD,{}),ch=maTro(),cac=new Set([...Object.values(don),...Object.keys(ch).filter(shopSan)]);let doi=0
  await Promise.all([...cac].slice(0,20).map(async sh=>{const ids=cuaToi().filter(i=>don[i]===sh).slice(0,20);try{const j=await goiS(sh,`phieu?ids=${ids.join()}&tro=${ch[sh]||''}`),s=JSON.stringify(j);if(caiS[sh]?.s===s)return;caiS[sh]={s,cai:j.cai,tu:j.tu};for(const p of j.phieu)phieu[p.id]=vao(sh,p);for(const c of j.tro||[])tro[c.id]={...c,sh,shop:shopSan(sh)?.ten||sh};doi=1}catch{}}));if(doi)bao()}
@@ -44,7 +46,7 @@ const DG={
  async traLoi(id,tl){if(MC){const d=await goi('danh-gia',{id,tl});dgShop=dgShop.map(x=>x.id===id?d:x);cu='';return bao()}await datCai({dg:(cai.dg||[]).map(d=>d.id===id?{...d,tl:String(tl).slice(0,400)}:d)})}}
 /* báo máy chủ có thêm hay bớt một người theo dõi, chỉ gửi mã ngẫu nhiên của máy này */
 const theo=(sh,co)=>{if(!SAN)return;let ma=lay_('chot-ma-theo','');if(!ma)cat_('chot-ma-theo',ma=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join(''));goiS(sh,'theo',{ma,co:co?1:0}).catch(()=>{})}
-window.KENH={theo,get nguoiTheo(){return nguoiTheo},cuaToi:donToi,dsShop:()=>KENH.ds().filter(donToi),goi,get tien(){return tien},get tu(){return tu},san,ds,lay:i=>phieu[i],get cai(){return cai},get noi(){return noi},khoa,khi:f=>nghe.push(f),
+window.KENH={guiTep,theo,get nguoiTheo(){return nguoiTheo},cuaToi:donToi,dsShop:()=>KENH.ds().filter(donToi),goi,get tien(){return tien},get tu(){return tu},san,ds,lay:i=>phieu[i],get cai(){return cai},get noi(){return noi},khoa,khi:f=>nghe.push(f),
  /* tài khoản nhận tiền của đúng shop trong đơn */
  nhCua:p=>SAN?caiS[p?.sh]?.cai?.nh:cai.nh,tuCua:p=>SAN?!!caiS[p?.sh]?.tu:tu,DG,tros,nhan,daDoc,troCua:sh=>tros().find(c=>c.id===maTro()[sh]),troToi:()=>{const m=new Set(Object.values(maTro()));return tros().filter(c=>m.has(c.id)).sort((a,b)=>b.t-a.t)},
  /* nhờ model trên máy chủ đoán việc khách muốn làm, chờ quá 4 giây thì thôi */
