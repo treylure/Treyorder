@@ -16,6 +16,10 @@ services:
       SAU_CADDY: "1"
       MIEN: ${MIEN:?chưa có tên miền}
       MO_SHOP: ${MO_SHOP:-0}
+      NT_TEN: ${NT_TEN:-}
+      NT_DC: ${NT_DC:-}
+      NT_SO: ${NT_SO:-}
+      NT_LH: ${NT_LH:-}
       AI_KIEU: ${AI_KIEU:-}
       AI_URL: ${AI_URL:-}
       AI_MODEL: ${AI_MODEL:-}

@@ -16,7 +16,7 @@ const chia=ds=>{const f=chuMon(),m=new Map;for(const x of ds){const q=f(x.h||x),
 const tenCac=ids=>chia(ids.map(i=>CH.M(i)).filter(Boolean)).map(n=>n.q?.ten).filter(Boolean).join(', ')
 /* chia giỏ thành từng đơn: mỗi shop một đơn, tiền và phí giao tính riêng */
 /* phí giao theo luật của đúng shop */
-const luatQ=q=>SAN&&q?{phi:q.phi||0,mien:q.mien??1e15}:SHOP,phiQ=(q,t)=>{const l=luatQ(q);return!t||t>=l.mien?0:l.phi}
+const luatQ=q=>q&&(SAN||q.id==='shop'&&q.phi!=null)?{phi:q.phi||0,mien:q.mien??1e15}:SHOP,phiQ=(q,t)=>{const l=luatQ(q);return!t||t>=l.mien?0:l.phi}
 /* món này của shop nào, dùng cho đánh giá và nhắn tin */
 const maShop=h=>{if(window.MAYCHU)return MAYCHU.id;const t=String(S().tai);return t.startsWith('q:')?t.slice(2):t==='shop'?'shop':h?chuMon()(h)?.id||'mau':''},tenShop=i=>[...SHOP_,...G.MAU].find(q=>q.id===i)?.ten||'Shop mẫu'
 /* mọi shop đang có trên trang, để mở lại shop đã theo dõi */

@@ -103,6 +103,7 @@ https:// {
 - `ten-shop.chot.vn`: web của shop. Chủ shop vào bằng `ten-shop.chot.vn/?chu=1` và khoá nhận lúc mở shop. Mất khoá thì xem trong `shop/ten-shop.json`.
 - Tên miền riêng: chủ shop điền ở mục Web shop rồi trỏ DNS theo hướng dẫn hiện ra.
 
+Đơn quá 60 ngày chuyển sang `ten-shop.phieu.luutru`, giữ 3 năm. Món đã gỡ nằm ở `ten-shop.hangcu`, giữ 1 năm.
 Nhớ sao lưu cả thư mục `shop/`: hàng, ảnh và đơn đều nằm trong đó. Chỉ dùng `SAU_CADDY=1` khi thật sự đứng sau Caddy.
 Người bán chịu trách nhiệm về hàng mình bán. Trước khi mở cho người lạ tự mở shop, hãy hỏi cơ quan quản lý về thủ tục cho sàn thương mại điện tử.
 

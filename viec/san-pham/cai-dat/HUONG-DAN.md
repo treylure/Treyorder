@@ -30,9 +30,10 @@ sudo bash cai.sh tiemcuatoi.vn
 ## 4. Mở shop của bạn
 ```
 sudo chot mo-shop tiem-gom "Tiệm Gốm"
+sudo chot thong-tin
 sudo chot kiem-tra
 ```
-Lệnh đầu in ra địa chỉ quản lý và khoá. Cất khoá cho kỹ. Lệnh sau cho biết tên miền và https đã ổn chưa.
+Lệnh đầu in ra địa chỉ quản lý và khoá. Cất khoá cho kỹ. Lệnh thứ hai điền tên, địa chỉ, mã số thuế của chủ nền tảng, luật bắt công khai. Lệnh cuối cho biết tên miền và https đã ổn chưa.
 
 ## Lệnh hay dùng
 | Lệnh | Việc |
@@ -47,5 +48,16 @@ Bản sao lưu nằm cùng máy, máy hỏng là mất. Mỗi tuần nên chép 
 `scp root@IP-CUA-MAY:/srv/chot/sao-luu/chot-*.tgz .`
 Trong đó có tên, số điện thoại và địa chỉ của khách, nên giữ kín.
 
-## Trước khi cho người lạ mở shop
-Chức năng này đang khoá. Cho người khác tự mở shop để bán là nền tảng thương mại điện tử trung gian. Theo Luật Thương mại điện tử 122/2025/QH15, có hiệu lực từ 1/7/2026, chủ nền tảng loại này phải là pháp nhân, phải đăng ký trước khi vận hành và phải xác thực người bán. Web chỉ bán hàng của mình cũng có thể có thủ tục riêng. Hãy hỏi Bộ Công Thương hoặc luật sư. Xong thủ tục thì gõ `sudo chot cho-mo bat`.
+## Địa chỉ web của từng shop
+- Tên miền phụ: mở shop `tiem-gom` là có ngay `tiem-gom.tiemcuatoi.vn`, không phải mua thêm.
+- Tên miền riêng: shop mua `tiemgom.vn`, điền ở Cài đặt rồi trỏ DNS theo hướng dẫn hiện ra.
+- Cả hai dùng chung hàng, đơn và tin nhắn với gian trên nền tảng. Cuối trang có đường nối qua lại.
+
+## Thủ tục theo luật
+Nguồn: Luật Thương mại điện tử 122/2025/QH15 và Nghị định 248/2026/NĐ-CP, có hiệu lực từ 1/7/2026. Đây không phải tư vấn pháp lý.
+
+- Web chỉ bán hàng của mình, có đặt hàng: thông báo với UBND cấp tỉnh trên Cổng dịch vụ công quốc gia, được xác nhận rồi mới chạy (Nghị định 248, điều 23, 24).
+- Cho người khác mở shop: phải là pháp nhân, có người chuyên trách, có đề án, đăng ký và được Bộ Công Thương xác nhận rồi mới chạy (điều 25 đến 27). Phải xác thực danh tính người bán từ 1/1/2027 và duyệt món trước khi hiện. **Hai phần này Chốt chưa có.**
+- Nội dung cần nộp hoặc xem lại nằm ở `/thong-tin` và `ten-shop.tiemcuatoi.vn/thong-tin`.
+
+Chức năng tự mở shop đang khoá. Xong thủ tục và có đủ hai phần trên thì mới gõ `sudo chot cho-mo bat`.

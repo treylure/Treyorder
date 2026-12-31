@@ -31,6 +31,7 @@ cat <<X
 
 Đã cài xong. Việc tiếp theo:
 1. Mở shop của bạn:   sudo chot mo-shop ten-shop "Tên shop"
-2. Xem tình trạng:    sudo chot kiem-tra
+2. Điền chủ nền tảng: sudo chot thong-tin
+3. Xem tình trạng:    sudo chot kiem-tra
 Chức năng cho người lạ tự mở shop đang khoá. Đọc phần thủ tục trong HUONG-DAN.md trước khi mở.
 X
