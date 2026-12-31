@@ -4,7 +4,7 @@ Dành cho Mac mini M4 16 GB. Tất cả agent dùng chung một model, mã lo ph
 
 ## Vì sao máy yếu vẫn chạy mượt
 1. Mã lo phần chắc chắn: hiểu số tiền, tìm món, ghép bộ, tính tiền, viết câu trả lời từ thông tin thật của món. Phần này nằm ở `../chot/nao.js`, trang và máy chủ dùng chung.
-2. Model chỉ chọn **một chữ cái**, ví dụ "món C", và cho biết nó chắc bao nhiêu. Không chắc thì agent đưa vài món gần nhất và hỏi lại, không đoán bừa.
+2. Chọn món thì model chỉ chọn **một chữ cái**, ví dụ "món C", và cho biết nó chắc bao nhiêu. Không chắc thì agent đưa vài món gần nhất và hỏi lại, không đoán bừa.
 3. Danh sách món của từng shop được đọc sẵn lúc máy rảnh, khách hỏi thì chỉ đọc thêm câu của khách.
 4. Mỗi lần khởi động, model phải làm một bài thi nhỏ có đáp án. Trượt phần nào thì phần đó để mã làm.
 5. Câu đã hỏi rồi thì lấy lại câu trả lời cũ. Khách luôn được trả lời trước chủ shop.
@@ -27,8 +27,18 @@ Mức thấp nhất nên dùng là **bản 4B**. Bản 2B nhanh hơn nhưng sai 
 
 Giả lập tải (`node do-tai.mjs`, lấy tốc độ đọc 229 và viết 21 token mỗi giây): 4 shop, mỗi shop 60 khách một giờ, 95% khách chờ dưới 1 giây, máy bận khoảng 4%. Giả lập này coi như danh sách món của mọi shop đều còn nhớ sẵn. **Chưa đo trên Mac thật.** Dựng video và nhìn ảnh không nằm trong số này.
 
-## Cài trên Mac
-1. Cài Ollama từ ollama.com và Node 20 trở lên từ nodejs.org.
+## Chạy một lệnh
+1. Cài Node 20 trở lên từ nodejs.org, rồi `brew install llama.cpp`.
+2. Tạo tệp shop như bước 3 bên dưới.
+3. `bash chay-local.sh`. Lệnh tự xem máy có bao nhiêu RAM, tải model 4B khoảng 2,7 GB ở lần đầu, bật model rồi bật máy chủ. Chỉ muốn thử model: `bash chay-local.sh thu`. Có sẵn tệp model thì thêm `TEP_MODEL=đường-dẫn.gguf`. Không có llama-server thì lệnh dùng Ollama.
+
+Đã chạy trọn lệnh này với model thật trên máy Linux 16 GB, 4 nhân, không card đồ hoạ. Chưa chạy trên Mac.
+
+## Khách ra lệnh
+Mã đọc trước. Câu lạ mà giỏ đang có món thì 4B đoán khách muốn lấy, bỏ, xem giỏ, đặt hay hỏi. Đo ngày 2026-12-31, 48 câu có đáp án ghi trước: bắt 4B chọn một chữ cái thì đúng 24, cho viết tên việc thì đúng 41. Mỗi câu khoảng 2,5 giây trên máy 4 nhân không card đồ hoạ. Đặt hàng luôn hỏi lại chỗ nhận và chờ khách xác nhận.
+
+## Cài từng bước
+1. Muốn dùng Ollama: cài từ ollama.com, thêm Node 20 trở lên từ nodejs.org.
 2. Tải model: `ollama pull qwen3.5:4b`. Tên này lấy theo cách đặt tên của Ollama, nếu báo không có thì xem lại trên ollama.com/library.
 3. Trong thư mục này, tạo `shop/ten-shop.json` cho từng shop:
 ```json
@@ -42,13 +52,14 @@ Giả lập tải (`node do-tai.mjs`, lấy tốc độ đọc 229 và viết 21
 
 ## Đường gọi
 - `POST /ten-shop/hoi` `{"cau":"Phối đồ đi biển, có 1 triệu"}`: khách hỏi. Gửi kèm `phieu`, `truoc`, `da` (món đang hiện) thì khách nói "bộ khác", "rẻ hơn", "lấy cả bộ" là hiểu. Mỗi người tối đa 20 câu mỗi phút.
+- `POST /ten-shop/lenh` `{"cau":"nến thôi khỏi lấy"}`: đoán việc khách muốn làm, trả `them`, `bo`, `xem`, `dat`, `tim`, `hoi`, `khac`, hoặc để trống khi model tắt.
 - `POST /ten-shop/quan-ly`: việc quản lý soạn sẵn. Cần đầu mục `x-khoa`.
 - `POST /ten-shop/agent` `{"agent":"bai","mon":"ao"}`: gian, bai, video, mkt, qc, bt, và `hieu` để đọc ý tin nhắn của chủ shop. Cần `x-khoa`.
 - `POST /ten-shop/so-lieu`: bao nhiêu câu do mã, trí nhớ, model trả lời. Cần `x-khoa`.
 
 ## Đổi model
 - `AI_MODEL=tên` đổi model Ollama. Mặc định là `qwen3.5:4b`. Máy chủ khác theo kiểu OpenAI: `AI_KIEU=openai AI_URL=http://127.0.0.1:1234/v1 AI_MODEL=tên`.
-- Nhiều shop chung một máy thì nên dùng `llama-server` của llama.cpp, vì nó nhớ sẵn được danh sách món của nhiều shop cùng lúc: `llama-server -m qwen3.5-4b-q4_k_m.gguf --port 8081 -c 16384 -np 4 --cache-ram 4096`, rồi `AI_KIEU=openai AI_URL=http://127.0.0.1:8081/v1 node may.mjs`. Ollama dễ cài hơn nhưng đổi shop liên tục thì có thể phải đọc lại danh sách, khách chờ thêm vài giây. Hai cách này chưa chạy thử trên Mac.
+- Nhiều shop chung một máy thì nên dùng `llama-server` của llama.cpp, vì nó nhớ sẵn được danh sách món của nhiều shop cùng lúc: `llama-server -m qwen3.5-4b-q4_k_m.gguf --port 8081 -c 16384 -np 4 --cache-ram 3072`, rồi `AI_KIEU=openai AI_URL=http://127.0.0.1:8081/v1 node may.mjs`. Ollama dễ cài hơn nhưng đổi shop liên tục thì có thể phải đọc lại danh sách, khách chờ thêm vài giây. Hai cách này chưa chạy thử trên Mac.
 - `DU_PHONG=claude` để Claude Haiku đỡ khi máy quá bận: `npm i @anthropic-ai/sdk`, đặt khoá API trong biến môi trường, không ghi vào tệp. `TRAN_NGAY=300` là số lần tối đa mỗi shop mỗi ngày. Bật thì câu hỏi của khách sẽ được gửi sang Anthropic, cần báo cho khách. Phần này chưa chạy thử với khoá thật.
 
 ## Chưa có

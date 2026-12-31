@@ -48,3 +48,4 @@ Tiền đã nhận: 0đ
 - 2026-12-31: Khung thay đồ bằng ảnh người mẫu: vệt sáng quét đổi đồ, loại đồ, phóng gần, tự về 3D khi món chưa có ảnh. Có ảnh đầu tiên (áo thun, quần kaki) do người dùng tạo bằng AI, đã tách nền bằng cong-cu/tach-nguoi.py. Còn chờ ảnh váy hoa và áo khoác.
 - 2026-12-31: Gỡ bản ghép đồ từ ảnh sản phẩm lên ảnh người mẫu theo yêu cầu. Khung thay đồ về lại như trước, chờ người mẫu mới làm bằng Meshy.
 - 2026-12-31: Thêm Tủ đồ để khách có lý do quay lại sau khi mua: agent phối sẵn bộ mỗi ngày từ đồ khách đang có, khách chụp thêm đồ ở nhà, canh giá và báo khi giảm hoặc có hàng lại, mua cả bộ thì chỉ tính món chưa có.
+- 2026-12-31: Tối ưu cho máy chạy model tại chỗ. Thêm lệnh `chay-local.sh` bật model 4B và máy chủ một lần. Agent hiểu thêm lời khách về giỏ hàng, câu lạ thì 4B đoán việc. Mã trang gộp lại và trình duyệt giữ lâu: mở lại trang trên mạng chậm giả lập từ 1,2 còn 0,6 giây. Khách không phải tải phần của chủ shop. Chưa chạy trên Mac thật.

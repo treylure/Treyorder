@@ -9,7 +9,7 @@ export class TrungTam{
  /* cho model thi trước khi nhận việc: làm được bao nhiêu thì tin bấy nhiêu */
  async thi(){const D=N.DETHI,p=N.deMon(D.shop,D.shop.hang),g=[],hoc=async(p,ds,dung)=>{let d=0;const nen=(await this.ai.chon({...p,hoi:p.nen})).lp;this.nen.set(p.he,nen);for(const[c,k]of ds){const t=Date.now(),{lp}=await this.ai.chon({...p,hoi:c});g.push(Date.now()-t);const z=lp.map((v,i)=>v-.3*nen[i]);if(dung(z.indexOf(Math.max(...z)),k))d++}return d/ds.length}
   try{const m=await hoc(p,D.cau,(i,k)=>i===k),c=await hoc(N.deChu,D.chu,(i,k)=>N.CHUVIEC[i][0]===k);g.sort((a,b)=>a-b);Object.assign(this.nang,{mon:chuan(m),chu:chuan(c),ms:g[g.length>>1],diem:[m,c]})}catch(e){Object.assign(this.nang,{mon:0,chu:0,loi:e.message})}
-  if(this.nang.mon)try{const t=Date.now();let d=0;for(const h of D.shop.hang.slice(0,3))if(await this.cau1(D.shop,h,x=>this.ai.goi(x)))d++;Object.assign(this.nang,{msViet:(Date.now()-t)/3|0,viet:d===3})}catch{}
+  if(this.nang.mon)try{await this.ai.goi({...N.deLenh,hoi:'chào shop'});const t=Date.now();let d=0;for(const h of D.shop.hang.slice(0,3))if(await this.cau1(D.shop,h,x=>this.ai.goi(x)))d++;Object.assign(this.nang,{msViet:(Date.now()-t)/3|0,viet:d===3})}catch{}
   return this.nang}
  /* đọc sẵn kệ hàng lúc rảnh để khách đầu tiên không phải chờ */
  async am(id){const s=this.shop.get(id);if(!s||!this.nang.mon||!this.ai.chon)return;const k=N.chiaNgan(s),de=s.hang.length<=16?[N.deMon(s,s.hang)]:k.length<=16?[N.deNgan(s,k),...k.map(n=>N.deMon(s,n.ds))]:[];for(const p of de.slice(0,20))if(p.chu.length>1&&!this.nen.has(p.he))try{const lp=(await this.hd.them(id,2,()=>this.ai.chon({...p,hoi:p.nen}),this.nang.ms*4)).lp;this.nen.set(p.he,lp);if(this.nen.size>2000)this.nen.delete(this.nen.keys().next().value)}catch{return}}
@@ -17,6 +17,8 @@ export class TrungTam{
   const ng=new Date().toISOString().slice(0,10);if(this.dp.ngay!==ng)this.dp={ngay:ng,n:new Map};const n=this.dp.n.get(shop)||0
   if(uu<2&&this.duPhong&&n<this.tranNgay){this.dp.n.set(shop,n+1);const o=await this.duPhong[viec](p);this.dem('duphong',o);return o}throw e}}
  async chon(id,p,cau,uu=0){return(await this.model(id,uu,'chon',{...p,hoi:cau.slice(0,300)})).lp}
+ /* khách ra lệnh bằng câu lạ: chỉ đoán việc cần làm. Trang vẫn hỏi lại trước khi gửi đơn */
+ async lenh(id,cau){if(!this.shop.has(id)||!this.nang.mon)return{viec:''};const k='lenh:'+N.gon(cau);if(this.nho.has(k)){this.dem('nho');return this.nho.get(k)}const o=await this.model(id,0,'goi',{...N.deLenh,hoi:cau}),r={viec:N.LENH[o.r.viec]?.[0]||''};this.nho.set(k,r);if(this.nho.size>5000)this.nho.delete(this.nho.keys().next().value);return r}
  /* khách hỏi. da: các món đang hiện trước mặt khách, truoc: câu tìm món trước đó */
  async hoi(id,cau,phieu={},truoc='',da=[]){const s=this.shop.get(id);if(!s)throw Error('không có shop');const dinh=N.viecNgay(cau,da)&&[da,truoc],k=JSON.stringify([id,s.ban,N.gon(cau),phieu,dinh]);if(this.nho.has(k)){this.dem('nho');return{...this.nho.get(k),nguon:'nhớ'}}
   if(this.bay.has(k)){this.dem('nho');return{...await this.bay.get(k),nguon:'nhớ'}}
