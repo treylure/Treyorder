@@ -1,0 +1,41 @@
+# Hai hộp: Chốt và Caddy (lo https). Chỉ cổng 80 và 443 mở ra ngoài.
+name: chot
+services:
+  chot:
+    image: node:24-slim
+    user: "1000:1000"
+    command: node /app/may-chu/may.mjs
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    environment:
+      THU_MUC_SHOP: /du-lieu
+      NGHE: 0.0.0.0
+      SAU_CADDY: "1"
+      MIEN: ${MIEN:?chưa có tên miền}
+      MO_SHOP: ${MO_SHOP:-0}
+      AI_KIEU: ${AI_KIEU:-}
+      AI_URL: ${AI_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+    volumes:
+      - ..:/app:ro
+      - ${THU_MUC:?}/shop:/du-lieu
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: &nhatky { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      CADDY_THEM: ${CADDY_THEM:-}
+    ports: ["${CONG_HTTP:-80}:80", "${CONG_HTTPS:-443}:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${THU_MUC}/caddy:/data
+    depends_on: [chot]
+    logging: *nhatky

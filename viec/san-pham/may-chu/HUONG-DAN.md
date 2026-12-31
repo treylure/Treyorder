@@ -76,6 +76,8 @@ Màn hình quán in bằng hộp in của trình duyệt. Muốn in thẳng khô
 Mỗi đơn có mã `CHOT` và 8 ký tự trong nội dung chuyển khoản. Đủ tiền thì phiếu tự thành đã trả. Thiếu thì báo còn thiếu bao nhiêu. Không khớp đơn nào thì hiện riêng để chủ shop xem. Mỗi giao dịch chỉ tính một lần. Máy chủ không giữ số dư tài khoản.
 
 ## Mỗi shop một web riêng
+Muốn cài nhanh trên máy chủ thuê thì dùng bộ cài một lệnh ở `../cai-dat/HUONG-DAN.md`. Phần dưới là cách làm tay.
+
 Cần một tên miền, ví dụ `chot.vn`, và một máy có địa chỉ IP công khai.
 
 1. Ở nơi mua tên miền, trỏ `@` và `*` (loại A) về IP của máy.

@@ -1,0 +1,23 @@
+{
+	{$CADDY_THEM}
+	on_demand_tls {
+		# chỉ xin https cho tên miền của nền tảng và của shop có thật
+		ask http://chot:8080/hoi-mien
+	}
+}
+
+http:// {
+	redir https://{host}{uri} 308
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	reverse_proxy chot:8080
+}
