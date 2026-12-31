@@ -11,6 +11,11 @@ const chuMon=()=>{if(!nhieu())return()=>null;const l=window.WEB?.nap(),co=new Se
 /* chia danh sách món theo shop, giữ thứ tự gặp */
 const chia=ds=>{const f=chuMon(),m=new Map;for(const x of ds){const q=f(x.h||x),k=q?.id||'';if(!m.has(k))m.set(k,{q,ds:[]});m.get(k).ds.push(x)}return[...m.values()]}
 const tenCac=ids=>chia(ids.map(i=>CH.M(i)).filter(Boolean)).map(n=>n.q?.ten).filter(Boolean).join(', ')
+/* chia giỏ thành từng đơn: mỗi shop một đơn, tiền và phí giao tính riêng */
+const nhom=ds=>(nhieu()?chia(ds):[{q:null,ds}]).map(n=>{const t=n.ds.reduce((a,m)=>a+m.gia*m.sl,0);return{...n,t,phi:CH.phi(t)}})
+const phiMon=ids=>nhom(ids.map(i=>CH.M(i)).filter(Boolean).map(h=>({h,id:h.id,gia:h.gia,sl:1}))).reduce((a,n)=>a+n.phi,0)
+/* tên và mã shop ghi vào đơn, để đơn về đúng shop */
+const cuaDon=q=>{if(window.MAYCHU)return{};const s=S(),t=String(s.tai);return q?{sh:q.id,shop:q.ten}:t==='san'?{sh:'mau',shop:'Hàng mẫu trên Chốt'}:{sh:t.startsWith('q:')?t.slice(2):'shop',shop:s.ten}}
 const san=()=>({...SHOP_[2],id:'san',hang:S().hang})
 const duoc=()=>!window.MAYCHU&&S().tai==='san'
 const the=(x,h)=>{const q=x.q;return`<li><button data-quan="${esc(q.id)}">${huy(q)}<span><b>${esc(q.ten)}</b><small>${q.id==='san'?'Có ngay trên trang này':esc(G.noi(x))}</small>${h?`<span>${esc(h.ten)} <b class="gia">${tien(h.gia)}</b></span>`:q.hang?.length?`<span class="mini">${q.hang.slice(0,4).map(m=>`<img src="${esc(CH.nho(m))}" alt="" loading="lazy">`).join('')}</span><span class="banmon">${esc(q.hang.slice(0,3).map(m=>m.ten).join(', '))}${q.hang.length>3?` và ${q.hang.length-3} món nữa`:''}</span>`:''}</span></button></li>`}
@@ -29,4 +34,4 @@ const goTen=t=>{const c=S().quan;if(!c)return false;const x=GM.tron(t).replace(/
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.quan)chon(b.dataset.quan);if('timanh'in b.dataset)$('anhtim').click()
  if('vitri'in b.dataset){dangLay=1;bao='';CH.veHet();let v=null;try{v=await toaDo()}catch{bao='Máy chưa cho lấy vị trí. Bạn chọn tỉnh, thành ở ô bên cạnh nhé.'}dangLay=0;v?cat({vt:v}):CH.veHet()}})
 document.addEventListener('change',e=>{if(e.target.id==='gantinh'){bao='';cat({tinh:e.target.value,vt:null})}})
-window.QUAN={nhieu,chuMon,chia,tenCac,veGan,ve,hoi,them,goTen,chon,toaDo,get me(){return me}}}
+window.QUAN={phiMon,nhom,cuaDon,nhieu,chuMon,chia,tenCac,veGan,ve,hoi,them,goTen,chon,toaDo,get me(){return me}}}

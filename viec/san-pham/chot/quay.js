@@ -5,7 +5,7 @@ let nhap={ban:0,mon:{},ghi:''},vai='',bill=null,loi='',D={k:''},ve_=()=>{};try{D
 const ghi=()=>{try{localStorage.setItem(KHO,JSON.stringify(D))}catch{}}
 let rN,rQ;const rieng=()=>{const r=KENH.cai.rieng;if(r!==rN){rN=r;rQ=r?NGANH.soat(r):null}return rQ}
 const qt=k=>k==='rieng'?rieng()||NGANH.MAU.uong_ban:NGANH.MAU[k]||NGANH.MAU.giao
-const P=()=>KENH.ds().filter(p=>!p.huy&&Array.isArray(p.mon)),moHet=()=>P().filter(p=>!p.dc&&p.b>=0&&!p.xong&&qt(p.k).buoc[p.b]),moi=()=>P().filter(p=>!p.dc&&p.b<0&&!p.xong),xin=()=>{const o={};for(const p of P())if(p.yc&&!p.tra&&p.b>=0&&!p.dc)(o[p.khach||p.id]??=[]).push(p);return Object.values(o)}
+const P=()=>KENH.dsShop().filter(p=>!p.huy&&Array.isArray(p.mon)),moHet=()=>P().filter(p=>!p.dc&&p.b>=0&&!p.xong&&qt(p.k).buoc[p.b]),moi=()=>P().filter(p=>!p.dc&&p.b<0&&!p.xong),xin=()=>{const o={};for(const p of P())if(p.yc&&!p.tra&&p.b>=0&&!p.dc)(o[p.khach||p.id]??=[]).push(p);return Object.values(o)}
 const ds=()=>{const r=rieng(),o={...(r?{rieng:r}:{}),...Object.fromEntries(Object.entries(NGANH.cho(S().hang)).filter(([,m])=>!m.giao))};for(const p of moHet())o[p.k]??=qt(p.k);return o},Q=()=>{const o=ds();if(!o[D.k])D.k=Object.keys(o)[0]||'tai_shop';return qt(D.k)}
 const ngay=t=>new Date(t).toDateString(),tong=p=>p.mon.reduce((a,m)=>a+m.gia*m.sl,0)+(p.phi||0),moBan=()=>moHet().filter(p=>p.k===D.k),phut=t=>Math.max(0,Math.floor((Date.now()-t)/6e4)),noi=p=>p.ban?`Bàn ${p.ban}`:p.dc?`Đơn ${GM.ma(p).slice(4)}`:p.ten?p.ten:p.so?`Số ${p.so}`:'Khách mang đi'
 const dong=m=>`<li><b>${m.sl}</b> ${esc(m.ten)}${m.pl?` <b>${esc(m.pl)}</b>`:''}${m.size?` <b>size ${esc(m.size)}</b>`:''}${m.ghi?` <em>${esc(m.ghi)}</em>`:''}</li>`,cho=p=>p.dc?`<p class="nho">${esc(p.ten)}, ${esc(p.sdt)}, ${esc(p.dc)}</p>`:''
@@ -59,7 +59,8 @@ async function bam1(v,nut){const i=v.indexOf('|'),k=i<0?v:v.slice(0,i),a=i<0?'':
  ghi();ve_()}
 async function dung(q){const s=NGANH.soat(q);if(!s)return false;await KENH.datCai({rieng:s,ban:s.ban});D.k='rieng';nhap={ban:0,mon:{},ghi:''};vai='';ghi();ve_();return true}
 /* đơn đặt bằng giỏ hàng cũng vào màn hình quán, chờ xác nhận */
-async function nhanDon(d){const mon=d.hang.map(m=>({id:m.id,ten:M(m.id).ten,...(m.pl?{pl:m.pl}:{}),size:m.size||'',ghi:m.ghi||'',gia:m.gia,sl:m.sl})),t=mon.reduce((a,m)=>a+m.gia*m.sl,0);const id=await KENH.them({khach:DAT.sid,k:NGANH.theoDon(d.hang,S().hang),b:-1,ban:0,mon,...(window.MAYCHU?{}:{shop:S().tai==='san'?window.QUAN?.tenCac(mon.map(m=>m.id))||'Hàng mẫu trên Chốt':S().ten}),loi:'',phi:d.tong-t,ten:d.ten,sdt:d.sdt,dc:d.dc,ghi:d.ghi||'',tr:d.tr||'cod',vet:[{t:Date.now(),s:'Đã đặt hàng'}]});d.pid=id;DAT.nhoId(id);return id}
+/* mỗi shop một đơn. d.q là shop bán, lấy từ QUAN.nhom */
+async function nhanDon(d){const mon=d.hang.map(m=>({id:m.id,ten:M(m.id).ten,...(m.pl?{pl:m.pl}:{}),size:m.size||'',ghi:m.ghi||'',gia:m.gia,sl:m.sl})),t=mon.reduce((a,m)=>a+m.gia*m.sl,0);const id=await KENH.them({khach:DAT.sid,k:NGANH.theoDon(d.hang,S().hang),b:-1,ban:0,mon,...QUAN.cuaDon(d.q),loi:'',phi:d.tong-t,ten:d.ten,sdt:d.sdt,dc:d.dc,ghi:d.ghi||'',tr:d.tr||'cod',vet:[{t:Date.now(),s:'Đã đặt hàng'}]});d.pid=id;DAT.nhoId(id);return id}
 /* ---------- có việc mới thì vẽ lại, kêu một tiếng ---------- */
 const viecMoi=()=>DON.soViec()+moi().length+xin().filter(l=>!l[0].yc.in).length;let truoc=0,ac=null,hoan=false
 const keu=()=>{try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch{}}
