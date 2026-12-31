@@ -1,5 +1,7 @@
 /* Khách chọn quán: các shop gần đây, và khi nhiều quán cùng bán một món thì hỏi khách lấy ở quán nào */
 {const{$,esc,tien,huy}=CH,S=()=>CH.S,KV='chot-vitri',G=window.GAN;let me=(()=>{try{const x=JSON.parse(localStorage.getItem(KV));return{vt:G.vtOk(x?.vt)?x.vt:null,tinh:x?.tinh||''}}catch{return{vt:null,tinh:''}}})(),bao='',dangLay=0
+/* chưa chọn vị trí thì lấy tỉnh của địa chỉ nhận hàng, khỏi hỏi lại */
+const noi_=()=>me.vt||me.tinh?me:{...me,tinh:window.DON?.macDinh()?.tinh||''}
 const cat=x=>{me={...me,...x};try{localStorage.setItem(KV,JSON.stringify(me))}catch{}CH.veHet()}
 const toaDo=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4)]),no,{timeout:12000,maximumAge:3e5}):no())
 const SAN=window.SAN,hangCua=i=>HANG.filter(h=>h.id.startsWith(i+'__')),dsSan=SAN?SAN.shops.map(s=>({...s,hang:hangCua(s.id)})):null
@@ -17,6 +19,8 @@ const tenCac=ids=>chia(ids.map(i=>CH.M(i)).filter(Boolean)).map(n=>n.q?.ten).fil
 const luatQ=q=>SAN&&q?{phi:q.phi||0,mien:q.mien??1e15}:SHOP,phiQ=(q,t)=>{const l=luatQ(q);return!t||t>=l.mien?0:l.phi}
 /* món này của shop nào, dùng cho đánh giá và nhắn tin */
 const maShop=h=>{if(window.MAYCHU)return MAYCHU.id;const t=String(S().tai);return t.startsWith('q:')?t.slice(2):t==='shop'?'shop':h?chuMon()(h)?.id||'mau':''},tenShop=i=>[...SHOP_,...G.MAU].find(q=>q.id===i)?.ten||'Shop mẫu'
+/* mọi shop đang có trên trang, để mở lại shop đã theo dõi */
+const shopMa=i=>i==='shop'?(l=>l&&{...l,id:'shop'})(window.WEB?.nap()):SAN?dsSan.find(q=>q.id===i):[...SHOP_,...G.MAU].find(q=>q.id===i),cacShop=()=>SAN?dsSan:[...ds(),...SHOP_]
 const nhom=ds=>(nhieu()?chia(ds):[{q:null,ds}]).map(n=>{const t=n.ds.reduce((a,m)=>a+m.gia*m.sl,0);return{...n,t,phi:phiQ(n.q,t),mien:luatQ(n.q).mien}})
 const phiMon=ids=>nhom(ids.map(i=>CH.M(i)).filter(Boolean).map(h=>({h,id:h.id,gia:h.gia,sl:1}))).reduce((a,n)=>a+n.phi,0)
 /* tên và mã shop ghi vào đơn, để đơn về đúng shop */
@@ -25,9 +29,9 @@ const san=()=>({...SHOP_[2],id:'san',hang:S().hang})
 const duoc=()=>!window.MAYCHU&&S().tai==='san'
 const the=(x,h)=>{const q=x.q;return`<li><button data-quan="${esc(q.id)}">${huy(q)}<span><b>${esc(q.ten)}</b><small>${q.id==='san'?'Có ngay trên trang này':esc(G.noi(x))}</small>${h?`<span>${esc(h.ten)} <b class="gia">${tien(h.gia)}</b></span>`:q.hang?.length?`<span class="mini">${q.hang.slice(0,4).map(m=>`<img src="${esc(CH.nho(m))}" alt="" loading="lazy">`).join('')}</span><span class="banmon">${esc(q.hang.slice(0,3).map(m=>m.ten).join(', '))}${q.hang.length>3?` và ${q.hang.length-3} món nữa`:''}</span>`:''}</span></button></li>`}
 /* hàng shop trên trang chính */
-function veGan(){const l=G.xep(ds(),me).slice(0,24);return`<div class="gan"><div class="gan_"><h2>Shop gần bạn</h2><button class="phu" data-vitri ${dangLay?'disabled':''}>${dangLay?'Đang lấy vị trí':me.vt?'Cập nhật vị trí':'Dùng vị trí của tôi'}</button><select id="gantinh" aria-label="Tỉnh, thành phố của bạn"><option value="">Chọn tỉnh, thành</option>${DON.TINH.map(t=>`<option ${me.tinh===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>${bao?`<p class="loi" role="alert">${esc(bao)}</p>`:''}<ul class="dsquan">${l.map(x=>the(x)).join('')}</ul></div>`}
+function veGan(){const dc=DON.so().filter(a=>a.nhan||DON.so().length>1),o_=noi_(),l=G.xep(ds(),o_).slice(0,24);return`<div class="gan"><div class="gan_"><h2>Shop gần bạn</h2><button class="phu" data-vitri ${dangLay?'disabled':''}>${dangLay?'Đang lấy vị trí':me.vt?'Cập nhật vị trí':'Dùng vị trí của tôi'}</button><select id="gantinh" aria-label="Tỉnh, thành phố của bạn"><option value="">Chọn tỉnh, thành</option>${dc.length?`<optgroup label="Chỗ của bạn">${dc.map(a=>`<option value="${esc(a.tinh)}">${esc(a.nhan||a.ten)}, ${esc(a.tinh)}</option>`).join('')}</optgroup>`:''}${DON.TINH.map(t=>`<option ${o_.tinh===t&&!me.vt?'selected':''}>${esc(t)}</option>`).join('')}</select></div>${bao?`<p class="loi" role="alert">${esc(bao)}</p>`:''}<ul class="dsquan">${l.map(x=>the(x)).join('')}</ul></div>`}
 function ve(){const o=$('quan'),c=S().quan;o.hidden=!c||!duoc();o.innerHTML=o.hidden?'':`<h2>${esc(c.tua)}</h2><ul class="dsquan">${c.ds.map(x=>the(x,x.h)).join('')}</ul>`}
-const tim=t=>{const k=G.tim(ds(),t),x=G.xep(k.map(y=>y.q),me);return x.map(y=>({...y,...(z=>({h:z.h,n:z.n}))(k.find(z=>z.q===y.q))}))}
+const tim=t=>{const k=G.tim(ds(),t),x=G.xep(k.map(y=>y.q),noi_());return x.map(y=>({...y,...(z=>({h:z.h,n:z.n}))(k.find(z=>z.q===y.q))}))}
 const hien=(tua,cau,l)=>{S().quan={tua,cau,ds:l};ve();scrollTo({top:0,behavior:CH.TAY.it?'auto':'smooth'})}
 /* nhiều shop thật cùng bán món khách gọi thì đưa các shop đó ra cho khách chọn */
 function hoiSan(t,r){if(!duoc())return false;const can=r.mon.length+r.mo.length,l=tim(t).filter(x=>x.n>=can);if(!can||l.length<2)return false;const ten=window.LOGIC.hoi(t)?.ten||l[0].h.ten.toLowerCase();hien(`Shop có ${ten}`,t,l);CH.noiLai(`Có ${l.length} shop bán ${ten}${l[0].km!=null?`, gần nhất là ${l[0].q.ten}, ${G.noi(l[0])}`:''}. Bạn lấy ở đâu?`,l.slice(0,4).map(x=>x.q.ten));return true}
@@ -41,4 +45,4 @@ const goTen=t=>{const c=S().quan;if(!c)return false;const x=GM.tron(t).replace(/
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.quan)chon(b.dataset.quan);if('timanh'in b.dataset)$('anhtim').click()
  if('vitri'in b.dataset){dangLay=1;bao='';CH.veHet();let v=null;try{v=await toaDo()}catch{bao='Máy chưa cho lấy vị trí. Bạn chọn tỉnh, thành ở ô bên cạnh nhé.'}dangLay=0;v?cat({vt:v}):CH.veHet()}})
 document.addEventListener('change',e=>{if(e.target.id==='gantinh'){bao='';cat({tinh:e.target.value,vt:null})}})
-window.QUAN={maShop,tenShop,phiQ,phiMon,nhom,cuaDon,nhieu,chuMon,chia,tenCac,veGan,ve,hoi,them,goTen,chon,toaDo,get me(){return me}}}
+window.QUAN={shopMa,cacShop,maShop,tenShop,phiQ,phiMon,nhom,cuaDon,nhieu,chuMon,chia,tenCac,veGan,ve,hoi,them,goTen,chon,toaDo,get me(){return me}}}

@@ -21,7 +21,7 @@ const suThat=(S,tien)=>{const x=S.tv,o=[];if(S.cu.length)o.push('Khách đã mua
  o.push('Bảng size người lớn (lấy size lớn hơn nếu chiều cao và cân nặng lệch nhau): S đến 160cm, 52kg; M đến 168cm, 62kg; L đến 176cm, 72kg; XL đến 184cm, 84kg. Size trẻ em: 1-2 tuổi cao 75 đến 92cm, 3-4 tuổi đến 107cm, 5-6 tuổi đến 120cm.')
  if(x){for(const h of S.hang){const z=size(h,x),k=hop(h,x);if(z)o.push(`[${h.id}] size hợp khách: ${z}`);if(k)o.push(`[${h.id}] KHÔNG được chọn: ${k}`)}}return o.join('\n')}
 const loiPhieu=(x,tien,S)=>{const t=+x.tien?`, có ${tien(+x.tien)}`:'',th=x.them?`. ${x.them}`:'';return{
- do:()=>`Phối đồ cho mình: ${x.dau||'đi chơi'}, đồ ${(x.kieu||'').toLowerCase()}${x.cao?`, cao ${x.cao}cm`:''}${x.nang?`, nặng ${x.nang}kg`:''}${t}${th}`,
+ do:()=>`Phối đồ cho ${x.ai&&x.ai!=='Mình'?x.ai:'mình'}: ${x.dau||'đi chơi'}, đồ ${(x.kieu||'').toLowerCase()}${x.cao?`, cao ${x.cao}cm`:''}${x.nang?`, nặng ${x.nang}kg`:''}${t}${th}`,
  phong:()=>`Bày giúp mình ${(x.phong||'căn phòng').toLowerCase()} trống${x.rong&&x.dai?`, ngang ${x.rong}m, sâu ${x.dai}m`:''}${t}${th}`,
  uong:()=>`Hôm nay mình ${(x.tam||'').toLowerCase()}, muốn uống đồ ${(x.nhiet||'').toLowerCase()}${t}${th}`,
  be:()=>`Mua đồ cho con ${x.tuoi} tuổi${x.cao?`, cao ${x.cao}cm`:''}${t}${th}`,
