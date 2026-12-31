@@ -42,3 +42,4 @@ Tiền đã nhận: 0đ
 - 2026-12-31: Web riêng của quán (tệp tải về) có agent: đọc lời gọi món, hỏi size và loại, con trỏ tự chọn món, trả lời giá, địa chỉ. Chạy bằng mã trên máy khách, không cần máy chủ.
 - 2026-12-31: Chốt có thanh menu Trang chủ, Đơn hàng, Thông báo, Cài đặt (điện thoại ở dưới, máy tính ở trên). Mở shop nằm trong Cài đặt, chọn bán online trên Chốt hoặc web tại quán, bật tắt từng chỗ. Thông báo gom tin shop trả lời, đơn đổi trạng thái, hàng mới của shop theo dõi.
 - 2026-12-31: Đơn từ web tại quán vào Quầy: có máy chủ thì tự vào và khách thấy quán nhận hay chưa; chưa có máy chủ thì nhân viên chụp mã QR trên phiếu (jsQR, Apache-2.0).
+- 2026-12-31: Web tại quán do Chốt cấp sẵn, shop tự đặt tên miền phụ, Quầy nằm trong đó. Điều khoản hiện lúc mở shop và phải đồng ý. Khách chấm món từ web của quán, shop chỉ trả lời.
