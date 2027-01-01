@@ -9,7 +9,7 @@ function ds(){const o=[]
  for(const c of KENH.troToi()){const x=c.tin.at(-1);if(x)o.push({t:x.t,ten:c.shop,s:(x.a==='k'?'Bạn: ':'')+x.s,bam:`data-chat="${esc(c.sh)}"`,moi:KHACH.chuaDoc(c)})}
  for(const p of DAT.cua()){const v=p.vet?.at(-1);if(!v||p.vet.length<2)continue;o.push({t:v.t,ten:`Đơn ở ${p.shop||S().ten}`,s:trang(p),bam:`data-xemdon="${esc(p.id)}"`,moi:v.t>luc&&p.huy!=='khach'})}
  for(const x of MC?[]:KHACH.coMoi()){const t=Math.max(x.s?x.q.tin.t:0,...x.m.map(h=>h.luc));o.push({t,ten:x.q.ten,s:x.s||`Có ${x.m.length} món mới: ${x.m.slice(0,3).map(h=>h.ten).join(', ')}`,bam:`data-moshop="${esc(x.q.id)}"`,moi:t>luc})}
- for(const x of window.CUATOI?.tin()||[])o.push({...x,moi:x.t>luc})
+ for(const x of[...window.CUATOI?.tin()||[],...window.DUYET?.tin()||[]])o.push({...x,moi:x.t>luc})
  return o.sort((a,b)=>b.t-a.t).slice(0,60)}
 /* đơn mới và tin khách gửi ở shop của mình */
 const viecShop=()=>window.WEB?.coShop()?(window.QUAY?.viecMoi()||0)+KHACH.soViec()+S().hoi.length:0
@@ -22,7 +22,7 @@ function moBao(){dang=[];ve();$('hopbao').showModal();$('sotoi').hidden=!ds().so
 const hang=(ten,s,nut)=>`<div class="noiban"><b>${ten}</b><p>${s}</p>${nut}</div>`
 function veBan(){if(MC)return'';if(SAN)return`<section class="banhang"><h3>Bán hàng trên Chốt</h3><p>Mở một shop là bán được ở cả hai chỗ.</p>${hang('Bán online trên Chốt','Khách trên Chốt thấy món của bạn, đặt và nhận tại nhà.','')}${hang('Bán tại quán','Shop có địa chỉ web riêng. Khách ngồi tại quán mở web, nhắn agent gọi món.','')}<button data-moban="on">Mở shop</button></section>`
  const l=WEB.nap();if(!l)return`<section class="banhang"><h3>Bạn muốn bán hàng?</h3>${hang('Bán online trên Chốt','Món nằm trên trang Chốt, khách đặt rồi bạn giao tận nhà.','<button data-moban="on">Mở shop online</button>')}${hang('Bán tại quán','Chốt cấp sẵn web riêng cho quán nước, quán ăn. Bạn đặt tên miền phụ, khách nhắn agent gọi món.','<button data-moban="quan">Mở web tại quán</button>')}<p class="nho">Chọn một chỗ trước, sau này bật thêm chỗ kia lúc nào cũng được.</p></section>`
- const n=(l.hang||[]).length,m=l.ten_mien;return`<section class="banhang"><div class="tua"><h3>${esc(l.ten)}</h3><button data-vaochu="nha">Vào shop</button></div>${hang('Bán online trên Chốt',l.an?'Đang tắt. Khách trên Chốt không thấy shop.':n?`Đang bày ${n} món.`:'Shop chưa có món nào.',`<button class="phu" data-hienshop="${l.an?1:0}">${l.an?'Bật bán online':'Tắt bán online'}</button>`)}${hang('Bán tại quán',m?`Địa chỉ: ${esc(m)}`:l.wq?`Tên miền phụ: ${esc(l.sub)}`:'Chưa mở. Chốt cấp sẵn web, bạn chỉ đặt tên miền phụ.',`<button class="phu" data-vaochu="quan">${m||l.wq?'Vào Quầy':'Mở web tại quán'}</button>`)}</section>`}
+ const n=(l.hang||[]).length,m=l.ten_mien;return`<section class="banhang"><div class="tua"><h3>${esc(l.ten)}</h3><button data-vaochu="nha">Vào shop</button></div>${hang('Bán online trên Chốt',l.an?'Đang tắt. Khách trên Chốt không thấy shop.':n?`Đang bày ${n} món.`:'Shop chưa có món nào.',`<button class="phu" data-hienshop="${l.an?1:0}">${l.an?'Bật bán online':'Tắt bán online'}</button>`)}${hang('Bán tại quán',m?`Địa chỉ: ${esc(m)}`:l.wq?`Tên miền phụ: ${esc(l.sub)}`:'Chưa mở. Chốt cấp sẵn web, bạn chỉ đặt tên miền phụ.',`<button class="phu" data-vaochu="quan">${m||l.wq?'Vào Quầy':'Mở web tại quán'}</button>`)}</section>${DUYET.muc()}`}
 const dong=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())
 document.addEventListener('click',async e=>{const b=e.target.closest?.('button');if(!b)return;const d=b.dataset
  if(b.id==='tb_')return moBao()

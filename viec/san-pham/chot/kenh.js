@@ -15,7 +15,7 @@ const guiTep=(d,b,bao,sg)=>new Promise((ok,no)=>{const x=new XMLHttpRequest,bo=(
 const KSD='chot-san-don',bo=i=>String(i).split('__').pop(),shopSan=i=>SAN.shops.find(s=>s.id===i),goiS=(sh,d,b)=>goi(d,b,'/'+encodeURIComponent(sh)),vao=(sh,p)=>({...p,sh,shop:shopSan(sh)?.ten||sh,mon:p.mon.map(m=>({...m,id:`${sh}__${m.id}`})),...(p.dg?{dg:Object.fromEntries(Object.entries(p.dg).map(([k,v])=>[`${sh}__${k}`,v]))}:{})}),caiS={}
 async function hoiSan(){const don=lay_(KSD,{}),ch=maTro(),cac=new Set([...Object.values(don),...Object.keys(ch).filter(shopSan)]);let doi=0
  await Promise.all([...cac].slice(0,20).map(async sh=>{const ids=cuaToi().filter(i=>don[i]===sh).slice(0,20);try{const j=await goiS(sh,`phieu?ids=${ids.join()}&tro=${ch[sh]||''}`),s=JSON.stringify(j);if(caiS[sh]?.s===s)return;caiS[sh]={s,cai:j.cai,tu:j.tu};for(const p of j.phieu)phieu[p.id]=vao(sh,p);for(const c of j.tro||[])tro[c.id]={...c,sh,shop:shopSan(sh)?.ten||sh};doi=1}catch{}}));if(doi)bao()}
-let cu='';async function hoi(){try{const j=await goi(`phieu?ids=${cuaToi().slice(0,20).join()}&tro=${maTro()[MC.id]||''}`),s=JSON.stringify(j);if(s!==cu){cu=s;phieu=Object.fromEntries(j.phieu.map(p=>[p.id,p]));tro=Object.fromEntries((j.tro||[]).map(c=>[c.id,{...c,sh:MC.id,shop:MC.ten}]));dgShop=j.dg||[];nguoiTheo=j.theo??null;cai=j.cai;tien=j.tien||null;tu=j.tu;bao()}}catch{}}
+let cu='';async function hoi(){try{const j=await goi(`phieu?ids=${cuaToi().slice(0,20).join()}&tro=${maTro()[MC.id]||''}`),s=JSON.stringify(j);if(s!==cu){cu=s;phieu=Object.fromEntries(j.phieu.map(p=>[p.id,p]));tro=Object.fromEntries((j.tro||[]).map(c=>[c.id,{...c,sh:MC.id,shop:MC.ten}]));dgShop=j.dg||[];nguoiTheo=j.theo??null;cai=j.cai;tien=j.tien||null;tu=j.tu;duyet=j.duyet||null;bao()}}catch{}}
 const san=(async()=>{if(MC){noi='quan';await hoi();setInterval(hoi,2000);return}
  if(SAN){noi='san';await hoiSan();setInterval(()=>document.hidden||hoiSan(),4000);return}
  doc();addEventListener('storage',e=>{if(e.key===KHO){doc();bao()}})
@@ -46,7 +46,10 @@ const DG={
  async traLoi(id,tl){if(MC){const d=await goi('danh-gia',{id,tl});dgShop=dgShop.map(x=>x.id===id?d:x);cu='';return bao()}await datCai({dg:(cai.dg||[]).map(d=>d.id===id?{...d,tl:String(tl).slice(0,400)}:d)})}}
 /* báo máy chủ có thêm hay bớt một người theo dõi, chỉ gửi mã ngẫu nhiên của máy này */
 const theo=(sh,co)=>{if(!SAN)return;let ma=lay_('chot-ma-theo','');if(!ma)cat_('chot-ma-theo',ma=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join(''));goiS(sh,'theo',{ma,co:co?1:0}).catch(()=>{})}
-window.KENH={guiTep,theo,get nguoiTheo(){return nguoiTheo},cuaToi:donToi,dsShop:()=>KENH.ds().filter(donToi),goi,get tien(){return tien},get tu(){return tu},san,ds,lay:i=>phieu[i],get cai(){return cai},get noi(){return noi},khoa,khi:f=>nghe.push(f),
+/* báo vi phạm: dùng mã ngẫu nhiên riêng, không dính tới mã theo dõi shop */
+const baoBai=(sh,d)=>{let ma=lay_('chot-ma-bao','');if(!ma)cat_('chot-ma-bao',ma=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join(''));return SAN?goiS(sh,'bao',{...d,ma}):goi('bao',{...d,ma})}
+let duyet=null
+window.KENH={guiTep,bao:baoBai,xemPhim:'',get duyet(){return duyet},theo,get nguoiTheo(){return nguoiTheo},cuaToi:donToi,dsShop:()=>KENH.ds().filter(donToi),goi,get tien(){return tien},get tu(){return tu},san,ds,lay:i=>phieu[i],get cai(){return cai},get noi(){return noi},khoa,khi:f=>nghe.push(f),
  /* tài khoản nhận tiền của đúng shop trong đơn */
  nhCua:p=>SAN?caiS[p?.sh]?.cai?.nh:cai.nh,tuCua:p=>SAN?!!caiS[p?.sh]?.tu:tu,DG,tros,nhan,daDoc,troCua:sh=>tros().find(c=>c.id===maTro()[sh]),troToi:()=>{const m=new Set(Object.values(maTro()));return tros().filter(c=>m.has(c.id)).sort((a,b)=>b.t-a.t)},
  /* nhờ model trên máy chủ đoán việc khách muốn làm, chờ quá 4 giây thì thôi */
