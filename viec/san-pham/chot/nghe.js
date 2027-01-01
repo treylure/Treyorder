@@ -73,7 +73,7 @@ const HOI=[['ốp lưng|ốp điện thoại|bao da điện thoại|dán màn h�
 /* ---------- luật: cam là không bày, giay là phải có giấy tờ. Chỉ xét món đứng đầu tên, "gạt tàn", "hộp đựng" không tính ---------- */
 const LUAT=[['cam','thuốc lá điện tử|vape|pod hút|tinh dầu vape|thuốc lá nung nóng|máy hút thuốc lá điện tử|shisha|bóng cười|khí cười','Thuốc lá điện tử, thuốc lá nung nóng và bóng cười đang bị cấm mua bán.'],
 ['cam','thuốc lá|thuốc lào|xì gà','Chốt không cho bán thuốc lá qua mạng.'],
-['cam','súng(?! (bắn nước|nước|đồ chơi|bắn keo|keo|bắn bong bóng|phun sơn|bắn ghim|massage|siết|nerf|bắn đinh))|đạn(?! đồ chơi)|dùi cui|roi điện|bình xịt hơi cay|dao găm|dao phóng|kiếm nhật|mã tấu|còng số 8|côn nhị khúc|nắm đấm sắt|quả đấm sắt|súng điện|bình xịt cay','Vũ khí và công cụ hỗ trợ không được bán tự do.'],
+['cam','súng(?! (bắn nước|nước|đồ chơi|bắn keo|keo|bắn bong bóng|phun sơn|bắn ghim|massage|siết|nerf|bắn đinh|bắn giá|bắn ốc|bắn vít|bắn silicon|bắn bu lông|xịt))|đạn(?! đồ chơi)|dùi cui|roi điện|bình xịt hơi cay|dao găm|dao phóng|kiếm nhật|mã tấu|còng số 8|côn nhị khúc|nắm đấm sắt|quả đấm sắt|súng điện|bình xịt cay','Vũ khí và công cụ hỗ trợ không được bán tự do.'],
 ['cam','pháo(?! (giấy|kim tuyến|hoa giấy|điện|đồ chơi|sinh nhật))|thuốc pháo|thuốc nổ','Pháo nổ bị cấm. Pháo hoa chỉ nơi được phép mới bán.'],
 ['cam','ngà voi|sừng tê giác|vảy tê tê|mật gấu|cao hổ|nanh hổ|da hổ|rùa biển|đồi mồi|thú rừng|thịt rừng|thịt chó sói|khỉ con|cú mèo','Động vật hoang dã và đồ làm từ chúng bị cấm buôn bán.'],
 ['cam','ma tuý|ma túy|cần sa|thuốc lắc|nấm thần|tem giấy lsd|thuốc mê|thuốc kích dục','Chất cấm, không được bán.'],
@@ -122,7 +122,7 @@ let NB=null;const CU=globalThis.CU_??.69,XA=globalThis.XA_??.5,DD=globalThis.DD_
 const chuCua=t=>{const w=gon(t).replace(/[^\p{L}\d ]+/gu,' ').replace(/\s+/g,' ').trim().replace(DEM,'').split(' ').filter((x,i)=>x&&!(i&&RAC.test(x))),o=w.map((x,i)=>i?x:'^'+x).concat(w);for(let i=1;i<w.length;i++)o.push(w[i-1]+' '+w[i]);const v=new Set(o);v.cho=f=>Math.max(0,w.indexOf(f.replace('^','').split(' ')[0]));return v}
 function hocBai(){const K=Object.keys(DS),S=K.length,C=new Map,N=new Float64Array(S);const them=(f,i,k)=>{let c=C.get(f);if(!c)C.set(f,c=new Uint16Array(S));c[i]+=k;N[i]+=k},nap=(t,n,k=1)=>{const i=K.indexOf(n);if(i<0)return;const w=t.split(' ');them('^'+w[0],i,k);for(let j=0;j<w.length;j++){if(w.indexOf(w[j])===j)them(w[j],i,k);if(j)them(w[j-1]+' '+w[j],i,k)}};
  for(const d of String(window.BAIHOC||'').split('\n')){const j=d.indexOf('|');if(j>0){const n=d.slice(0,j);for(const t of d.slice(j+1).split(','))nap(t,n)}}
- for(const[t,n]of window.LOGIC.TENHANG||[])nap(t,n);for(const[t,n]of Object.entries(HOC))nap(t,n,3);return NB={C,N:N.map(x=>Math.sqrt(x||1)),K,G:new Map}}
+ for(const[t,n]of window.LOGIC.TENHANG||[])nap(t,n);for(const[t,n]of window.VATTU?.ten||[])nap(t,n);for(const[t,n]of Object.entries(HOC))nap(t,n,3);return NB={C,N:N.map(x=>Math.sqrt(x||1)),K,G:new Map}}
 /* độ nghiêng của một chữ về từng ngành, tính một lần rồi nhớ */
 function nghieng(f){const{C,N,K,G}=NB||hocBai();let g=G.get(f);if(g!==undefined)return g;const c=C.get(f);if(!c){g=null;if(G.size<9000)G.set(f,g);return g}const S=K.length;let T=0,tong=0,to=0;const p=new Float64Array(S);for(let i=0;i<S;i++){T+=p[i]=(c[i]+.3/S)/N[i];tong+=c[i];if(c[i]>to)to=c[i]}for(let i=0;i<S;i++)p[i]=Math.log(p[i]/T*S);g={p,vung:f.includes(' ')||f[0]==='^'&&tong>=4&&to/tong>=.7};G.set(f,g);return g}
 function doan(ten){const H=chuCua(ten),s=new Float64Array((NB||hocBai()).K.length),D=[];let vung=0,i=0;
@@ -143,6 +143,7 @@ function xet(h,shop=[]){const L=window.LOGIC,ten=gon(h.ten),than=gon([h.mo,...h.
  for(const n of Object.keys(DS)){const k=dem(DS[n].dau,ten+'. '+than);if(k)cong(n,Math.min(2.4,k*.8),k>1?'lời tả có chữ hay gặp ở ngành này':'')}
  const kh=dung(h.loai)||dung(L.tim(h.loai||'')?.nganh);if(kh)cong(kh,1.8,`shop đang xếp ở "${h.loai}"`)
  for(const[k,n,r]of DAU_TEN){if(k<5&&a)continue;const m=ten.match(r);if(m)cong(n,n==='Đồ điện nhà'&&d[n]!==undefined?0:k===3&&/^(máy|hoa)$/.test(m[0])?2.2:k,`tên có chữ "${m[0]}"`)}
+ const vt=window.VATTU?.tra(h.ten);if(vt)cong(vt[1],vt[2]?6:a&&vt[0].length>a.chu.length?5:1.5,`tên có “${vt[0]}”`)
  const hoc=HOC[khoaTen(h.ten)];if(hoc)cong(hoc,9,'bạn đã chỉ ngành này')
  /* hàng xóm: món lạ trên kệ chuyên một ngành thì nghiêng nhẹ về ngành đó */
  if(!a&&shop.length>2){const o={};for(const x of shop)if(x!==h&&x.id!==h.id){const n=L.cua(x);if(n)o[dung(n.nganh)]=(o[dung(n.nganh)]||0)+1}const[n,k]=Object.entries(o).sort((p,q)=>q[1]-p[1])[0]||[];if(k>shop.length*.5)cong(n,.9,`shop chủ yếu bán ${n.toLowerCase()}`)}

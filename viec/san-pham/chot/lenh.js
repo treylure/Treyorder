@@ -30,6 +30,7 @@ function doc(cau,hang,anh=0){const tv=tachVon(cau);if(tv&&tien(T(tv.con))?.ro)re
  if(co(s,'bao tri|kiem tra (cua hang|shop|web|trang|loi)|loi (trang|web)|do loi|soat (shop|web|cua hang)'))return v('agent',{ds:['bt']})
  {const k=s.match(/(?<![a-z])(?:gia )?von (?:cua |cai |mon )?/);if(k&&!co(s,'hoa von')&&(g?.v||co(s,'gia von|tien von|ghi von|nhap von')))return g?.v?v('von',{gt:tv?.von??g.v}):v('agent',{ds:['lai']})}
  if(co(s,'tinh lai(?! gio)|loi nhuan|hoa von|lo hay lai|lai hay lo|lai lo|loi lo|(con |duoc )?(lai|loi) bao nhieu|ban co (lai|loi)'))return v('agent',{ds:['lai']})
+ if(!g?.ro&&!pt){const x=window.VATTU?.chuHoi(cau);if(x)return v('vattu',{gt:x.ten})}
  if(co(s,'phan tich (hang|mon|san pham|shop|ke|nganh)|(thuoc|xep|la|dung) (vao )?(nganh|loai hang|danh muc) (nao|gi)|xep (lai )?nganh|phan loai|soat nganh|nganh hang'))return v('agent',{ds:['pt']})
  if(co(s,'quy trinh|hoc cach|di hoc|xu huong|app con thieu'))return v('agent',{ds:['dt']})
  if(co(s,'viec hom nay|viec can lam|hom nay (lam gi|can lam)|ban cham|sap het|canh hang|e hang'))return v('agent',{ds:['ql']})

@@ -147,6 +147,8 @@ async function traLoi2(shop,cau,{phieu={},truoc='',da=[],m=null},n){const r=awai
  if(h&&!r.nghi){const l=window.LOGIC?.tim(cau);r.nghi=[l&&`Bạn cần ${l.ten}`,r.x?.tien&&`Dưới ${tien(r.x.tien)}`,`Chọn trong ${shop.hang.length} món`].filter(Boolean)}return r}
 async function traLoi3(shop,cau,{phieu={},truoc='',da=[],m=null},n){const lay=da.map(i=>shop.hang.find(h=>h.id===i)).filter(Boolean)
  const b=!n&&bangMa(shop,cau);if(b)return{...b,nguon:'mã'}
+ /* khách mua đồ làm nghề: đưa đúng đồ nghề đó trên kệ, không đoán theo một chữ trùng */
+ const vt=!n&&window.VATTU?.khachCan(cau);if(vt){const tr=hieu(cau,phieu).tien,ds=window.VATTU.cuaNghe(shop.hang,vt).filter(h=>conHang(shop,h)&&(!tr||h.gia<=tr));if(ds.length>=(vt.ro?1:2)){const l=ds.slice(0,4);return{t:`Đồ cho nghề ${vt.ten} shop có ${ds.length} món${tr?` trong mức ${tien(tr)}`:''}: ${ke(l.map(h=>`${h.ten} ${tien(h.gia)}`))}${ds.length>4?', còn vài món nữa':''}. Bạn cần món nào trước?`,mon:l.map(h=>h.id),chac:1,nghi:[`Bạn làm ${vt.ten}`,`Lọc đồ nghề trong ${shop.hang.length} món`],nguon:'mã'}}if(vt.ro&&!tr)return{t:`Shop chưa bán đồ nghề ${vt.ten}. Bạn cần món cụ thể nào thì nhắn tên, mình xem giúp.`,mon:[],khong:`đồ nghề ${vt.ten}`,nguon:'mã'}}
  /* agent logic: khách hỏi đúng một loại hàng mà shop không bán thì nói thẳng, không đưa món chỉ trùng một chữ */
  const kh=!n&&window.GM?.khac(cau,shop.hang);if(kh)return{t:`Shop chưa có ${kh.ten}. Gần nhất là ${kh.gan.map(h=>h.ten).join(', ')}. Bạn lấy món nào?`,mon:kh.gan.map(h=>h.id),chac:1,khong:kh.ten,goi:kh.gan.slice(0,2).map(h=>`Lấy ${h.ten.toLowerCase()}`),nguon:'mã'}
  const k=!n&&(window.LOGIC?.thieu(shop.hang,cau));if(k)return{t:k.t,mon:[],khong:k.loai.ten,goi:k.gan.length?[`Xem ${k.gan[0].ten}`,'Món khác']:[],nguon:'mã'}
