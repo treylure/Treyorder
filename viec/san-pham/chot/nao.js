@@ -40,7 +40,7 @@ function bangMa(shop,cau){const s=gon(cau)
  if(/(người hay máy|là (robot|người thật|ai vậy|ai thế|ai)|người thật không|chatbot)/.test(s))return{t:`Mình là agent của ${shop.ten}, không phải người. Việc mình không chắc thì mình chuyển chủ shop trả lời bạn.`,mon:[]}
  if(/(shop|cửa hàng|quán|tiệm) (mình )?(ở (đâu|chỗ nào|quận|tỉnh)|có ở)|địa chỉ|chi nhánh|có cửa hàng|mấy giờ (mở|đóng)|(mở|đóng) cửa|(mở|đóng) (tới|đến|lúc) mấy|số điện thoại|hotline|(mua (nhiều|sỉ)|lấy (nhiều|sỉ)|khách quen).*(bớt|giảm|rẻ)|có (bớt|giảm giá|khuyến mãi)|bớt (được )?không/.test(s))return{t:'Phần này mình chưa có thông tin chắc chắn. Mình đã chuyển câu hỏi cho chủ shop để trả lời bạn.',mon:[],hoiChu:cau.slice(0,200)}
  if(s.length>90||/(phối|gợi ý|tư vấn|chọn giúp|hợp với|nên)/.test(s))return null
- const luat=shop.luat.split(/(?<=\.)\s+/);if(!/(rồi|đơn|hỏng|vỡ|lỗi|chưa thấy|khiếu nại)/.test(s))for(const[h,l]of CHUNG)if(h.test(s)){const c=luat.filter(x=>l.test(x));if(c.length)return{t:c.join(' '),mon:[]}}
+ const luat=(shop.luat||"").split(/(?<=\.)\s+/);if(!/(rồi|đơn|hỏng|vỡ|lỗi|chưa thấy|khiếu nại)/.test(s))for(const[h,l]of CHUNG)if(h.test(s)){const c=luat.filter(x=>l.test(x));if(c.length)return{t:c.join(' '),mon:[]}}
  const h=monNoiToi(shop,cau);if(!h||!HOI.test(s))return null
  if(y('bao nhiêu tiền','giá').test(s))return{t:`${h.ten} giá ${tien(h.gia)}.`,mon:[h.id]}
  for(const[q,l]of DONG)if(q.test(s)){const c=h.tt.filter(x=>l.test(x));if(c.length)return{t:`${h.ten}: ${c.join('. ')}.`,mon:[h.id]}}

@@ -1,5 +1,5 @@
-/* Agent nhận diện sản phẩm: nhìn ảnh ngay trên máy của người dùng, ảnh không gửi đi đâu. Model TinyCLIP, giấy phép MIT, xem nhin/GIAY-PHEP.txt */
-{let may=null,B=null;const M=[.48145466,.4578275,.40821073],D=[.26862954,.26130258,.27577711],N=224,nhoV=new Map
+/* Agent nhận diện sản phẩm: nhìn ảnh ngay trên máy của người dùng. Chỉ khi chưa chắc và máy chủ của shop có phần nhìn ảnh thì bản thu nhỏ mới được gửi tới đó xem lại (hàm kyHon). Model TinyCLIP, giấy phép MIT, xem nhin/GIAY-PHEP.txt */
+{let may=null,B=null;const M=[.48145466,.4578275,.40821073],D=[.26862954,.26130258,.27577711],N=224,CHAC=.8,nhoV=new Map
 const chuan=v=>{let t=0;for(const x of v)t+=x*x;t=Math.sqrt(t)||1;return Float32Array.from(v,x=>x/t)}
 async function tai(u,bao){const r=await fetch(u);if(!r.ok)throw Error('Không tải được '+u);const n=26604578,g=r.body?.getReader?.();if(!g)return r.arrayBuffer();const o=[];let c=0;for(;;){const{done,value}=await g.read();if(done)break;o.push(value);c+=value.length;bao?.(Math.min(99,Math.round(c/n*100)))}return new Blob(o).arrayBuffer()}
 const mo=bao=>may??=(async()=>{if(!window.ort)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='nen/ort.wasm.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('nen/',document.baseURI).href
@@ -17,21 +17,28 @@ function hoc(v,ten,nganh){ten=String(ten||'').trim().slice(0,40);if(!v||!ten||!w
 function hocSua(r,ten,nganh){if(!r?.v)return false;const l=window.LOGIC.tim(ten),a=r.ds[0];nganh=window.NGHE?.DS[nganh]?nganh:l?.nganh;if(a.p>=.5&&coTen(ten,phan(a)))return false;if(a.p>=.5&&(l?l.ten===loai(a).ten:a.nganh===nganh))return false;return hoc(r.v,l?.ten||ten,nganh)}
 function nhoLai(v,ds){let b=null,g=0;for(const x of MAT){const s=cham(x.d,v);if(s>g)g=s,b=x}if(!b||g<(ds[0].p<.5?.82:.88))return ds;return[{ten:b.t[0].toUpperCase()+b.t.slice(1),nganh:b.n,p:g>=.88?.94:.7,hoc:1},...ds.filter(x=>x.ten.toLowerCase()!==b.t.toLowerCase())].slice(0,3)}
 /* f: tệp ảnh, thẻ img hoặc canvas. Trả về các loại hàng xếp theo độ chắc */
-async function xem(f,bao){const im=f instanceof Blob?await createImageBitmap(f):f,v=await vec(im,bao),d=B.loai.map(()=>-9);B.chi.forEach((c,i)=>{const s=cham(v,B.v[i]);if(s>d[c])d[c]=s});const x=Math.max(...d),e=d.map(s=>Math.exp(100*(s-x))),t=e.reduce((a,b)=>a+b,0);return{v,ds:nhoLai(v,e.map((s,i)=>({ten:B.loai[i][0],nganh:B.loai[i][1],p:s/t})).sort((a,b)=>b.p-a.p).slice(0,3))}}
+async function xem(f,bao){const im=f instanceof Blob?await createImageBitmap(f):f,v=await vec(im,bao),d=B.loai.map(()=>-9);B.chi.forEach((c,i)=>{const s=cham(v,B.v[i]);if(s>d[c])d[c]=s});const x=Math.max(...d),e=d.map(s=>Math.exp(100*(s-x))),t=e.reduce((a,b)=>a+b,0);const l=e.map((s,i)=>({ten:B.loai[i][0],nganh:B.loai[i][1],p:s/t})).sort((a,b)=>b.p-a.p);return{v,im,ung:l.slice(0,12).map(x=>x.ten),ds:nhoLai(v,l.slice(0,3))}}
+/* ảnh thu nhỏ để gửi: vẽ lại nên mất luôn vị trí chụp và thông tin máy ảnh */
+function nho_(im){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,t=Math.min(1,448/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(16,Math.round(w*t));c.height=Math.max(16,Math.round(h*t));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+/* nhìn kỹ hơn: mắt nhỏ trước, chắc dưới 80% thì nhờ model lớn trên máy chủ. Máy chủ im lặng thì dùng kết quả của mắt nhỏ. */
+async function kyHon(f,bao,noi){const r=await xem(f,bao);if(r.ds[0].p>=CHAC||r.ds[0].hoc||!window.KENH?.coMat)return r;noi?.('Ảnh này khó, mình nhờ máy của shop xem kỹ hơn. Ảnh xem xong là bỏ, không lưu lại.');const k=await KENH.nhin(nho_(r.im),r.ung);if(!k)return r
+ const i=k.chon?B.loai.findIndex(x=>x[0]===k.chon):-1;if(i>=0)return{...r,ds:[{ten:B.loai[i][0],nganh:B.loai[i][1],p:.6,lon:1},...r.ds.filter(x=>x.ten!==k.chon)].slice(0,3)}
+ /* tên lạ ngoài danh sách: chỉ đưa ra gợi ý, người dùng chọn mới tính */
+ if(k.ten)return{...r,ds:[{ten:k.ten[0].toUpperCase()+k.ten.slice(1),nganh:window.LOGIC.tim(k.ten)?.nganh||'Khác',p:.45,lon:1},...r.ds.map(x=>({...x,p:Math.min(x.p,.44)}))].slice(0,3)};return r}
 async function cuaMon(h){const u=CH.src(h);if(!nhoV.has(u)){const i=new Image;i.crossOrigin='anonymous';i.src=u;await i.decode();nhoV.set(u,await vec(i))}return nhoV.get(u)}
 /* xếp món theo độ giống ảnh khách đưa */
-async function giong(v,ds){const o=[];for(const h of ds)try{o.push({h,g:cham(v,await cuaMon(h))})}catch{}return o.sort((a,b)=>b.g-a.g)}
+async function giong(v,ds){const o=[];for(const h of ds)try{o.push({h,g:cham(v,await cuaMon(h))})}catch{/* món chưa có ảnh vẫn là hàng của shop */o.push({h,g:0})}return o.sort((a,b)=>b.g-a.g)}
 /* tên loại nhìn ra có thể gồm vài món: "Cờ lê, mỏ lết". Từ điển chỉ được tin khi khớp trọn một món, để "móc áo" không thành "áo" */
 const chuan_=t=>t.normalize('NFC').toLowerCase(),phan=x=>chuan_(x.ten).split(', '),coTen=(ten,l)=>{const t=` ${chuan_(ten).replace(/[^\p{L}\d]+/gu,' ')} `;return l.some(p=>t.includes(` ${p} `))}
 const loai=x=>{const l=window.LOGIC.tim(x.ten),q=phan(x);return l&&(x.hoc||q.includes(chuan_(l.chu))||l.nganh===x.nganh&&q.length<2&&l.i===0)?l:{ten:q[0],nganh:x.nganh,cha:'',rieng:1}},goiLa=x=>phan(x).join(' hoặc ')
 /* khách đưa ảnh: nhận ra loại hàng, tìm đúng loại đó trên kệ. Không có thì nói không có, không đưa món khác loại. */
-async function timMon(f,noi){const S=CH.S,co=window.LOGIC,r=await xem(f,p=>noi(`Lần đầu dùng, đang tải mắt nhìn ${p}%`));noi('Đang xem ảnh của bạn');const goc={xem:'',dong:'',mon:[],gio:[],bo:[],size:{},dat:false,hoi:'',goi:[],y:[],phong:null},a=r.ds[0],l=loai(a),n=goiLa(a),q=phan(a)
+async function timMon(f,noi){const S=CH.S,co=window.LOGIC,r=await kyHon(f,p=>noi(`Lần đầu dùng, đang tải mắt nhìn ${p}%`),noi);noi('Đang xem ảnh của bạn');const goc={xem:'',dong:'',mon:[],gio:[],bo:[],size:{},dat:false,hoi:'',goi:[],y:[],phong:null},a=r.ds[0],l=loai(a),n=goiLa(a),q=phan(a),la_=a.lon?'Mình nghĩ trong ảnh là':'Trong ảnh là'
  const thang=S.hang.filter(h=>coTen(h.ten,q)),ung=thang.length||l.rieng?thang:S.hang.filter(h=>co.hop(h,l)),la=ung.length?[]:S.hang.filter(h=>!co.cua(h)).slice(0,10),x=await giong(r.v,[...ung.slice(0,12),...la]),trung=x.filter(y=>y.g>.93)
  if(a.p<.5&&!trung.length)return{...goc,t:`Mình chưa chắc trong ảnh là gì. Bạn đang tìm món nào trong số này?`,goi:[...new Set(r.ds.map(y=>'Tìm '+phan(y)[0]))]}
  /* món đã hết thì không mời mua */
- const con=h=>S.ton[h.id]!==0,co_=ung.length?ung:x.filter(y=>y.g>.8).map(y=>y.h);if(co_.length&&!co_.some(con))return{...goc,t:`Trong ảnh là ${n}. Shop có bán ${co_.slice(0,2).map(h=>h.ten).join(', ')} nhưng vừa hết hàng.`,goi:['Món khác']}
- const dung=(ung.length?x.filter(y=>ung.includes(y.h)):x.filter(y=>y.g>.8)).filter(y=>con(y.h));if(!dung.length){const k=!l.rieng&&l.ten===q[0]&&co.thieu(S.hang,l)||{t:`Shop chưa có ${n}.`,gan:[]};return{...goc,t:`Trong ảnh là ${n}. ${k.t}`,khong:n,goi:k.gan.length?[`Xem ${k.gan[0].ten}`,'Món khác']:[]}}
- const d=dung.slice(0,4).map(y=>y.h),chac=dung[0].g>.93;return{...goc,t:chac?`Đúng món này shop có: ${d[0].ten}, ${CH.tien(d[0].gia)}.`:`Trong ảnh là ${n}. Shop có ${d.map(h=>h.ten).join(', ')}.`,mon:d.map((h,i)=>({id:h.id,vi:i===0&&chac?'Giống ảnh của bạn':'Cùng loại '+n})),goi:d.length>1?['Món khác']:['Lấy món này','Món khác'],anhTim:1}}
+ const con=h=>S.ton[h.id]!==0,co_=ung.length?ung:x.filter(y=>y.g>.8).map(y=>y.h);if(co_.length&&!co_.some(con))return{...goc,t:`${la_} ${n}. Shop có bán ${co_.slice(0,2).map(h=>h.ten).join(', ')} nhưng vừa hết hàng.`,goi:['Món khác']}
+ const dung=(ung.length?x.filter(y=>ung.includes(y.h)):x.filter(y=>y.g>.8)).filter(y=>con(y.h));if(!dung.length){const k=!l.rieng&&l.ten===q[0]&&co.thieu(S.hang,l)||{t:`Shop chưa có ${n}.`,gan:[]};return{...goc,t:`${la_} ${n}. ${k.t}`,khong:n,goi:k.gan.length?[`Xem ${k.gan[0].ten}`,'Món khác']:[]}}
+ const d=dung.slice(0,4).map(y=>y.h),chac=dung[0].g>.93;return{...goc,t:chac?`Đúng món này shop có: ${d[0].ten}, ${CH.tien(d[0].gia)}.`:`${la_} ${n}. Shop có ${d.map(h=>h.ten).join(', ')}.`,mon:d.map((h,i)=>({id:h.id,vi:i===0&&chac?'Giống ảnh của bạn':'Cùng loại '+n})),goi:d.length>1?['Món khác']:['Lấy món này','Món khác'],anhTim:1}}
 /* món đã có ảnh trên kệ mà chủ shop chỉ ngành: chỉ học khi mắt đã mở sẵn, không tải model vì việc này */
 const hocMon=async h=>{if(!may||!B)return false;try{return hoc(await cuaMon(h),window.LOGIC.tim(h.ten)?.ten||h.ten,h.loai)}catch{return false}}
-window.NHIN={hoc,hocSua,hocMon,get daHoc(){return MAT.length},xem,loai,timMon,giong}}
+window.NHIN={kyHon,hoc,hocSua,hocMon,get daHoc(){return MAT.length},xem,loai,timMon,giong}}

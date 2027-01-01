@@ -27,6 +27,15 @@ Mức thấp nhất nên dùng là **bản 4B**. Bản 2B nhanh hơn nhưng sai 
 
 Giả lập tải (`node do-tai.mjs`, lấy tốc độ đọc 229 và viết 21 token mỗi giây): 4 shop, mỗi shop 60 khách một giờ, 95% khách chờ dưới 1 giây, máy bận khoảng 4%. Giả lập này coi như danh sách món của mọi shop đều còn nhớ sẵn. **Chưa đo trên Mac thật.** Dựng video và nhìn ảnh không nằm trong số này.
 
+### Model lớn xem lại ảnh khó
+
+Mắt nhỏ trong trình duyệt xem ảnh trước. Khi nó chắc dưới 80%, trang gửi bản thu nhỏ (cạnh dài 448 điểm) tới máy chủ cho model 4B xem lại. Ảnh không ghi ra đĩa, không gửi cho AI bên ngoài, kể cả khi bật dự phòng.
+
+- `chay-local.sh` tự tải thêm phần nhìn ảnh, khoảng 0,7 GB. Máy dưới 15 GB RAM thì bỏ qua. Ép bật `MAT=1`, tắt `MAT=0`. Dùng tệp có sẵn thì đặt `TEP_MODEL` và `TEP_MAT`. Ollama thì bản `qwen3.5:4b` đã kèm phần này (chưa chạy thử ở đây).
+- Lúc khởi động model thi 3 ảnh. Sai một ảnh hoặc quá 10 giây mỗi ảnh thì phần này tự tắt, trang dùng mắt nhỏ như cũ.
+- Khách gửi tối đa 6 ảnh khó một phút. Ảnh xếp sau câu hỏi chữ.
+- Đo trên ảnh chưa dạy: ảnh mắt nhỏ chắc dưới 50%, model đúng 33/55, mắt nhỏ 19/55. Ảnh chắc 50 tới 80%, model đúng 25/32, mắt nhỏ 15/32. Máy thử 4 nhân không có card đồ hoạ mất khoảng 13 giây mỗi ảnh khi chạy hai ảnh cùng lúc. Chưa đo trên Mac thật.
+
 ## Chạy một lệnh
 1. Cài Node 20 trở lên từ nodejs.org, rồi `brew install llama.cpp`.
 2. Tạo tệp shop như bước 3 bên dưới.
@@ -63,7 +72,7 @@ Mã đọc trước. Câu lạ mà giỏ đang có món thì 4B đoán khách mu
 - `DU_PHONG=claude` để Claude Haiku đỡ khi máy quá bận: `npm i @anthropic-ai/sdk`, đặt khoá API trong biến môi trường, không ghi vào tệp. `TRAN_NGAY=300` là số lần tối đa mỗi shop mỗi ngày. Bật thì câu hỏi của khách sẽ được gửi sang Anthropic, cần báo cho khách. Phần này chưa chạy thử với khoá thật.
 
 ## Chưa có
-Lưu đơn vào cơ sở dữ liệu, đăng nhập, thanh toán, nhìn ảnh khách gửi. Đơn và số hàng còn đọc một lần từ tệp shop lúc khởi động.
+Lưu đơn vào cơ sở dữ liệu, đăng nhập, thanh toán. Đơn và số hàng còn đọc một lần từ tệp shop lúc khởi động.
 
 Kiểm tra mã: `node --test kiem-tra.mjs`.
 
