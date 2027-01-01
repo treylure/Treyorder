@@ -93,7 +93,7 @@ async function xu(t){t=doiLenh(t);const s=S(),x=GM.tron(t).trim();if(x==='xem do
 /* ---------- tính tiền ---------- */
 let tr=null
 const hop=()=>{let d=$('tra');if(!d){d=document.createElement('dialog');d.id='tra';d.className='giua';d.setAttribute('aria-label','Tính tiền');document.body.append(d)}return d}
-const anhQR=s=>{const q=qrcode(0,'M');q.addData(s);q.make();return q.createSvgTag({cellSize:4,margin:8,scalable:true})}
+const anhQR=s=>{const q=qrcode(0,'M');q.addData(s);q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true})}
 function maQR(t,nd,mau,nh=KENH.cai.nh){const n=mau?null:nh;return GM.nhOk(n)?{svg:anhQR(GM.vietqr(n,t,nd)),n}:{svg:anhQR('Mã mẫu, chưa nhận tiền'),n:null}}
 const maShop=p=>window.SAN?p.sh:KENH.cuaToi(p)?'shop':p.sh||p.shop||''
 /* mỗi shop nhận tiền ở tài khoản của mình, nên đơn nhiều shop thì trả từng shop */
