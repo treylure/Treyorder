@@ -120,6 +120,7 @@ https:// {
 
 - `chot.vn`: trang chung. Có shop nào bày hàng thì khách mua được hàng của mọi shop ở đây, giỏ tự tách mỗi shop một đơn, tiền về thẳng từng shop. Chưa shop nào có hàng thì hiện chỗ mở shop.
 - `chot.vn/ban-hang`: danh sách shop và chỗ mở shop. Mỗi người mở tối đa 3 shop một ngày.
+- `ten-shop.chot.vn/quay`: Quầy riêng cho nhân viên, mở bằng khoá chủ shop.
 - `ten-shop.chot.vn`: web của shop. Chủ shop vào bằng `ten-shop.chot.vn/?chu=1` và khoá nhận lúc mở shop. Mất khoá thì xem trong `shop/ten-shop.json`.
 - Tên miền riêng: chủ shop điền ở mục Web shop rồi trỏ DNS theo hướng dẫn hiện ra.
 

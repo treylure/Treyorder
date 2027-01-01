@@ -9,7 +9,7 @@ const MT='Mua đồ và gọi món từ nhiều shop. Nhắn một câu, agent t
 export const dauSan=(shops,url)=>W.the({ten:'Chốt, mua hàng từ nhiều shop',mota:MT,app:'Chốt',url,anh:url+'icon.png',icon:'icon.png',manifest:'app.webmanifest',ld:{'@context':'https://schema.org','@graph':[{'@type':'WebSite','@id':url+'#web',name:'Chốt',url,inLanguage:'vi'},{'@type':'ItemList',name:'Các shop trên Chốt',itemListElement:shops.map(([s,u],i)=>({'@type':'ListItem',position:i+1,name:s.ten,url:u}))}]}})
 export const chuSan=shops=>`<noscript><h1>Các shop trên Chốt</h1><ul>${shops.map(([s,u])=>`<li><a href="${x(u)}">${x(s.ten)}</a> ${x(s.cau)}</li>`).join('')}</ul></noscript>`
 /* đơn, tin nhắn và chỗ của chủ shop thì không cho lên Google */
-export const robots=l=>`User-agent: *\nDisallow: /phieu\nDisallow: /chat\nDisallow: /hoi\nDisallow: /*?chu\n\n${l.map(u=>`Sitemap: ${u}`).join('\n')}\n`
+export const robots=l=>`User-agent: *\nDisallow: /phieu\nDisallow: /chat\nDisallow: /hoi\nDisallow: /*?chu\nDisallow: /*quay$\n\n${l.map(u=>`Sitemap: ${u}`).join('\n')}\n`
 export const sitemap=l=>`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${l.map(([u,t])=>`<url><loc>${x(u)}</loc>${t?`<lastmod>${new Date(t).toISOString().slice(0,10)}</lastmod>`:''}</url>`).join('\n')}\n</urlset>\n`
 export const khaiApp=(ten,mota,chu)=>JSON.stringify({id:chu?'./?chu=1':'./',name:chu?ten+', chủ shop':ten,short_name:ten.slice(0,24),description:mota,lang:'vi',start_url:chu?'./?chu=1':'./',scope:'./',display:'standalone',background_color:'#ffffff',theme_color:'#ffffff',icons:[{src:'icon.png',sizes:'512x512',type:'image/png'}]})
 /* chữ cái đầu trên nền màu của shop: chỉ thay bảng màu trong ảnh có sẵn */
