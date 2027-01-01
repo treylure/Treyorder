@@ -30,6 +30,7 @@ In ấn, bao bì|dat|in|cán màng|decal|khổ|offset|hộp giấy#Kích thướ
 Đồ thờ, đồ lễ|nha|bàn thờ|cúng|lư|hương|trầm|phong thuỷ|phong thủy#Kích thước=cm|nén|g;Chất liệu=gỗ|đồng|gốm|sứ|trầm|giấy|đá;Hợp dịp nào=tết|rằm|giỗ|khai trương|lễ|cúng#Bọc kỹ, giao trước ngày lễ.#Kiểm trước mặt khách.
 Hàng số|so|tài khoản|bản quyền|key|tải về|file|khoá học|khóa học|template|ebook#Nhận bằng cách nào=email|tải|link|mã|gửi;Dùng được bao lâu=tháng|năm|vĩnh viễn|trọn đời;Dùng trên máy nào=windows|mac|điện thoại|web|canva|pdf|excel#Chỉ gửi mã sau khi đã nhận tiền. Không xin mật khẩu của khách.#Mã lỗi thì đổi mã. Mã đã dùng thì không hoàn.
 Vé, du lịch|hen|đêm|khởi hành|vé|phòng|tour|lịch trình#Ngày giờ dùng được=ngày|giờ|thứ;Gồm những gì=gồm|bao gồm;Huỷ đổi ra sao=huỷ|hủy|đổi#Gửi mã và giờ tập trung cho khách. Nhắc trước một ngày.#Ghi rõ huỷ trước mấy ngày thì hoàn bao nhiêu.
+Nhà đất|hen|sổ hồng|sổ đỏ|mặt tiền|hẻm|m2|thổ cư|phòng ngủ|pháp lý#Diện tích=m2|m²|mét;Địa chỉ tới phường, xã=phường|xã|quận|huyện|đường;Giấy tờ đang có=sổ|hợp đồng|pháp lý|vi bằng;Giá đã gồm gì=gồm|thương lượng|phí|cọc#Hẹn giờ xem nhà, nhắc khách mang giấy tờ. Không nhận cọc khi khách chưa xem giấy.#Tiền cọc hoàn hay không phải ghi rõ trong giấy cọc.
 Dịch vụ|hen|buổi|giờ|tận nhà|đặt lịch|thợ|gói#Làm trong bao lâu=phút|giờ|buổi|ngày;Làm ở đâu=tại nhà|tận nhà|tại shop|online|tại tiệm;Gồm những gì=gồm|bao gồm#Chốt giờ và địa chỉ, nhắc khách trước hai tiếng.#Huỷ sát giờ thì tính sao phải nói trước.
 Đồ cũ, sưu tầm|cu|đã dùng|secondhand|2hand|cổ|phiên bản|like new#Còn mới mấy phần=%|mới|trầy|xước;Lỗi đang có=lỗi|trầy|xước|không lỗi;Nguồn gốc=mua|chính hãng|năm|đời#Chụp mọi vết trầy trước khi gửi.#Cho khách xem kỹ lúc nhận, nói trước có nhận lại không.`
 const DS={};for(const d of BANG.split('\n')){const[a,ghi,goi,doi]=d.split('#'),[ten,quy,...dau]=a.split('|');DS[ten]={ten,quy:quy==='so_'?'giao':quy,dau:dau.join('|'),ghi:ghi.split(';').map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]}),goi,doi}}
@@ -63,6 +64,10 @@ const HOI=[['ốp lưng|ốp điện thoại|bao da điện thoại|dán màn h�
 ['áo đồng phục|in áo|in ấn|danh thiếp|tem nhãn|hộp giấy|túi giấy|tờ rơi','Bạn cần bao nhiêu cái, đã có hình in chưa?','\\d+ ?(cái|áo|tờ|hộp|bộ)'],
 ['quà khắc tên|cốc in hình|đồ handmade|thiệp','Bạn muốn khắc hay in chữ gì, cần ngày nào?','khắc|ngày|chữ'],
 ['tour|khách sạn|homestay|vé máy bay|vé xe','Bạn đi ngày nào, mấy người?','\\d+ ?người|ngày'],
+['nhà đất|đất nền|căn hộ|chung cư|phòng trọ|mặt bằng|nhà phố','Bạn tìm khu vực nào, khoảng bao nhiêu tiền?','quận|huyện|phường|tỉ|tỷ|triệu'],
+['cá cảnh|cá koi|cá betta|bể cá|hồ cá','Hồ nhà bạn bao nhiêu lít, đang nuôi cá gì?','lít|koi|betta|vàng'],
+['vải may|vải thun|vải lụa|vải cotton','Bạn may gì, cần mấy mét?','\\d+ ?(m|mét)'],
+['sửa điện thoại|sửa laptop|sửa xe|thiết kế logo|thiết kế web','Bạn cần làm gì cụ thể, mấy ngày phải xong?','ngày|mai|gấp'],
 ['dọn nhà|sửa máy lạnh|sửa điện nước|cắt tóc|làm móng|chụp ảnh cưới|trang điểm cô dâu|gia sư','Bạn cần làm ngày nào, ở khu vực nào?','ngày|mai|thứ|quận|huyện|phường'],
 ['khoá học|khóa học|phần mềm|tài khoản|ebook','Bạn dùng trên điện thoại hay máy tính?','điện thoại|máy tính|windows|mac|ipad']].map(([m,c,d])=>({m,c,d}))
 /* ---------- luật: cam là không bày, giay là phải có giấy tờ. Chỉ xét món đứng đầu tên, "gạt tàn", "hộp đựng" không tính ---------- */
@@ -76,10 +81,12 @@ const LUAT=[['cam','thuốc lá điện tử|vape|pod hút|tinh dầu vape|thu�
 ['cam','sim kích hoạt sẵn|sim rác|tài khoản ngân hàng|cho thuê tài khoản ngân hàng|data khách hàng|danh sách số điện thoại','Mua bán tài khoản ngân hàng, sim kích hoạt sẵn, dữ liệu cá nhân là vi phạm.'],
 ['cam','camera giấu kín|camera nguỵ trang|camera ngụy trang|bút quay lén|máy nghe lén|thiết bị định vị lén','Thiết bị quay lén, nghe lén không được bán tự do.'],
 ['cam','thuốc kháng sinh|kháng sinh|thuốc kê đơn|amoxicillin|thuốc ngủ|thuốc phá thai','Thuốc kê đơn không bán online được, trừ trường hợp đặc biệt luật cho phép.'],
+['giay','nhà đất|đất nền|căn hộ|chung cư|nhà phố|bán nhà|bán đất|lô đất','Ghi đúng giấy tờ nhà đất đang có. Làm môi giới thì cần chứng chỉ hành nghề.'],
+['giay','vé số','Chỉ đại lý xổ số được phép mới bán. Hỏi công ty xổ số trước khi bán qua mạng.'],
 ['giay','rượu|rượu vang|vang đỏ|whisky|vodka|soju|bia|bia thủ công','Bán rượu bia qua mạng phải hỏi tuổi, không bán cho người dưới 18. Rượu từ 5,5 độ cần đủ điều kiện kinh doanh.'],
 ['giay','thuốc(?! (nhuộm|lào|trừ|diệt|tẩy|lá|bảo vệ))|siro ho|thuốc giảm đau|thuốc cảm|paracetamol','Chỉ cơ sở được phép kinh doanh dược mới bán thuốc, và online thì chỉ thuốc không kê đơn.'],
 ['giay','thực phẩm chức năng|viên uống|vitamin|collagen|thực phẩm bảo vệ sức khoẻ|trà giảm cân|thuốc giảm cân|viên giảm cân','Phải có bản công bố sản phẩm. Không được viết là chữa bệnh.'],
-['giay','máy đo huyết áp|máy đo đường huyết|máy trợ thính|máy xông|kim tiêm|que thử|ống nghe|nhiệt kế|kính áp tròng','Thiết bị y tế cần giấy tờ lưu hành, tuỳ loại.'],
+['giay','máy đo huyết áp|máy đo đường huyết|máy trợ thính|máy xông|kim tiêm|que thử|ống nghe|nhiệt kế|kính áp tròng|lens mắt|áp tròng','Thiết bị y tế cần giấy tờ lưu hành, tuỳ loại.'],
 ['giay','sữa bột|sữa công thức','Sữa cho bé dưới 24 tháng không được quảng cáo. Kiểm hạn dùng và nguồn nhập.'],
 ['giay','thuốc trừ sâu|thuốc diệt cỏ|thuốc bảo vệ thực vật|thuốc diệt chuột|phân bón','Cần đủ điều kiện buôn bán, và phải để xa đồ ăn.'],
 ['giay','bình gas|gas mini|cồn|axit|hoá chất|hóa chất','Hàng dễ cháy hoặc độc, nhiều bên giao hàng không nhận.'],
@@ -95,16 +102,24 @@ function luat(h){const t=gon(h.ten).replace(/[^\p{L}\d ]/gu,' ').replace(/\s+/g,
  if(!do_)for(const[muc,r,n]of LUAT){const re=`^(?:${r})(?!\\p{L})`;if(!RE.has(re))RE.set(re,new RegExp(re,'iu'));if(RE.get(re).test(t2)||RE.get(re).test(t))return{muc,t:n}}
  if(CHUA.test(het)&&!/không (phải|thay)/.test(het))return{muc:'giay',t:'Lời tả đang hứa chữa bệnh hoặc hứa kết quả. Nên bỏ câu đó.'};return null}
 /* ---------- phân tích: gom nhiều dấu hiệu rồi mới kết luận, kèm lý do và khả năng thứ hai ---------- */
-const CHOAI=[[/(?:cho|của) (?:bé |các )?(?:chó|mèo|cún|boss|thú cưng|hamster|chim|cá cảnh)(?!\p{L})/u,'Thú cưng','ghi là cho thú cưng'],[/(?<!\p{L})(?:cũ|đã dùng|đã qua sử dụng|2hand|second ?hand|like new|99%)(?!\p{L})/u,'Đồ cũ, sưu tầm','ghi là hàng đã dùng'],[/(?<!\p{L})(?:khắc tên|in hình theo|in theo yêu cầu|đặt làm|theo yêu cầu)(?!\p{L})/u,'Quà tặng, đặt làm','ghi là làm theo yêu cầu'],[/(?:cho|lắp) (?:xe|ô tô|xe máy|xe hơi)(?!\p{L}| đẩy| đồ)|(?<!\p{L})(?:ô tô|xe máy)$/u,'Đồ xe','ghi là dùng cho xe'],[/cho (?:bé|em bé|trẻ|trẻ em|trẻ sơ sinh)(?!\p{L})(?! (?:chó|mèo))/u,'Đồ mẹ bé','ghi là cho bé']]
+const CHOAI=[[/^(?:cho )?thuê (?!(?:nhà|phòng|mặt bằng|căn hộ|kho|văn phòng|đất))/u,'Dịch vụ','ghi là cho thuê'],[/^(?:cho thuê|bán|sang nhượng) (?:lại )?(?:nhà|đất|căn hộ|phòng trọ|mặt bằng|kho|văn phòng)(?!\p{L})/u,'Nhà đất','ghi là bán hoặc cho thuê nhà đất'],[/^(?:sửa|lắp đặt|vệ sinh|bảo trì|thi công|thiết kế) /u,'Dịch vụ','ghi là làm giúp khách'],[/(?:cho|của) (?:bé |các )?(?:chó|mèo|cún|boss|thú cưng|hamster|chim|cá cảnh)(?!\p{L})/u,'Thú cưng','ghi là cho thú cưng'],[/(?<!\p{L})(?:cũ|đã dùng|đã qua sử dụng|2hand|second ?hand|like new|99%)(?!\p{L})/u,'Đồ cũ, sưu tầm','ghi là hàng đã dùng'],[/(?<!\p{L})(?:khắc tên|in hình theo|in theo yêu cầu|đặt làm|theo yêu cầu)(?!\p{L})/u,'Quà tặng, đặt làm','ghi là làm theo yêu cầu'],[/(?:cho|lắp) (?:xe|ô tô|xe máy|xe hơi)(?!\p{L}| đẩy| đồ)|(?<!\p{L})(?:ô tô|xe máy)$/u,'Đồ xe','ghi là dùng cho xe'],[/cho (?:bé|em bé|trẻ|trẻ em|trẻ sơ sinh)(?!\p{L})(?! (?:chó|mèo))/u,'Đồ mẹ bé','ghi là cho bé']]
+/* món không có trong từ điển: đoán theo chữ báo hiệu trong tên. Số đứng trước là độ nặng */
+const DAU_TEN=[[6,'Đồ thờ, đồ lễ','thờ|thờ cúng|cúng|vàng mã|phong thuỷ|phong thủy'],[6,'Quà tặng, đặt làm','khắc tên|thêu tên|in tên|khắc chữ|làm quà tốt nghiệp'],[6,'Hàng số','^file|^mẫu cv|^nâng cấp|chatgpt|netflix|canva pro|youtube premium|^acc|bản mềm|file pdf|^gói data'],[6,'Đồ xe','(?:đi|cho) xe máy|ô tô|xe hơi'],[5,'Đồ chơi','điều khiển từ xa|đồ chơi'],[5,'Vé, du lịch','^vé|^tour|\\d+ ?n\\d+ ?đ|\\d+ ngày \\d+ đêm'],[5,'Dịch vụ','^chụp|^dạy|^học kèm|^cắt|^nhuộm|^sửa|^thợ|^nhận|tại nhà|theo giờ|trọn gói'],[5,'Nhà đất','nguyên căn|full nội thất|\\d+ ?pn|sổ hồng|sổ đỏ|mặt tiền|hẻm xe hơi|studio cho thuê'],
+[3,'Đồ ăn','rim|sốt|chiên|nướng|kho|xào|luộc|hấp|sấy|chua ngọt|sả tắc|sa tế|chà bông|muối ớt|rang|quay|cuốn|trộn|nhân|đặc sản'],[3,'Mỹ phẩm','^gel|^sữa dưỡng|^dầu dưỡng|^xịt khoáng|^ủ tóc|rửa mặt|dưỡng da|dưỡng ẩm|dưỡng tóc|trị mụn|trị nám|trang điểm|body|spf'],[3,'Sức khoẻ','canxi|kẽm|omega|men vi sinh|bổ sung|dạng viên|tạo oxy|y tế|xương khớp|bổ não|tiểu đường|huyết áp|người già'],[3,'Quần áo','^yếm|^đồ bộ|^bộ đồ|croptop|form rộng|ống rộng|tay dài|tay ngắn|cổ tròn|oversize'],[3,'Trang sức','charm|kiềng|bạc 925|bạc ta|vàng 18k|vàng 10k|đính đá'],[3,'Cây hoa','^hoa|kim tiền|lưỡi hổ|trầu bà|kim ngân|phát tài|để bàn phong thuỷ'],[3,'Dụng cụ','mỏ lết|mũi khoan|đá cắt|đá mài|máy bắn vít|lục giác|dũa|đục'],[3,'Vật liệu, điện nước','chà ron|chống thấm|ống ruột gà|co nối|van khoá|van khóa|phụ gia|trát tường'],[3,'Đồ mẹ bé','sơ sinh|ăn dặm|em bé|cho mẹ|bà bầu|sau sinh'],[3,'Nông nghiệp','ủ hoai|trồng rau|tưới nhỏ giọt|kích rễ|cho vườn|chăn nuôi'],[3,'Nguyên liệu pha chế','đường đen|syrup|topping|pha chế|làm bánh'],[3,'Điện tử','type-c|bluetooth|wifi|không dây|usb|hdmi|rgb|4k'],[3,'Đồ điện nhà','^máy|^nồi điện|inverter|\\d+ ?w'],[3,'Đồ nhà','nội thất|phòng khách|phòng ngủ|phòng tắm|decor|trang trí'],[3,'In ấn, bao bì','^in|sticker|nhãn dán|kraft|bao bì'],[3,'Thể thao','tập gym|cắm trại|leo núi|chạy bộ|thi đấu'],[3,'Sách, văn phòng','^sổ|học sinh|luyện chữ|văn phòng phẩm'],[3,'Nhạc cụ','^đàn|^kèn|^trống']].map(([k,n,r])=>[k,n,new RegExp(`(?<!\\p{L})(?:${r})(?!\\p{L})`,'iu')])
+/* chủ shop đã chỉ món này thuộc ngành nào thì nhớ trên máy này, món tên gần giống cũng theo */
+const KN='chot-nghe',HOC=(()=>{try{return JSON.parse(globalThis.localStorage?.getItem(KN)||'{}')}catch{return{}}})(),khoaTen=t=>gon(t).replace(/[^\p{L}\d ]/gu,' ').replace(/\s+/g,' ').trim().replace(DEM,'').split(' ').slice(0,2).join(' ')
+function hocTen(ten,n){const k=khoaTen(ten);if(!k||!DS[n])return;delete HOC[k];HOC[k]=n;for(const x of Object.keys(HOC).slice(0,-300))delete HOC[x];nhoX.clear();try{globalThis.localStorage?.setItem(KN,JSON.stringify(HOC))}catch{}}
 /* dòng không hợp với món thì không đòi ghi */
 const BOT=[[/^(?!.*(nồi|chảo|bát|tô|đĩa|hộp|khay|ấm|xoong|cốc|ly)(?!\p{L}))/u,/bếp từ/],[/rượu|bia|vang|soju/u,/^(Nóng|Ngọt|Có sữa)/],[/bông tai|vòng|dây chuyền/u,/^Kích cỡ/]]
 const DOI={'Trẻ em':'Đồ mẹ bé','Sách':'Sách, văn phòng','Khác':''},dung=n=>DS[n]?n:DS[DOI[n]]?DOI[n]:''
 function xet(h,shop=[]){const L=window.LOGIC,ten=gon(h.ten),than=gon([h.mo,...h.tt||[]].join('. ')),d={},vi={},cong=(n,k,l)=>{if(!DS[n])return;d[n]=(d[n]||0)+k;if(l&&!(vi[n]??=[]).includes(l))vi[n].push(l)}
  const a=L.tim(h.ten);if(a){const n=dung(a.nganh);cong(n,a.i<3?5:3,`tên có "${a.ten}"`)}
  for(const g of(h.goi||[]).slice(0,4)){const b=L.tim(g);if(b)cong(dung(b.nganh),1.2,`khách hay gọi là ${g}`)}
- for(const[r,n,l]of CHOAI)if(r.test(ten))cong(n,n==='Thú cưng'?6:n==='Đồ cũ, sưu tầm'?1.5:n==='Đồ mẹ bé'&&a&&/Đồ chơi/.test(a.nganh)?0:a&&n!=='Đồ mẹ bé'?2.5:4,l)
+ for(const[r,n,l]of CHOAI)if(r.test(ten))cong(n,n==='Thú cưng'||n==='Dịch vụ'||n==='Nhà đất'?6:n==='Đồ cũ, sưu tầm'?1.5:n==='Đồ mẹ bé'&&a&&/Đồ chơi/.test(a.nganh)?0:a&&n!=='Đồ mẹ bé'?2.5:4,l)
  for(const n of Object.keys(DS)){const k=dem(DS[n].dau,ten+'. '+than);if(k)cong(n,Math.min(2.4,k*.8),k>1?'lời tả có chữ hay gặp ở ngành này':'')}
  const kh=dung(h.loai)||dung(L.tim(h.loai||'')?.nganh);if(kh)cong(kh,1.8,`shop đang xếp ở "${h.loai}"`)
+ for(const[k,n,r]of DAU_TEN){if(k<5&&a)continue;const m=ten.match(r);if(m)cong(n,n==='Đồ điện nhà'&&d[n]!==undefined?0:k===3&&/^(máy|hoa)$/.test(m[0])?2.2:k,`tên có chữ "${m[0]}"`)}
+ const hoc=HOC[khoaTen(h.ten)];if(hoc)cong(hoc,9,'bạn đã chỉ ngành này')
  /* hàng xóm: món lạ trên kệ chuyên một ngành thì nghiêng nhẹ về ngành đó */
  if(!a&&shop.length>2){const o={};for(const x of shop)if(x!==h&&x.id!==h.id){const n=L.cua(x);if(n)o[dung(n.nganh)]=(o[dung(n.nganh)]||0)+1}const[n,k]=Object.entries(o).sort((p,q)=>q[1]-p[1])[0]||[];if(k>shop.length*.5)cong(n,.9,`shop chủ yếu bán ${n.toLowerCase()}`)}
  const x=Object.entries(d).filter(([n])=>n).sort((p,q)=>q[1]-p[1]),e=x.slice(0,5).map(([,v])=>Math.exp(v*.75)),T=e.reduce((p,q)=>p+q,0)+Math.exp(1),chac=x.length?e[0]/T:0,n=x[0]?.[0]||'',N=DS[n],chu=ten+'. '+than+(h.size?.length?'. size '+h.size.join(' '):'')+(h.pl?'. '+h.pl.ds.map(p=>p.ten).join(' '):'')
@@ -123,7 +138,7 @@ const nganhNoi=(cau,hang)=>{const s=gon(cau);for(const[r,n]of NOI)if(co(r,s)&&!/
 /* món đang nằm sai gian: gian hiện tại là một ngành thật, khác hẳn ngành phân tích ra, và đủ chắc */
 const GAN={'Trẻ em':['Đồ mẹ bé','Đồ chơi','Quần áo','Giày dép'],'Đồ nhà':['Đồ bếp','Đồ điện nhà','Cây hoa'],'Phụ kiện':['Trang sức','Giày dép'],'Quần áo':['Đồ mẹ bé','Giày dép']}
 const lech=(h,x=nhanh(h))=>x.nganh&&x.chac>=.6&&h.loai!==x.nganh&&!(GAN[h.loai]||[]).includes(x.nganh)?x.nganh:''
-window.NGHE={nganhNoi,lech,DS,xet,nhanh,luat,hoiKhach,cacNganh,choAI,TEN:Object.keys(DS)}
+window.NGHE={nganhNoi,hocTen,lech,DS,xet,nhanh,luat,hoiKhach,cacNganh,choAI,TEN:Object.keys(DS)}
 
 /* ================= SUY: nghĩ trước khi trả lời. Đọc điều khách không muốn, mức tiền thấp nhất, so sánh, tính tiền ================= */
 const tien=n=>n.toLocaleString('vi-VN')+'đ',BO=new Set('gì biết được nào lắm đâu sao cần quan vấn đề đắt mắc rẻ có ai thấy hiểu kịp nhiều quá muốn mua đồ món cái hàng shop giao tiền vừa hợp ổn đẹp nữa thêm còn bao'.split(' '))

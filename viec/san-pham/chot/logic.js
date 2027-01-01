@@ -11,8 +11,8 @@ Quần áo|tất,vớ|
 Giày dép|giày|giày thể thao,giày sneaker,sneaker,giày chạy bộ;giày da,giày tây;giày cao gót,cao gót,guốc;giày búp bê;giày đá bóng,giày đá banh;giày leo núi;giày bảo hộ;giày bé,giày trẻ em
 Giày dép|bốt,ủng|
 Giày dép|dép,dép lê,dép tổ ong|sandal,dép quai hậu
-Phụ kiện|kính,kiếng|kính mát,kính râm;kính gọng,kính cận,gọng kính;kính lúp;kính hiển vi;kính thiên văn;kính bơi;kính áp tròng;kính thực tế ảo,kính vr;kính cường lực
-Phụ kiện|đồng hồ,đồng hồ đeo tay|đồng hồ thông minh,smartwatch;đồng hồ treo tường;đồng hồ báo thức
+Phụ kiện|kính,kiếng|kính mát,kính râm;kính gọng,kính cận,gọng kính;kính lúp;kính hiển vi;kính thiên văn;kính thực tế ảo,kính vr;kính cường lực
+Phụ kiện|đồng hồ,đồng hồ đeo tay|đồng hồ thông minh,smartwatch
 Phụ kiện|thắt lưng,dây nịt|
 Phụ kiện|ví,bóp|
 Phụ kiện|túi,túi xách,giỏ xách|túi ngủ;túi trống,túi du lịch;túi giữ nhiệt;túi rác;túi chống sốc
@@ -27,7 +27,7 @@ Trang sức|nhẫn|
 Trang sức|bông tai,khuyên tai,hoa tai|
 Trang sức|vòng tay,lắc tay|
 Phụ kiện|ô dù,ô gấp,ô che,cây dù,dù che|
-Điện tử|điện thoại,smartphone,iphone,điện thoại di động|ốp lưng điện thoại,ốp lưng,ốp điện thoại,bao da điện thoại;giá đỡ điện thoại;sim điện thoại,sim số;miếng dán màn hình,dán màn hình
+Điện tử|điện thoại,smartphone,iphone,điện thoại di động|ốp lưng điện thoại,ốp lưng,ốp điện thoại,bao da điện thoại;giá đỡ điện thoại;miếng dán màn hình,dán màn hình
 Điện tử|máy tính bảng,ipad,tablet|
 Điện tử|laptop,máy tính xách tay,macbook|
 Điện tử|máy tính,máy tính bàn|máy tính cầm tay,máy tính casio
@@ -45,7 +45,7 @@ Phụ kiện|ô dù,ô gấp,ô che,cây dù,dù che|
 Điện tử|máy chơi game|
 Đồ điện nhà|quạt,quạt máy|
 Đồ điện nhà|nồi cơm điện|
-Đồ điện nhà|nồi chiên không dầu|
+Đồ điện nhà|nồi chiên không dầu,nồi chiên|
 Đồ điện nhà|ấm siêu tốc,ấm đun|
 Đồ điện nhà|máy xay|
 Đồ điện nhà|máy pha cà phê|
@@ -73,11 +73,11 @@ Phụ kiện|ô dù,ô gấp,ô che,cây dù,dù che|
 Đồ nhà|nến,nến thơm,đèn cầy|
 Đồ nhà|bình hoa,lọ hoa|
 Đồ nhà|tranh treo tường|
-Cây hoa|chậu cây,cây cảnh,sen đá|xương rồng
+Cây hoa|chậu cây,cây cảnh,sen đá,cây kiểng,cây để bàn,cây trong nhà|xương rồng
 Cây hoa|hoa tươi,bó hoa|
 Đồ bếp|cốc,cốc sứ,ly sứ|
 Đồ bếp|ly thuỷ tinh,ly thủy tinh|
-Đồ bếp|bình nước,bình giữ nhiệt|bình sữa;bình tưới;bình gas;bình xịt
+Đồ bếp|bình nước,bình giữ nhiệt|bình sữa;bình gas;bình xịt
 Đồ bếp|tô,bát,chén,tô bát|
 Đồ bếp|đĩa|
 Đồ bếp|nồi|
@@ -136,7 +136,7 @@ Mỹ phẩm|xà phòng,xà bông|
 Đồ chơi|tàu đồ chơi,tàu hoả gỗ,tàu hỏa gỗ|
 Đồ chơi|đồ chơi xếp hình,lego,xếp hình|
 Đồ mẹ bé|xe đẩy em bé,xe đẩy|
-Đồ mẹ bé|tã,bỉm|
+Đồ mẹ bé|tã,bỉm,quần tã,tã quần,tã dán|
 Đồ mẹ bé|sữa bột|
 Sách, văn phòng|sách|sách nói
 Sách, văn phòng|vở sổ tay,sổ tay,vở|
@@ -226,7 +226,7 @@ Nguyên liệu pha chế|cà phê hạt,hạt cà phê,cà phê bột,cà phê r
 Nguyên liệu pha chế|bột làm bánh,bột mì|
 Cây hoa|lẵng hoa,hoa khai trương,kệ hoa|
 Cây hoa|hoa khô,hoa giả,hoa lụa|
-Cây hoa|cây ăn trái,cây giống|
+Cây hoa|cây ăn trái|
 Cây hoa|hoa lan,lan hồ điệp|
 Cây hoa|bonsai|
 Nông nghiệp|hạt giống|
@@ -313,7 +313,220 @@ Dịch vụ|thuê áo dài,thuê váy cưới,thuê đồ|
 Dịch vụ|chuyển nhà|
 Đồ cũ, sưu tầm|tiền xưa,tem sưu tầm|
 Đồ cũ, sưu tầm|đĩa than,băng cassette|
-Đồ cũ, sưu tầm|mô hình figure,figure,gundam|`
+Đồ cũ, sưu tầm|mô hình figure,figure,gundam|
+Nhà đất|nhà đất,bất động sản,nhà bán,bán nhà,nhà phố,nhà cấp 4|
+Nhà đất|đất nền,lô đất,đất thổ cư,đất vườn,bán đất|
+Nhà đất|căn hộ,chung cư,căn hộ chung cư,nhà ở xã hội|
+Nhà đất|phòng trọ,nhà trọ,nhà thuê,cho thuê nhà,cho thuê phòng|
+Nhà đất|mặt bằng,cho thuê mặt bằng,kho xưởng,văn phòng cho thuê|
+Sức khoẻ|kính áp tròng,lens mắt,áp tròng|
+Sức khoẻ|xe lăn,gậy chống,nạng|
+Sức khoẻ|băng gạc,gạc y tế,nước muối sinh lý,cồn y tế|
+Sức khoẻ|máy xông mũi,máy trợ thính,máy đo đường huyết|
+Sức khoẻ|dầu gió,cao dán,miếng dán giảm đau|
+Sức khoẻ|cân sức khoẻ,cân sức khỏe|
+Sức khoẻ|đông trùng hạ thảo,nhân sâm,hồng sâm|
+Sức khoẻ|tã người lớn,bỉm người lớn|
+Thú cưng|cá cảnh,cá koi,cá betta,cá vàng,cá rồng,cá la hán|
+Thú cưng|máy lọc hồ cá,máy lọc nước hồ cá,máy sủi oxy,thức ăn cho cá|
+Thú cưng|chó con,mèo con,chó cảnh,mèo cảnh,chim cảnh,hamster|
+Thú cưng|đồ chơi cho mèo,đồ chơi cho chó,trụ cào móng,nhà cho mèo,nhà cho chó|
+Hàng số|mã nguồn,source code,mã nguồn web,plugin,theme web|
+Hàng số|giao diện web,giao diện website,mẫu web|
+Hàng số|key windows,windows bản quyền,office bản quyền|
+Hàng số|tài khoản netflix,tài khoản canva,tài khoản spotify,tài khoản premium|
+Hàng số|nhạc nền,font chữ,ảnh stock,video stock|
+Hàng số|thẻ quà tặng,gift card|
+Hàng số|vật phẩm game,nick game,acc game|
+Dịch vụ|thiết kế logo,thiết kế web,thiết kế đồ hoạ,thiết kế đồ họa,làm website,viết app|
+Dịch vụ|dịch thuật,phiên dịch,công chứng|
+Dịch vụ|nối mi,phun xăm,chăm sóc da,triệt lông|
+Dịch vụ|xông hơi|
+Dịch vụ|dịch vụ spa|
+Dịch vụ|viết bài,viết content,chạy quảng cáo,quay phim,dựng video|
+Dịch vụ|sửa xe,rửa xe,cứu hộ xe|
+Dịch vụ|sửa điện thoại,sửa laptop,sửa máy tính,sửa tivi|
+Dịch vụ|giặt ủi,giặt sofa,giặt thảm|
+Dịch vụ|nấu tiệc tại nhà,đặt tiệc cưới,trang trí tiệc,trang trí sinh nhật,mc đám cưới|
+Dịch vụ|thuê xe,thuê xe máy,thuê ô tô,xe ôm,taxi|
+Dịch vụ|thuê máy ảnh,thuê âm thanh,thuê bàn ghế|
+Dịch vụ|kế toán thuế,thành lập công ty,tư vấn luật|
+Dịch vụ|tắm cho chó,cắt lông chó,cắt lông mèo,khách sạn thú cưng|
+Dịch vụ|xem bói,xem tử vi|
+Vé, du lịch|combo du lịch,du lịch trọn gói,combo phú quốc,combo đà lạt|
+Vé, du lịch|vé công viên,vé tham quan,vé cáp treo,vé khu vui chơi|
+Vé, du lịch|vé bóng đá,vé hoà nhạc,vé hòa nhạc,vé kịch|
+Vé, du lịch|phiếu ăn uống,voucher khách sạn,voucher ăn uống|
+Vé, du lịch|vé số|
+Vé, du lịch|sim du lịch,esim|
+Nông nghiệp|bình tưới,bình tưới cây|
+Nông nghiệp|cây giống,giống cây,cây con giống,giống sầu riêng,giống mít,giống bưởi|
+Nông nghiệp|gà giống,vịt giống,heo giống,cá giống,con giống|
+Nông nghiệp|máy phun thuốc,bình phun thuốc,máy cắt cỏ,máy cày,máy xới|
+Nông nghiệp|cám heo,cám gà,thức ăn chăn nuôi|
+Nông nghiệp|giá thể,xơ dừa,viên đất nung,chậu nhựa trồng cây|
+Nông nghiệp|lưới che nắng,màng phủ,nhà kính,thuỷ canh,thủy canh|
+Nông nghiệp|chế phẩm sinh học,thuốc kích rễ|
+Dụng cụ|kim chỉ,kim khâu,chỉ may,máy may,máy khâu|
+Dụng cụ|vải may,vải thun,vải lụa,vải cotton,vải kate,vải voan|
+Dụng cụ|len đan,len sợi,cuộn len,kim móc|
+Dụng cụ|ốc vít,bu lông,đinh vít,long đền|
+Dụng cụ|cưa,máy cưa,máy chà nhám,súng bắn keo|
+Dụng cụ|máy nén khí,máy bơm nước,máy phát điện|
+Dụng cụ|xe rùa,xe kéo hàng,pallet|
+Dụng cụ|cân điện tử,cân tiểu ly|
+Vật liệu, điện nước|bóng đèn,bóng đèn led,đèn tuýp,đèn âm trần|
+Vật liệu, điện nước|bồn cầu,lavabo,bồn rửa,bồn tắm,chậu rửa|
+Vật liệu, điện nước|tôn lợp,sắt hộp,thép,inox tấm|
+Vật liệu, điện nước|cửa nhôm,cửa kính,cửa cuốn,cửa gỗ|
+Vật liệu, điện nước|sàn gỗ,sàn nhựa,tấm ốp,trần thạch cao|
+Vật liệu, điện nước|cát xây dựng,đá xây dựng,gạch xây|
+Vật liệu, điện nước|aptomat,cầu dao,cầu chì,bảng điện|
+Điện tử|drone,flycam,drone mini|
+Điện tử|sim điện thoại,sim số,sim 4g,sim 5g|
+Điện tử|gậy chụp ảnh,gậy selfie,đèn livestream,tripod,chân máy ảnh|
+Điện tử|đồng hồ trẻ em gps,định vị gps|
+Điện tử|máy tính tiền,máy quét mã vạch,máy in hoá đơn,máy in hóa đơn|
+Điện tử|máy đọc sách,kindle|
+Điện tử|card màn hình,cpu,mainboard,ram máy tính,tản nhiệt|
+Điện tử|amply,dàn karaoke,micro karaoke|
+Điện tử|đầu thu,android box,tivi box|
+Điện tử|pin tiểu,pin aa,pin cúc áo|
+Đồ điện nhà|robot hút bụi,robot lau nhà|
+Đồ điện nhà|nồi áp suất điện,nồi lẩu điện,bếp nướng điện|
+Đồ điện nhà|lò nướng,máy làm bánh mì,máy nướng bánh mì|
+Đồ điện nhà|máy làm sữa hạt,máy đánh trứng|
+Đồ điện nhà|máy sưởi,đèn sưởi,máy hút ẩm,máy phun sương|
+Đồ điện nhà|máy sấy quần áo,tủ sấy quần áo|
+Đồ điện nhà|máy hút mùi,quạt trần,quạt hút|
+Đồ điện nhà|đèn bắt muỗi,vợt muỗi|
+Đồ nhà|tranh canvas,tranh sơn dầu,tranh phong cảnh,tranh dán tường|
+Đồ nhà|móc treo quần áo,giàn phơi,dây phơi|
+Đồ nhà|cây lau nhà,chổi,chổi lau nhà,đồ hốt rác|
+Đồ nhà|thùng rác|
+Đồ nhà|túi hút chân không,hộp đựng đồ,thùng đựng đồ,giỏ đựng đồ|
+Đồ nhà|két sắt|
+Đồ nhà|bật lửa,hộp quẹt|
+Đồ nhà|đồ gốm,gốm bát tràng,bình gốm|
+Đồ nhà|màn chống muỗi,mùng ngủ,nhang muỗi,thuốc xịt muỗi|
+Đồ nhà|võng,xích đu|
+Đồ nhà|bàn ghế gỗ,bộ bàn ghế|
+Đồ nhà|khăn trải bàn,lót ly|
+Đồ nhà|đồng hồ treo tường,đồng hồ báo thức|
+Đồ nhà|cây thông noel,đồ trang trí noel,đồ trang trí tết|
+Đồ bếp|nồi áp suất|
+Đồ bếp|đũa,muỗng,thìa,nĩa|
+Đồ bếp|khay|
+Đồ bếp|mâm|
+Đồ bếp|rổ rá,rổ,rá|
+Đồ bếp|ấm trà,bộ ấm trà,bộ ấm chén|
+Đồ bếp|bếp gas,bếp ga,bếp nướng,bếp than|
+Đồ bếp|khuôn bánh,cân nhà bếp,cây lăn bột|
+Đồ bếp|màng bọc thực phẩm,giấy bạc,giấy nến|
+Đồ bếp|phin cà phê,bình lắc|
+Đồ bếp|kéo bếp,nạo rau củ,dụng cụ bào|
+Đồ ăn|mì gói,mỳ gói,mì tôm,mì ăn liền,phở gói,bún khô,miến|
+Đồ ăn|nước tương,dầu ăn,đường cát,muối,hạt nêm,tương ớt|
+Đồ ăn|snack,bim bim,rong biển|
+Đồ ăn|cá hồi,cá thu,cá basa,bạch tuộc,hàu|
+Đồ ăn|bò khô,thịt bò,thịt heo,thịt gà,xúc xích,lạp xưởng,giò chả|
+Đồ ăn|sầu riêng,xoài,cam sành,bưởi,dưa hấu,nho mỹ,táo mỹ,vải thiều,nhãn lồng|
+Đồ ăn|rau sạch,rau hữu cơ,cà rốt,khoai lang|
+Đồ ăn|đậu phộng,hạt hướng dương,hạt dưa,hạnh nhân,óc chó|
+Đồ ăn|bánh pía,bánh đậu xanh,bánh bông lan,bánh su kem,bánh mì que,bánh bao|
+Đồ ăn|bánh xèo,bánh cuốn,bánh canh,hủ tiếu,bò kho,cháo|
+Đồ ăn|dưa muối,kim chi,cà pháo,măng khô,nấm hương|
+Đồ ăn|trái cây sấy,mít sấy,chuối sấy,ô mai|
+Đồ ăn|chè dưỡng nhan,tàu hũ,rau câu,thạch|
+Đồ uống|sữa tươi|
+Đồ uống|sữa hạt,sữa đậu nành|
+Đồ uống|nước tăng lực,nước khoáng,nước yến|
+Đồ uống|trà thảo mộc,trà hoa cúc,trà atiso,trà túi lọc|
+Đồ uống|cà phê hoà tan,cà phê hòa tan,cà phê phin giấy|
+Đồ uống|cocktail,soda,mojito|
+Nguyên liệu pha chế|bột matcha,bột cacao,bột trà sữa,bột kem|
+Nguyên liệu pha chế|sữa đặc,kem béo,whipping cream,topping|
+Nguyên liệu pha chế|men nở,phẩm màu,vani,bơ lạt,phô mai|
+Mỹ phẩm|móng giả,mi giả,keo dán mi|
+Mỹ phẩm|tinh dầu bưởi,thuốc nhuộm tóc,keo vuốt tóc,sáp vuốt tóc,keo xịt tóc|
+Mỹ phẩm|cọ trang điểm,bông tẩy trang,mút trang điểm,gương trang điểm|
+Mỹ phẩm|tẩy tế bào chết,kem tẩy lông,kem trị mụn|
+Mỹ phẩm|nước súc miệng,bàn chải điện,chỉ nha khoa|
+Mỹ phẩm|máy uốn tóc,máy duỗi tóc,lược,tông đơ|
+Mỹ phẩm|máy rửa mặt,máy triệt lông|
+Mỹ phẩm|phấn mắt,kem lót,che khuyết điểm,tóc giả|
+Đồ mẹ bé|bình sữa cho bé,núm ti,ty giả,máy tiệt trùng bình sữa|
+Đồ mẹ bé|đồ sơ sinh,bộ sơ sinh,yếm ăn|
+Đồ mẹ bé|đầm bầu,áo bầu,gối bầu,đai bụng bầu|
+Đồ mẹ bé|xe tập đi|
+Đồ mẹ bé|cặp học sinh tiểu học,bô cho bé,chậu tắm bé|
+Đồ chơi|tranh tô màu,tranh tô màu theo số,tranh số hoá,tranh số hóa|
+Đồ chơi|rubik,xe điều khiển,máy bay điều khiển,robot đồ chơi|
+Đồ chơi|mô hình gundam,mô hình lắp ráp,mô hình xe|
+Đồ chơi|xe chòi chân,cầu trượt cho bé,nhà banh,bể bơi phao|
+Đồ chơi|súng bắn nước,bong bóng xà phòng,bóng bay|
+Đồ chơi|blind box,hộp mù|
+Sách, văn phòng|truyện tranh,truyện,manga,tiểu thuyết,sách giáo khoa|
+Sách, văn phòng|giấy a4,giấy in,bìa hồ sơ,kẹp giấy,ghim bấm|
+Sách, văn phòng|bảng trắng,thước kẻ,cục tẩy,hộp bút|
+Sách, văn phòng|màu vẽ,màu nước,cọ vẽ,giấy vẽ,sáp màu|
+Sách, văn phòng|lịch để bàn,lịch treo tường|
+Thể thao|kính bơi,phao bơi,chân vịt bơi|
+Thể thao|con lăn tập bụng,xà đơn,ghế tập tạ|
+Thể thao|bóng rổ,bóng chuyền,bóng bàn,bóng tennis|
+Thể thao|bàn ghế cắm trại,bếp cắm trại,đèn cắm trại|
+Thể thao|gậy golf,bi a,cơ bi a|
+Thể thao|ống đồng,găng tay gym,đai lưng tập gym|
+Thể thao|sup chèo,thuyền kayak,ván lướt sóng|
+Đồ xe|xe cân bằng,xe điện cân bằng,xe scooter|
+Đồ xe|nước rửa xe,dung dịch rửa xe,bơm xe,bơm lốp|
+Đồ xe|khoá xe,khóa xe,baga,giá đỡ điện thoại xe máy,gương chiếu hậu|
+Đồ xe|nước hoa ô tô,màn hình ô tô,cảm biến lùi|
+Đồ xe|đèn trợ sáng,pô xe,tem xe,yên xe|
+Nhạc cụ|trống cajon,cajon,trống jazz,đàn organ,keyboard đàn|
+Nhạc cụ|dây đàn,capo,phím gảy,bao đàn|
+Nhạc cụ|kalimba,đàn nguyệt,đàn nhị,saxophone,kèn|
+Trang sức|lắc chân,mặt dây chuyền,trâm cài,kẹp tóc,băng đô,cài tóc|
+Trang sức|đá quý,ngọc trai,kim cương,vàng miếng|
+Phụ kiện|dây đồng hồ,túi đeo chéo,túi tote,túi đựng laptop|
+Quà tặng, đặt làm|giấy gói quà,ruy băng,nơ gói quà|
+Quà tặng, đặt làm|album ảnh,khung ảnh,in ảnh,sổ lưu bút|
+Quà tặng, đặt làm|cúp kỷ niệm,huy chương,kỷ niệm chương|
+Quà tặng, đặt làm|nến handmade,đồ handmade,đồ da handmade|
+In ấn, bao bì|xốp nổ,xốp hơi,túi gói hàng,túi bóng|
+In ấn, bao bì|hộp nhựa,hộp xốp,bao bì|
+In ấn, bao bì|phong bì,bao lì xì,con dấu|
+Đồ thờ, đồ lễ|vàng mã,giấy tiền vàng mã,tiền vàng mã|
+Đồ thờ, đồ lễ|mâm quả cưới,tráp cưới,tráp ăn hỏi,đồ cưới hỏi|
+Đồ thờ, đồ lễ|đèn thờ,đèn bàn thờ,nến cúng|
+Đồ thờ, đồ lễ|xôi chè cúng,heo quay cúng,hoa cúng|
+Đồ thờ, đồ lễ|tượng chúa,tràng hạt,chuỗi hạt|
+Đồ thờ, đồ lễ|di ảnh,khung thờ|
+Cây hoa|tiểu cảnh|
+Cây hoa|hoa hồng,hoa cúc,hoa ly,hoa tulip,hoa hướng dương,cành đào,cây mai|
+Đồ cũ, sưu tầm|tiền cổ,đồng xu cổ,đồ cổ,tem cũ|
+Đồ cũ, sưu tầm|đồng hồ cổ,máy ảnh film,máy nghe nhạc cổ|
+Quần áo|đồ thể thao,bộ thể thao,đồ tập gym|
+Quần áo|đồng phục học sinh,áo blouse,đồ bảo hộ|
+Quần áo|áo mưa bộ,bộ áo mưa|
+Quần áo|đồ đôi|
+Đồ ăn|hành phi,tỏi phi|
+Đồ ăn|cá lóc,cá đồng,cá diêu hồng,cá tươi|
+Đồ uống|sữa chua uống|
+Đồ uống|nước sâm,trà bí đao,nước mát|
+Nguyên liệu pha chế|ống hút giấy,ống hút tre,ống hút nhựa|
+Phụ kiện|khăn bandana,khăn lụa|
+Đồ bếp|lọ gia vị,hũ thuỷ tinh,hũ thủy tinh|
+Mỹ phẩm|nước cân bằng,phấn nền|
+Sức khoẻ|sắt cho bà bầu,canxi cho bà bầu|
+Sức khoẻ|gối massage,ghế bập bênh trị liệu|
+Đồ chơi|thú nhún|
+Sách, văn phòng|từ điển|
+Thú cưng|khay vệ sinh mèo,nhà vệ sinh mèo|
+Dụng cụ|thang rút,thang gấp|
+Vật liệu, điện nước|bồn nước,bể phốt,máy bơm tăng áp|
+In ấn, bao bì|túi niêm phong|
+Dịch vụ|trang điểm dự tiệc,trang điểm tại nhà|`
 const bo=s=>String(s).normalize('NFC').split('').map(c=>c.normalize('NFD')[0].toLowerCase().replace('đ','d')).join(''),sach=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()
 const LOAI={},TEN=[]
 for(const d of BANG.split('\n')){const[nganh,cha,con]=d.split('|'),c=cha.split(','),k=c[0];LOAI[k]={ten:k,nganh,cha:''};for(const t of c)TEN.push({t,k});for(const z of con?con.split(';'):[]){const q=z.split(',');LOAI[q[0]]={ten:q[0],nganh:/thú cưng|chó|mèo/.test(q[0])?'Thú cưng':q[0]==='đồng hồ thông minh'?'Điện tử':q[0]==='đồng hồ treo tường'?'Đồ nhà':q[0]==='bình sữa'?'Đồ mẹ bé':/yoga/.test(q[0])?'Thể thao':/^kem (dưỡng|chống|đánh|nền)|^bàn chải/.test(q[0])?'Mỹ phẩm':/bảo hiểm|đèn xe/.test(q[0])?'Đồ xe':nganh,cha:/^(bàn chải|bàn cờ|kem|bình (sữa|tưới|gas|xịt)|ốp|giá đỡ|sim|miếng|vòng cổ thú|thảm tập|túi (rác|ngủ|giữ|chống))/.test(q[0])?'':k};for(const t of q)TEN.push({t,k:q[0]})}}
@@ -338,7 +551,7 @@ const gop=ds=>{const m=new Map;for(const x of ds){const k=[x.id,x.pl||'',x.size|
 function soatGio(ds,ton={}){const o=[],n={};for(const m of ds)n[m.id]=(n[m.id]||0)+m.sl;for(const m of ds.filter((x,i)=>ds.findIndex(y=>y.id===x.id)===i)){const c=ton[m.id];if(c===0)o.push(`${m.h.ten} vừa hết hàng, bạn bỏ ra giúp mình.`);else if(c>0&&n[m.id]>c)o.push(`${m.h.ten} chỉ còn ${c}, giỏ đang có ${n[m.id]}.`)}for(const m of ds)if(!(m.gia>0))o.push(`${m.h.ten} chưa có giá, shop cần xem lại.`);return o}
 /* ngành shop khai so với hàng đang bày */
 /* tên ngành chủ shop hay ghi */
-const GOI=[['noi that',['Đồ nhà']],['gom|gia dung|trang tri nha|do gia dung',['Đồ nhà','Đồ bếp','Đồ điện nhà']],['thoi trang|quan ao',['Quần áo','Phụ kiện','Giày dép','Trang sức']],['dien may|cong nghe|phu kien dien thoai|dien tu',['Điện tử','Đồ điện nhà']],['quan nuoc|cafe|coffee',['Đồ uống']],['me va be|me be',['Trẻ em','Đồ mẹ bé','Đồ chơi']],['my pham|lam dep|skincare|spa',['Mỹ phẩm']],['nha thuoc|y te|suc khoe',['Sức khoẻ']],['tap hoa|sieu thi mini|bach hoa',['Đồ ăn','Đồ uống','Đồ nhà','Mỹ phẩm','Đồ mẹ bé','Sức khoẻ']],['dac san|do kho|thuc pham|do an|an vat|quan an',['Đồ ăn','Đồ uống']],['hai san|trai cay|rau sach',['Đồ ăn']],['pha che',['Nguyên liệu pha chế']],['tiem banh',['Đồ ăn']],['tiem hoa|shop hoa|cay canh|hoa tuoi',['Cây hoa']],['nong san|vat tu nong nghiep|lam vuon',['Nông nghiệp','Cây hoa','Đồ ăn']],['phu tung|do choi xe|xe may|o to',['Đồ xe']],['the thao|gym|cau ca|da ngoai',['Thể thao','Quần áo','Giày dép']],['nha sach|van phong pham',['Sách, văn phòng']],['thu cung|pet',['Thú cưng']],['vat lieu xay dung|dien nuoc',['Vật liệu, điện nước','Dụng cụ']],['qua tang|handmade|thu cong',['Quà tặng, đặt làm','Trang sức','Đồ nhà']],['in an|bao bi',['In ấn, bao bì']],['do tho|phong thuy',['Đồ thờ, đồ lễ']],['khoa hoc|phan mem',['Hàng số']],['du lich|homestay',['Vé, du lịch']],['dich vu|lam toc|tiem toc|nail',['Dịch vụ']],['do cu|si da|suu tam',['Đồ cũ, sưu tầm','Quần áo','Giày dép','Phụ kiện','Điện tử','Đồ nhà']]].map(([r,n])=>[RegExp(`(^| )(${r})( |$)`),n])
+const GOI=[['noi that',['Đồ nhà']],['gom|gia dung|trang tri nha|do gia dung',['Đồ nhà','Đồ bếp','Đồ điện nhà']],['thoi trang|quan ao',['Quần áo','Phụ kiện','Giày dép','Trang sức']],['dien may|cong nghe|phu kien dien thoai|dien tu',['Điện tử','Đồ điện nhà']],['quan nuoc|cafe|coffee',['Đồ uống']],['me va be|me be',['Trẻ em','Đồ mẹ bé','Đồ chơi']],['my pham|lam dep|skincare|spa',['Mỹ phẩm']],['nha thuoc|y te|suc khoe',['Sức khoẻ']],['tap hoa|sieu thi mini|bach hoa',['Đồ ăn','Đồ uống','Đồ nhà','Mỹ phẩm','Đồ mẹ bé','Sức khoẻ']],['dac san|do kho|thuc pham|do an|an vat|quan an',['Đồ ăn','Đồ uống']],['hai san|trai cay|rau sach',['Đồ ăn']],['pha che',['Nguyên liệu pha chế']],['nha dat|bat dong san|phong tro',['Nhà đất']],['tiem banh',['Đồ ăn']],['tiem hoa|shop hoa|cay canh|hoa tuoi',['Cây hoa']],['nong san|vat tu nong nghiep|lam vuon',['Nông nghiệp','Cây hoa','Đồ ăn']],['phu tung|do choi xe|xe may|o to',['Đồ xe']],['the thao|gym|cau ca|da ngoai',['Thể thao','Quần áo','Giày dép']],['nha sach|van phong pham',['Sách, văn phòng']],['thu cung|pet',['Thú cưng']],['vat lieu xay dung|dien nuoc',['Vật liệu, điện nước','Dụng cụ']],['qua tang|handmade|thu cong',['Quà tặng, đặt làm','Trang sức','Đồ nhà']],['in an|bao bi',['In ấn, bao bì']],['do tho|phong thuy',['Đồ thờ, đồ lễ']],['khoa hoc|phan mem',['Hàng số']],['du lich|homestay',['Vé, du lịch']],['dich vu|lam toc|tiem toc|nail',['Dịch vụ']],['do cu|si da|suu tam',['Đồ cũ, sưu tầm','Quần áo','Giày dép','Phụ kiện','Điện tử','Đồ nhà']]].map(([r,n])=>[RegExp(`(^| )(${r})( |$)`),n])
 const nganhCua=t=>{const o=new Set,s=String(t||'').split(/,| và |;|\/|\.|&/);const kd=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ');for(const[r,n]of GOI)if(r.test(kd))n.forEach(x=>o.add(x));for(const x of s){const l=tim(x);if(l)o.add(l.nganh);for(const n of new Set(Object.values(LOAI).map(l=>l.nganh)))if((' '+sach(x)+' ').includes(' '+sach(n)+' '))o.add(n)}return[...o]}
 const dungNganh=(h,ng)=>{const c=cua(h);return!c||ng.includes(c.nganh)||ng.includes(h.loai)}
 function soatShop(s){const o=[],ng=nganhCua((s.cau||'')+', '+(s.ten||'')),lac=ng.length?s.hang.filter(h=>!dungNganh(h,ng)):[]
