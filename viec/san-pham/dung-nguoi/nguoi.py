@@ -30,12 +30,12 @@ def con(n):
 _v=np.repeat(np.arange(len(P0)),np.diff(B['wOff'].astype(int)))
 def ts(bones):
     m=np.isin(B['wBone'],list(bones));q=np.zeros(len(P0));np.add.at(q,_v[m],B['wVal'][m]);t=np.zeros(len(P0));np.add.at(t,_v,B['wVal']);return q/np.maximum(t,1e-6)
-W={k:ts(con(k)) for k in['upperarm01.L','upperarm01.R','lowerarm01.L','lowerarm01.R','upperleg01.L','upperleg01.R','upperarm02.L','upperarm02.R','lowerarm02.L','lowerarm02.R','wrist.L','wrist.R']+[f'finger{i}-{j}.{s}' for i in(2,3,4,5) for j in(1,2) for s in 'LR']}
+W={k:ts(con(k)) for k in['upperarm01.L','upperarm01.R','lowerarm01.L','lowerarm01.R','upperleg01.L','upperleg01.R','upperarm02.L','upperarm02.R','lowerarm02.L','lowerarm02.R','wrist.L','wrist.R','lowerleg01.L','foot.L','neck01','head','spine02']+[f'finger{i}-{j}.{s}' for i in(2,3,4,5) for j in(1,2) for s in 'LR']}
 def khop(p,k,e='head'): return p[MT['joints'][f'{k}____{e}']].mean(0)
 def quay(ax,a):
     x,y,z=ax;c,s=np.cos(a),np.sin(a);C=1-c
     return np.array([[c+x*x*C,x*y*C-z*s,x*z*C+y*s],[y*x*C+z*s,c+y*y*C,y*z*C-x*s],[z*x*C-y*s,z*y*C+x*s,c+z*z*C]])
-def dang(p,pts=None,w=None,vai=27,khuyu=10,chan=2.5,trong=0,xoan=0):
+def dang(p,pts=None,w=None,vai=27,khuyu=10,chan=2.5,trong=0,xoan=0,lech=0,dau=0,goi_=0):
     """buông tay: quay từng khớp theo trọng số xương. pts, w: áp cho quần áo"""
     q=p if pts is None else pts;G=lambda k:W[k] if w is None else w(k)
     for s,d in(('L',1),('R',-1)):
@@ -47,9 +47,18 @@ def dang(p,pts=None,w=None,vai=27,khuyu=10,chan=2.5,trong=0,xoan=0):
         c=khop(p,'wrist.'+s);ax=c-khop(p,'lowerarm01.'+s);ax/=np.linalg.norm(ax);R=quay(ax,np.radians(xoan*d));q=q+((G('wrist.'+s)+G('lowerarm02.'+s))/2)[:,None]*((q-c)@R.T+c-q)
         c=khop(p,'upperarm01.'+s);e=khop(p,'lowerarm01.'+s);half=(G('upperarm01.'+s)+G('upperarm02.'+s))/2
         # khuỷu trước rồi vai
-        R=quay((0,0,1),np.radians(-trong*d))@quay((1,0,0),np.radians(-khuyu));q=q+(G('lowerarm01.'+s)[:,None])*((q-e)@R.T+e-q)
+        R=quay((0,0,1),np.radians(-trong*d))@quay((1,0,0),np.radians(-khuyu*(1.35 if s=='L' else .8)));q=q+(G('lowerarm01.'+s)[:,None])*((q-e)@R.T+e-q)
         R=quay((0,0,1),np.radians(-vai*d));q=q+half[:,None]*((q-c)@R.T+c-q)
         c=khop(p,'upperleg01.'+s);R=quay((0,0,1),np.radians(-chan*d));q=q+G('upperleg01.'+s)[:,None]*((q-c)@R.T+c-q)
+    # đứng như người thật: dồn chân phải, gối trái chùng, đầu hơi quay
+    if goi_:
+        for k,a in(('upperleg01.L',-goi_*.55),('lowerleg01.L',goi_),('foot.L',-goi_*.45)):
+            c=khop(p,k);R=quay((1,0,0),np.radians(a));q=q+G(k)[:,None]*((q-c)@R.T+c-q)
+    if lech:
+        c=khop(p,'spine02');R=quay((0,0,1),np.radians(lech));q=q+G('spine02')[:,None]*((q-c)@R.T+c-q)
+    if dau:
+        for k,a in(('neck01',dau*.4),('head',dau*.6)):
+            c=khop(p,k);R=quay((0,1,0),np.radians(a))@quay((0,0,1),np.radians(-a*.22));q=q+G(k)[:,None]*((q-c)@R.T+c-q)
     return q
 class Do:
     def __init__(s,f):

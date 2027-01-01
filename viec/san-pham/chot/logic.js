@@ -153,7 +153,167 @@ Nhạc cụ|đàn guitar,guitar|
 Nhạc cụ|đàn piano,piano|
 Thú cưng|thức ăn cho thú cưng,thức ăn cho mèo,thức ăn cho chó,hạt cho mèo,hạt cho chó|
 Dụng cụ|búa đồ nghề,búa,đồ nghề|
-Dụng cụ|máy khoan|`
+Dụng cụ|máy khoan|
+Điện tử|máy in|
+Điện tử|mực in|
+Điện tử|bộ phát wifi,router|
+Điện tử|ổ cứng,ssd,usb,thẻ nhớ|
+Điện tử|camera an ninh,camera wifi|
+Điện tử|micro thu âm|
+Điện tử|máy chiếu|
+Đồ điện nhà|máy lọc không khí|
+Đồ điện nhà|bếp từ,bếp điện,bếp hồng ngoại|
+Đồ điện nhà|máy rửa chén,máy rửa bát|
+Đồ điện nhà|máy ép trái cây,máy ép chậm|
+Đồ điện nhà|máy nước nóng,bình nóng lạnh|
+Đồ nhà|nệm,đệm|
+Đồ nhà|ga giường,ga trải giường,drap|
+Đồ nhà|giấy dán tường|
+Đồ nhà|móc quần áo,móc treo đồ|
+Đồ nhà|nước giặt,nước rửa chén,nước lau sàn,bột giặt|
+Đồ nhà|khăn giấy,giấy vệ sinh|
+Đồ nhà|tinh dầu,máy khuếch tán|
+Mỹ phẩm|serum,tinh chất dưỡng|
+Mỹ phẩm|toner,nước hoa hồng|
+Mỹ phẩm|nước tẩy trang,tẩy trang|
+Mỹ phẩm|mặt nạ,mặt nạ giấy|
+Mỹ phẩm|dầu xả,dầu dưỡng tóc|
+Mỹ phẩm|sữa tắm|
+Mỹ phẩm|lăn khử mùi|
+Mỹ phẩm|mascara,kẻ mắt,chì kẻ mày|
+Mỹ phẩm|phấn phủ,phấn nước,cushion|
+Mỹ phẩm|dao cạo râu,máy cạo râu|
+Sức khoẻ|khẩu trang|
+Sức khoẻ|nước rửa tay|
+Sức khoẻ|vitamin,viên uống,thực phẩm chức năng|
+Sức khoẻ|máy đo huyết áp|
+Sức khoẻ|nhiệt kế|
+Sức khoẻ|băng cá nhân,bông băng|
+Sức khoẻ|đai lưng,nẹp cổ tay|
+Sức khoẻ|băng vệ sinh|
+Sức khoẻ|bao cao su|
+Sức khoẻ|thuốc giảm đau,thuốc cảm|
+Đồ mẹ bé|khăn ướt,khăn sữa|
+Đồ mẹ bé|máy hút sữa|
+Đồ mẹ bé|địu em bé|
+Đồ mẹ bé|cháo ăn dặm,bột ăn dặm,bánh ăn dặm|
+Đồ mẹ bé|nôi em bé,cũi em bé|
+Đồ chơi|diều,con quay,yoyo|
+Đồ chơi|đất nặn,slime|
+Đồ chơi|board game,cờ vua,cờ tỷ phú|
+Đồ chơi|thẻ bài,thẻ bài pokemon|
+Đồ ăn|nước mắm|
+Đồ ăn|khô bò,khô gà,khô mực,mực khô,cá khô|
+Đồ ăn|chả lụa,giò lụa,nem chua,chả giò|
+Đồ ăn|mắm,mắm tôm,mắm ruốc|
+Đồ ăn|bánh tráng,bánh tráng trộn|
+Đồ ăn|bánh chưng,bánh tét|
+Đồ ăn|bánh trung thu|
+Đồ ăn|xôi|
+Đồ ăn|chè|
+Đồ ăn|sữa chua,yaourt|
+Đồ ăn|bơ đậu phộng,mứt|
+Đồ ăn|gia vị,muối ớt,tiêu,sa tế|
+Đồ ăn|nấm|
+Đồ ăn|hạt dinh dưỡng,granola,ngũ cốc|
+Đồ ăn|yến sào,tổ yến|
+Đồ ăn|tôm,mực tươi,cua,ghẹ|
+Đồ ăn|trà lá,trà khô|
+Nguyên liệu pha chế|trân châu|
+Nguyên liệu pha chế|siro,syrup|
+Nguyên liệu pha chế|bột sữa,bột béo|
+Nguyên liệu pha chế|cà phê hạt,hạt cà phê,cà phê bột,cà phê rang xay|
+Nguyên liệu pha chế|bột làm bánh,bột mì|
+Cây hoa|lẵng hoa,hoa khai trương,kệ hoa|
+Cây hoa|hoa khô,hoa giả,hoa lụa|
+Cây hoa|cây ăn trái,cây giống|
+Cây hoa|hoa lan,lan hồ điệp|
+Cây hoa|bonsai|
+Nông nghiệp|hạt giống|
+Nông nghiệp|phân bón,phân trùn quế|
+Nông nghiệp|đất trồng,đất sạch|
+Nông nghiệp|thuốc trừ sâu,thuốc bảo vệ thực vật|
+Nông nghiệp|dụng cụ làm vườn,kéo tỉa cành|
+Nông nghiệp|vòi tưới,hệ thống tưới|
+Thể thao|dây nhảy,dây kháng lực|
+Thể thao|vợt tennis,vợt pickleball,vợt bóng bàn|
+Thể thao|máy chạy bộ,xe đạp tập|
+Thể thao|cần câu,mồi câu,đồ câu cá|
+Thể thao|ván trượt,giày patin|
+Thể thao|găng tay boxing,bao cát|
+Thể thao|cầu lông,ống cầu lông|
+Đồ xe|nhớt,dầu nhớt|
+Đồ xe|má phanh,bố thắng,bugi,phụ tùng|
+Đồ xe|ắc quy,bình ắc quy|
+Đồ xe|camera hành trình|
+Đồ xe|thảm ô tô,bọc ghế ô tô|
+Đồ xe|xe điện,xe máy điện,xe đạp điện|
+Nhạc cụ|đàn ukulele,ukulele|
+Nhạc cụ|sáo trúc,kèn harmonica|
+Nhạc cụ|trống|
+Nhạc cụ|đàn tranh,đàn bầu,đàn violin|
+Thú cưng|cát vệ sinh,cát mèo|
+Thú cưng|chuồng chó,chuồng mèo,lồng chim|
+Thú cưng|dây dắt chó,rọ mõm|
+Thú cưng|pate mèo,pate chó,bánh thưởng cho chó|
+Thú cưng|bể cá,hồ cá|
+Dụng cụ|tua vít,cờ lê,kìm|
+Dụng cụ|máy cắt,máy mài,máy hàn|
+Dụng cụ|thang nhôm|
+Dụng cụ|áo phản quang,kính bảo hộ|
+Dụng cụ|thước dây,thước kéo|
+Vật liệu, điện nước|sơn tường,sơn nước,sơn chống thấm|
+Vật liệu, điện nước|gạch ốp,gạch lát|
+Vật liệu, điện nước|xi măng|
+Vật liệu, điện nước|ổ cắm điện,ổ cắm,công tắc điện|
+Vật liệu, điện nước|dây điện|
+Vật liệu, điện nước|ống nước,vòi nước,vòi sen|
+Vật liệu, điện nước|khoá cửa,khóa cửa,khoá vân tay,khóa vân tay|
+Vật liệu, điện nước|tấm pin mặt trời,đèn năng lượng mặt trời|
+Vật liệu, điện nước|keo dán,keo silicon,băng keo|
+Quà tặng, đặt làm|quà khắc tên,cốc in hình,móc khoá,móc khóa|
+Quà tặng, đặt làm|hộp quà,giỏ quà,set quà|
+Quà tặng, đặt làm|thiệp,thiệp cưới|
+Quà tặng, đặt làm|len móc,thú len,đồ len móc|
+Quà tặng, đặt làm|tranh thêu,tranh đính đá|
+In ấn, bao bì|danh thiếp,card visit|
+In ấn, bao bì|tem nhãn,decal|
+In ấn, bao bì|hộp giấy,hộp carton,thùng carton|
+In ấn, bao bì|túi giấy,túi zip|
+In ấn, bao bì|tờ rơi,poster,standee,bảng hiệu|
+In ấn, bao bì|áo đồng phục|
+In ấn, bao bì|ly nhựa,ly giấy|
+Đồ thờ, đồ lễ|bàn thờ|
+Đồ thờ, đồ lễ|nhang,trầm hương,nhang trầm|
+Đồ thờ, đồ lễ|lư hương,bát hương,đỉnh đồng|
+Đồ thờ, đồ lễ|tượng phật|
+Đồ thờ, đồ lễ|vòng phong thuỷ,vòng phong thủy,tượng phong thuỷ|
+Đồ thờ, đồ lễ|mâm cúng,mâm ngũ quả|
+Hàng số|khoá học,khóa học,khoá học online,khóa học online|
+Hàng số|phần mềm,key bản quyền|
+Hàng số|ebook,sách điện tử|
+Hàng số|mẫu thiết kế,template,preset|
+Hàng số|thẻ game,thẻ nạp,thẻ cào|
+Hàng số|tên miền,hosting|
+Vé, du lịch|tour,tour du lịch|
+Vé, du lịch|khách sạn,homestay,villa|
+Vé, du lịch|vé máy bay,vé xe,vé tàu|
+Vé, du lịch|vé xem phim,vé ca nhạc,vé sự kiện|
+Vé, du lịch|voucher buffet,voucher spa|
+Dịch vụ|dọn nhà,giúp việc theo giờ|
+Dịch vụ|sửa máy lạnh,vệ sinh máy lạnh|
+Dịch vụ|sửa điện nước,sửa ống nước|
+Dịch vụ|cắt tóc,uốn tóc,nhuộm tóc|
+Dịch vụ|làm móng,làm nail|
+Dịch vụ|massage,gội đầu dưỡng sinh|
+Dịch vụ|chụp ảnh cưới,chụp ảnh|
+Dịch vụ|trang điểm cô dâu|
+Dịch vụ|gia sư|
+Dịch vụ|thuê áo dài,thuê váy cưới,thuê đồ|
+Dịch vụ|chuyển nhà|
+Đồ cũ, sưu tầm|tiền xưa,tem sưu tầm|
+Đồ cũ, sưu tầm|đĩa than,băng cassette|
+Đồ cũ, sưu tầm|mô hình figure,figure,gundam|`
 const bo=s=>String(s).normalize('NFC').split('').map(c=>c.normalize('NFD')[0].toLowerCase().replace('đ','d')).join(''),sach=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()
 const LOAI={},TEN=[]
 for(const d of BANG.split('\n')){const[nganh,cha,con]=d.split('|'),c=cha.split(','),k=c[0];LOAI[k]={ten:k,nganh,cha:''};for(const t of c)TEN.push({t,k});for(const z of con?con.split(';'):[]){const q=z.split(',');LOAI[q[0]]={ten:q[0],nganh:/thú cưng|chó|mèo/.test(q[0])?'Thú cưng':q[0]==='đồng hồ thông minh'?'Điện tử':q[0]==='đồng hồ treo tường'?'Đồ nhà':q[0]==='bình sữa'?'Đồ mẹ bé':/yoga/.test(q[0])?'Thể thao':/^kem (dưỡng|chống|đánh|nền)|^bàn chải/.test(q[0])?'Mỹ phẩm':/bảo hiểm|đèn xe/.test(q[0])?'Đồ xe':nganh,cha:/^(bàn chải|bàn cờ|kem|bình (sữa|tưới|gas|xịt)|ốp|giá đỡ|sim|miếng|vòng cổ thú|thảm tập|túi (rác|ngủ|giữ|chống))/.test(q[0])?'':k};for(const t of q)TEN.push({t,k:q[0]})}}
@@ -178,11 +338,12 @@ const gop=ds=>{const m=new Map;for(const x of ds){const k=[x.id,x.pl||'',x.size|
 function soatGio(ds,ton={}){const o=[],n={};for(const m of ds)n[m.id]=(n[m.id]||0)+m.sl;for(const m of ds.filter((x,i)=>ds.findIndex(y=>y.id===x.id)===i)){const c=ton[m.id];if(c===0)o.push(`${m.h.ten} vừa hết hàng, bạn bỏ ra giúp mình.`);else if(c>0&&n[m.id]>c)o.push(`${m.h.ten} chỉ còn ${c}, giỏ đang có ${n[m.id]}.`)}for(const m of ds)if(!(m.gia>0))o.push(`${m.h.ten} chưa có giá, shop cần xem lại.`);return o}
 /* ngành shop khai so với hàng đang bày */
 /* tên ngành chủ shop hay ghi */
-const GOI=[['noi that|gom|gia dung|trang tri nha',['Đồ nhà']],['thoi trang',['Quần áo','Phụ kiện']],['dien may|cong nghe|phu kien dien thoai',['Điện tử']],['quan nuoc|cafe|coffee',['Đồ uống']],['me va be|me be',['Trẻ em']]].map(([r,n])=>[RegExp(`(^| )(${r})( |$)`),n])
+const GOI=[['noi that',['Đồ nhà']],['gom|gia dung|trang tri nha|do gia dung',['Đồ nhà','Đồ bếp','Đồ điện nhà']],['thoi trang|quan ao',['Quần áo','Phụ kiện','Giày dép','Trang sức']],['dien may|cong nghe|phu kien dien thoai|dien tu',['Điện tử','Đồ điện nhà']],['quan nuoc|cafe|coffee',['Đồ uống']],['me va be|me be',['Trẻ em','Đồ mẹ bé','Đồ chơi']],['my pham|lam dep|skincare|spa',['Mỹ phẩm']],['nha thuoc|y te|suc khoe',['Sức khoẻ']],['tap hoa|sieu thi mini|bach hoa',['Đồ ăn','Đồ uống','Đồ nhà','Mỹ phẩm','Đồ mẹ bé','Sức khoẻ']],['dac san|do kho|thuc pham|do an|an vat|quan an',['Đồ ăn','Đồ uống']],['hai san|trai cay|rau sach',['Đồ ăn']],['pha che',['Nguyên liệu pha chế']],['tiem banh',['Đồ ăn']],['tiem hoa|shop hoa|cay canh|hoa tuoi',['Cây hoa']],['nong san|vat tu nong nghiep|lam vuon',['Nông nghiệp','Cây hoa','Đồ ăn']],['phu tung|do choi xe|xe may|o to',['Đồ xe']],['the thao|gym|cau ca|da ngoai',['Thể thao','Quần áo','Giày dép']],['nha sach|van phong pham',['Sách, văn phòng']],['thu cung|pet',['Thú cưng']],['vat lieu xay dung|dien nuoc',['Vật liệu, điện nước','Dụng cụ']],['qua tang|handmade|thu cong',['Quà tặng, đặt làm','Trang sức','Đồ nhà']],['in an|bao bi',['In ấn, bao bì']],['do tho|phong thuy',['Đồ thờ, đồ lễ']],['khoa hoc|phan mem',['Hàng số']],['du lich|homestay',['Vé, du lịch']],['dich vu|lam toc|tiem toc|nail',['Dịch vụ']],['do cu|si da|suu tam',['Đồ cũ, sưu tầm','Quần áo','Giày dép','Phụ kiện','Điện tử','Đồ nhà']]].map(([r,n])=>[RegExp(`(^| )(${r})( |$)`),n])
 const nganhCua=t=>{const o=new Set,s=String(t||'').split(/,| và |;|\/|\.|&/);const kd=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ');for(const[r,n]of GOI)if(r.test(kd))n.forEach(x=>o.add(x));for(const x of s){const l=tim(x);if(l)o.add(l.nganh);for(const n of new Set(Object.values(LOAI).map(l=>l.nganh)))if((' '+sach(x)+' ').includes(' '+sach(n)+' '))o.add(n)}return[...o]}
 const dungNganh=(h,ng)=>{const c=cua(h);return!c||ng.includes(c.nganh)||ng.includes(h.loai)}
 function soatShop(s){const o=[],ng=nganhCua((s.cau||'')+', '+(s.ten||'')),lac=ng.length?s.hang.filter(h=>!dungNganh(h,ng)):[]
  if(lac.length)o.push({k:'nganh',ids:lac.map(h=>h.id),t:`Shop ghi là bán ${ng.join(', ').toLowerCase()} nhưng kệ có ${lac.length} món ngành khác, như ${lac.slice(0,3).map(h=>h.ten).join(', ')}`})
+ if(window.NGHE)for(const h of s.hang){const l=window.NGHE.nhanh(h).luat;if(l)o.push({k:l.muc==='cam'?'cam':'giay',ids:[h.id],t:`${h.ten}: ${l.t}`})}
  for(const h of s.hang){if(h.giacu&&h.giacu<=h.gia)o.push({k:'giacu',ids:[h.id],t:`${h.ten}: giá gạch ngang phải cao hơn giá bán`});const c=cua(h),an=c&&['Đồ uống','Đồ ăn'].includes(c.nganh);if(h.gia>0&&(h.gia<1000||h.gia>5e8||an&&h.gia>3e6))o.push({k:'gia',ids:[h.id],t:`${h.ten}: giá ${h.gia.toLocaleString('vi-VN')}đ có vẻ sai`})}return o}
 const GIU=new Set(['admin','www','api','app','mail','shop','chot','cdn','static','login','root','test','support','help','thong-tin','duyet','tu'])
 window.LOGIC={LOAI,tim,cua,hop,hoi,thieu,dung,gop,soatGio,soatShop,nganhCua,dungNganh,GIU}}

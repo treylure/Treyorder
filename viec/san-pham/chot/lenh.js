@@ -26,6 +26,7 @@ function doc(cau,hang,anh=0){const s=T(cau),m=mon(cau,hang),g=tien(s),pt=s.match
  const ds=[co(s,'video|clip|quay phim')&&'video',co(s,'quang cao|ads')&&'qc',co(s,'viet bai|bai dang|bai viet|bai ban|dang bai|caption|content|viet mo ta|viet status|viet (?:\\d |hai |ba )?bai')&&'bai'].filter(Boolean)
  if(co(s,'lich dang|len lich|marketing|ke hoach (dang|ban|tuan)|lich (7|bay|tuan)'))return v('agent',{ds:['mkt']});if(ds.length)return v('agent',{ds,tien:ds.includes('qc')&&g?.ro?g.v:0})
  if(co(s,'bao tri|kiem tra (cua hang|shop|web|trang|loi)|loi (trang|web)|do loi|soat (shop|web|cua hang)'))return v('agent',{ds:['bt']})
+ if(co(s,'phan tich (hang|mon|san pham|shop|ke|nganh)|(thuoc|xep|la|dung) (vao )?(nganh|loai hang|danh muc) (nao|gi)|xep (lai )?nganh|phan loai|soat nganh|nganh hang'))return v('agent',{ds:['pt']})
  if(co(s,'quy trinh|hoc cach|di hoc|xu huong|app con thieu'))return v('agent',{ds:['dt']})
  if(co(s,'viec hom nay|viec can lam|hom nay (lam gi|can lam)|ban cham|sap het|canh hang|e hang'))return v('agent',{ds:['ql']})
  if(co(s,'dung (?:lai )?gian hang|lam gian hang|trang tri (shop|gian)|thiet ke (shop|web|gian)|dat ten shop giup|bay (shop|gian hang)'))return v('agent',{ds:['gian']})

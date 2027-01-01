@@ -5,7 +5,7 @@
 const NGO=/(?<!\p{L})(kho[ảa]\s?th[âa]n|khỏa thân|khiêu dâm|sex|18\+|ma t[uú][ýy]|cần sa|thuốc lắc|thuốc lá điện tử|vape|súng|thuốc nổ|pháo nổ|cá độ|cờ bạc|lô đề|casino|bằng giả|tiền giả|hàng giả|hàng fake|super fake|rep 1[:. ]?1|khỏi hẳn bệnh|chữa khỏi|trị dứt điểm)(?!\p{L})/iu
 const chuBai=x=>[x.td,x.chu,...(x.c||[])].filter(Boolean).join(' ').normalize('NFC')
 /* món hàng không có k. Giá đổi thoải mái, chữ và ảnh đổi thì xem lại */
-const chuMon=h=>[h.ten,h.mo,h.loai,...(h.tt||[]),...(h.goi||[]),h.pl?.ten,...(h.pl?.ds||[]).map(x=>x.ten)].filter(Boolean).join(' ').normalize('NFC'),ngo=h=>NGO.test(chuMon(h))
+const chuMon=h=>[h.ten,h.mo,h.loai,...(h.tt||[]),...(h.goi||[]),h.pl?.ten,...(h.pl?.ds||[]).map(x=>x.ten)].filter(Boolean).join(' ').normalize('NFC'),ngo=h=>NGO.test(chuMon(h))||window.NGHE?.luat(h)?.muc==='cam'
 const noiDung=x=>x.k===undefined?JSON.stringify([x.ten,x.anh||'',x.mo||'',x.loai||'',x.tt||[],x.goi||[],x.pl?[x.pl.ten,...x.pl.ds.map(d=>[d.ten,d.anh||''])]:0]):JSON.stringify([x.k,x.mon,x.phim||'',x.bia||'',x.chu||'',x.td||'',x.c||0])
 const tt=x=>x.tt||(x.k==='q'?'cho':''),duoc=x=>['ok',''].includes(tt(x))
 /* bài mới hoặc bài vừa sửa: video quay thật luôn chờ duyệt. Shop từng bị gỡ bài thì bài nào cũng chờ */
