@@ -1,8 +1,8 @@
 /* Máy chủ cho nhiều shop. Chạy: node may.mjs   Xem HUONG-DAN.md */
-import http from 'node:http';import fs from 'node:fs';import zlib from 'node:zlib';import{timingSafeEqual,createHash}from'node:crypto'
+import{fileURLToPath}from'node:url';import http from 'node:http';import fs from 'node:fs';import zlib from 'node:zlib';import{timingSafeEqual,createHash}from'node:crypto'
 import{TrungTam}from'./trung-tam.mjs';import{docAnh}from'./mat.mjs';import{ollama,local,claude}from'./ai.mjs';import{SoPhieu}from'./phieu.mjs';import{LUAT}from'./nao.mjs';import{KhoShop,trangChung,gomSan}from'./shop.mjs';import*as TIM from'./tim.mjs';import{Day}from'./day.mjs'
-const E=process.env,THU=E.THU_MUC_SHOP||new URL('shop',import.meta.url).pathname
-const CHOT=new URL('../chot/',import.meta.url).pathname,LOAI={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',jpg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',txt:'text/plain; charset=utf-8',wasm:'application/wasm',onnx:'application/octet-stream',xml:'application/xml; charset=utf-8',webmanifest:'application/manifest+json; charset=utf-8'}
+const E=process.env,THU=E.THU_MUC_SHOP||fileURLToPath(new URL('shop',import.meta.url))
+const CHOT=fileURLToPath(new URL('../chot/',import.meta.url)),LOAI={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',jpg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',txt:'text/plain; charset=utf-8',wasm:'application/wasm',onnx:'application/octet-stream',xml:'application/xml; charset=utf-8',webmanifest:'application/manifest+json; charset=utf-8'}
 /* trang của quán: cùng tệp với Chốt, chỉ thêm tên quán và hàng của quán. Không đưa khoá ra ngoài. */
 /* tệp chữ nén sẵn một lần rồi giữ trong máy, trình duyệt hỏi lại thì chỉ đáp là chưa đổi */
 const giu=new Map
