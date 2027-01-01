@@ -1,6 +1,6 @@
 /* Mắt thứ hai: ảnh nào mắt nhỏ trong máy khách chưa chắc thì model lớn trên máy chủ xem lại. Ảnh chỉ nằm trong bộ nhớ lúc xem, không ghi ra đĩa. */
 import fs from 'node:fs'
-const LOAI=new Set(JSON.parse(fs.readFileSync(new URL('../chot/nhin/loai.json',import.meta.url),'utf8')).loai.map(x=>x[0])),thuong=t=>t.normalize('NFC').toLowerCase(),PHAN=new Map([...LOAI].flatMap(t=>t.split(', ').map(p=>[thuong(p),t]))),KHONG='không có',TOI=150000,CANH=1024
+const LOAI=new Set(JSON.parse(fs.readFileSync(new URL('../chot/nhin/loai2.json',import.meta.url),'utf8')).loai.map(x=>x[0])),thuong=t=>t.normalize('NFC').toLowerCase(),PHAN=new Map([...LOAI].flatMap(t=>t.split(', ').map(p=>[thuong(p),t]))),KHONG='không có',TOI=150000,CANH=1024
 /* chỉ nhận JPEG nhỏ, đọc kích thước thật trong tệp để không ai gửi ảnh khổng lồ làm nghẽn máy */
 export function docAnh(s){if(typeof s!=='string'||s.length>TOI*1.4||!/^[A-Za-z0-9+/]+=*$/.test(s))return null;const b=Buffer.from(s,'base64');if(b.length<200||b.length>TOI||b[0]!==255||b[1]!==216)return null
  for(let i=2;i+9<b.length;){if(b[i]!==255)return null;const m=b[i+1];if(m===255){i++;continue}if(m>=0xc0&&m<=0xcf&&![0xc4,0xc8,0xcc].includes(m)){const h=b.readUInt16BE(i+5),w=b.readUInt16BE(i+7);return w>=16&&h>=16&&w<=CANH&&h<=CANH?b:null}if(m===0xda||m===0xd9)return null;const n=b.readUInt16BE(i+2);if(n<2)return null;i+=2+n}return null}

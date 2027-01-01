@@ -1,4 +1,4 @@
-Model nhìn ảnh: TinyCLIP ViT-40M/32 Text-19M LAION-400M (Microsoft), phần đọc ảnh, đã nén 4 bit.
+Model nhìn ảnh: TinyCLIP ViT-40M/32 Text-19M LAION-400M (Microsoft), phần đọc ảnh. Chốt đã dạy thêm rồi nén 4 bit (mat2.onnx), nên khác bản gốc.
 Nguồn: https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M
 Bản ONNX gốc: https://huggingface.co/onnx-community/TinyCLIP-ViT-40M-32-Text-19M-LAION400M-ONNX
 
@@ -35,4 +35,10 @@ MIT license
 BSD-style license
 =======================================================================================
 - [PyTorch](https://github.com/pytorch/pytorch)
-loai.json: số đại diện cho từng loại hàng (321 loại), tính từ tên loại rồi chỉnh bằng 5.683 ảnh giấy phép tự do trên Wikimedia Commons, lấy qua bộ wikimedia/wit_base. Ảnh được lọc bằng mô hình SigLIP 2 (Apache 2.0), mô hình này không nằm trong app. Không chứa ảnh nào.
+loai2.json: số đại diện cho từng loại hàng (321 loại), tính từ tên loại rồi chỉnh bằng ảnh dưới đây.
+
+Ảnh dùng để dạy thêm. Trong app không chứa ảnh nào:
+- Ảnh giấy phép tự do trên Wikimedia Commons, lấy qua bộ wikimedia/wit_base.
+- Open Images (Google): nhãn CC BY 4.0, ảnh được ghi là CC BY 2.0. https://storage.googleapis.com/openimages/web/index.html
+- Amazon Berkeley Objects (Amazon.com): CC BY 4.0. https://amazon-berkeley-objects.s3.amazonaws.com/index.html
+Ảnh được chọn lọc và dạy theo mô hình SigLIP 2 (Google, Apache 2.0). Mô hình này không nằm trong app.
