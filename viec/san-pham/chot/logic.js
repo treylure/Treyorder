@@ -91,7 +91,7 @@ Cây hoa|hoa tươi,bó hoa|
 Đồ uống|cacao,ca cao,sôcôla nóng|
 Đồ uống|sinh tố|
 Đồ uống|nước ép,nước cam|nước ép táo;nước ép dứa,nước ép thơm;nước ép cà rốt;nước ép dưa hấu
-Đồ uống|nước ngọt,coca,pepsi|
+Đồ uống|nước ngọt|coca;pepsi
 Đồ uống|nước suối,nước lọc|
 Đồ uống|nước dừa|
 Đồ uống|nước mía|
@@ -99,7 +99,7 @@ Cây hoa|hoa tươi,bó hoa|
 Đồ uống|rượu,rượu vang|
 Đồ ăn|bánh mì|
 Đồ ăn|phở|
-Đồ ăn|bún mì,bún,mì|
+Đồ ăn|*bún,mì
 Đồ ăn|cơm|
 Đồ ăn|gỏi cuốn|
 Đồ ăn|pizza|
@@ -140,7 +140,7 @@ Mỹ phẩm|xà phòng,xà bông|
 Đồ mẹ bé|sữa bột|
 Sách, văn phòng|sách|sách nói
 Sách, văn phòng|vở sổ tay,sổ tay,vở|
-Sách, văn phòng|bút,bút bi,bút chì|
+Sách, văn phòng|bút|bút bi;bút chì
 Đồ xe|xe đạp|
 Đồ xe|xe máy|
 Đồ xe|ô tô|
@@ -151,13 +151,13 @@ Thể thao|tạ tay|
 Thể thao|lều,lều trại|
 Nhạc cụ|đàn guitar,guitar|
 Nhạc cụ|đàn piano,piano|
-Thú cưng|thức ăn cho thú cưng,thức ăn cho mèo,thức ăn cho chó,hạt cho mèo,hạt cho chó|
-Dụng cụ|búa đồ nghề,búa,đồ nghề|
+Thú cưng|thức ăn cho thú cưng|thức ăn cho mèo,hạt cho mèo;thức ăn cho chó,hạt cho chó
+Dụng cụ|đồ nghề|búa,búa đồ nghề;tua vít,tuốc nơ vít,tô vít;cờ lê,mỏ lết;kìm,kềm
 Dụng cụ|máy khoan|
 Điện tử|máy in|
 Điện tử|mực in|
 Điện tử|bộ phát wifi,router|
-Điện tử|ổ cứng,ssd,usb,thẻ nhớ|
+Điện tử|*ổ cứng=ssd,usb,thẻ nhớ|
 Điện tử|camera an ninh,camera wifi|
 Điện tử|micro thu âm|
 Điện tử|máy chiếu|
@@ -170,7 +170,7 @@ Dụng cụ|máy khoan|
 Đồ nhà|ga giường,ga trải giường,drap|
 Đồ nhà|giấy dán tường|
 Đồ nhà|móc quần áo,móc treo đồ|
-Đồ nhà|nước giặt,nước rửa chén,nước lau sàn,bột giặt|
+Đồ nhà|*nước giặt=bột giặt,nước rửa chén,nước lau sàn|
 Đồ nhà|khăn giấy,giấy vệ sinh|
 Đồ nhà|tinh dầu,máy khuếch tán|
 Mỹ phẩm|serum,tinh chất dưỡng|
@@ -181,8 +181,8 @@ Mỹ phẩm|dầu xả,dầu dưỡng tóc|
 Mỹ phẩm|sữa tắm|
 Mỹ phẩm|kem trộn|
 Mỹ phẩm|lăn khử mùi|
-Mỹ phẩm|mascara,kẻ mắt,chì kẻ mày|
-Mỹ phẩm|phấn phủ,phấn nước,cushion|
+Mỹ phẩm|*mascara,kẻ mắt,chì kẻ mày|
+Mỹ phẩm|*phấn phủ,phấn nước=cushion|
 Mỹ phẩm|dao cạo râu,máy cạo râu|
 Sức khoẻ|khẩu trang|
 Sức khoẻ|nước rửa tay|
@@ -197,16 +197,16 @@ Sức khoẻ|thuốc giảm đau,thuốc cảm|
 Đồ mẹ bé|khăn ướt,khăn sữa|
 Đồ mẹ bé|máy hút sữa|
 Đồ mẹ bé|địu em bé|
-Đồ mẹ bé|cháo ăn dặm,bột ăn dặm,bánh ăn dặm|
+Đồ mẹ bé|*cháo ăn dặm,bột ăn dặm,bánh ăn dặm|
 Đồ mẹ bé|nôi em bé,cũi em bé|
-Đồ chơi|diều,con quay,yoyo|
+Đồ chơi|*diều,con quay,yoyo|
 Đồ chơi|đất nặn,slime|
-Đồ chơi|board game,cờ vua,cờ tỷ phú|
+Đồ chơi|board game|cờ vua;cờ tỷ phú
 Đồ chơi|thẻ bài,thẻ bài pokemon|
 Đồ ăn|nước mắm|
-Đồ ăn|khô bò,khô gà,khô mực,mực khô,cá khô|
-Đồ ăn|chả lụa,giò lụa,nem chua,chả giò|
-Đồ ăn|mắm,mắm tôm,mắm ruốc|
+Đồ ăn|*khô bò=bò khô,khô gà,khô mực=mực khô,cá khô|
+Đồ ăn|*chả lụa=giò lụa,nem chua,chả giò|
+Đồ ăn|mắm|mắm tôm;mắm ruốc
 Đồ ăn|bánh tráng,bánh tráng trộn|
 Đồ ăn|bánh chưng,bánh tét|
 Đồ ăn|bánh trung thu|
@@ -214,16 +214,16 @@ Sức khoẻ|thuốc giảm đau,thuốc cảm|
 Đồ ăn|chè|
 Đồ ăn|sữa chua,yaourt|
 Đồ ăn|bơ đậu phộng,mứt|
-Đồ ăn|gia vị,muối ớt,tiêu,sa tế|
+Đồ ăn|gia vị|muối ớt;tiêu;sa tế
 Đồ ăn|nấm|
-Đồ ăn|hạt dinh dưỡng,granola,ngũ cốc|
+Đồ ăn|*hạt dinh dưỡng,granola,ngũ cốc|
 Đồ ăn|yến sào,tổ yến|
-Đồ ăn|tôm,mực tươi,cua,ghẹ|
+Đồ ăn|*tôm,mực tươi,cua,ghẹ|
 Đồ ăn|trà lá,trà khô|
 Nguyên liệu pha chế|trân châu|
 Nguyên liệu pha chế|siro,syrup|
 Nguyên liệu pha chế|bột sữa,bột béo|
-Nguyên liệu pha chế|cà phê hạt,hạt cà phê,cà phê bột,cà phê rang xay|
+Nguyên liệu pha chế|*cà phê hạt=hạt cà phê=cà phê rang xay,cà phê bột|
 Nguyên liệu pha chế|bột làm bánh,bột mì|
 Cây hoa|lẵng hoa,hoa khai trương,kệ hoa|
 Cây hoa|hoa khô,hoa giả,hoa lụa|
@@ -237,80 +237,79 @@ Nông nghiệp|thuốc trừ sâu,thuốc bảo vệ thực vật|
 Nông nghiệp|dụng cụ làm vườn,kéo tỉa cành|
 Nông nghiệp|vòi tưới,hệ thống tưới|
 Thể thao|dây nhảy,dây kháng lực|
-Thể thao|vợt tennis,vợt pickleball,vợt bóng bàn|
+Thể thao|*vợt tennis,vợt pickleball,vợt bóng bàn|
 Thể thao|máy chạy bộ,xe đạp tập|
-Thể thao|cần câu,mồi câu,đồ câu cá|
+Thể thao|đồ câu cá|cần câu;mồi câu
 Thể thao|ván trượt,giày patin|
 Thể thao|găng tay boxing,bao cát|
 Thể thao|cầu lông,ống cầu lông|
 Đồ xe|nhớt,dầu nhớt|
-Đồ xe|má phanh,bố thắng,bugi,phụ tùng|
+Đồ xe|phụ tùng|má phanh,bố thắng;bugi
 Đồ xe|ắc quy,bình ắc quy|
 Đồ xe|camera hành trình|
 Đồ xe|thảm ô tô,bọc ghế ô tô|
-Đồ xe|xe điện,xe máy điện,xe đạp điện|
+Đồ xe|xe điện|xe máy điện;xe đạp điện
 Nhạc cụ|đàn ukulele,ukulele|
 Nhạc cụ|sáo trúc,kèn harmonica|
 Nhạc cụ|trống|
-Nhạc cụ|đàn tranh,đàn bầu,đàn violin|
+Nhạc cụ|*đàn tranh,đàn bầu,đàn violin|
 Thú cưng|cát vệ sinh,cát mèo|
-Thú cưng|chuồng chó,chuồng mèo,lồng chim|
+Thú cưng|*chuồng chó,chuồng mèo,lồng chim|
 Thú cưng|dây dắt chó,rọ mõm|
-Thú cưng|pate mèo,pate chó,bánh thưởng cho chó|
+Thú cưng|*pate mèo,pate chó,bánh thưởng cho chó|
 Thú cưng|bể cá,hồ cá|
-Dụng cụ|tua vít,cờ lê,kìm|
-Dụng cụ|máy cắt,máy mài,máy hàn|
+Dụng cụ|*máy cắt,máy mài,máy hàn|
 Dụng cụ|thang nhôm|
 Dụng cụ|áo phản quang,kính bảo hộ|
 Dụng cụ|thước dây,thước kéo|
-Vật liệu, điện nước|sơn tường,sơn nước,sơn chống thấm|
+Vật liệu, điện nước|*sơn tường=sơn nước,sơn chống thấm|
 Vật liệu, điện nước|gạch ốp,gạch lát|
 Vật liệu, điện nước|xi măng|
-Vật liệu, điện nước|ổ cắm điện,ổ cắm,công tắc điện|
+Vật liệu, điện nước|*ổ cắm điện=ổ cắm,công tắc điện|
 Vật liệu, điện nước|dây điện|
-Vật liệu, điện nước|ống nước,vòi nước,vòi sen|
-Vật liệu, điện nước|khoá cửa,khóa cửa,khoá vân tay,khóa vân tay|
+Vật liệu, điện nước|*ống nước,vòi nước,vòi sen|
+Vật liệu, điện nước|khoá cửa,khóa cửa|khoá vân tay,khóa vân tay
 Vật liệu, điện nước|tấm pin mặt trời,đèn năng lượng mặt trời|
-Vật liệu, điện nước|keo dán,keo silicon,băng keo|
-Quà tặng, đặt làm|quà khắc tên,cốc in hình,móc khoá,móc khóa|
+Vật liệu, điện nước|*keo dán,keo silicon,băng keo|
+Quà tặng, đặt làm|*quà khắc tên,cốc in hình,móc khoá=móc khóa|
 Quà tặng, đặt làm|hộp quà,giỏ quà,set quà|
 Quà tặng, đặt làm|thiệp,thiệp cưới|
 Quà tặng, đặt làm|len móc,thú len,đồ len móc|
 Quà tặng, đặt làm|tranh thêu,tranh đính đá|
 In ấn, bao bì|danh thiếp,card visit|
 In ấn, bao bì|tem nhãn,decal|
-In ấn, bao bì|hộp giấy,hộp carton,thùng carton|
+In ấn, bao bì|*hộp giấy,hộp carton=thùng carton|
 In ấn, bao bì|túi giấy,túi zip|
-In ấn, bao bì|tờ rơi,poster,standee,bảng hiệu|
+In ấn, bao bì|*tờ rơi,poster,standee,bảng hiệu|
 In ấn, bao bì|áo đồng phục|
 In ấn, bao bì|ly nhựa,ly giấy|
 Đồ thờ, đồ lễ|bàn thờ|
-Đồ thờ, đồ lễ|nhang,trầm hương,nhang trầm|
-Đồ thờ, đồ lễ|lư hương,bát hương,đỉnh đồng|
+Đồ thờ, đồ lễ|*nhang,trầm hương=nhang trầm|
+Đồ thờ, đồ lễ|*lư hương=bát hương,đỉnh đồng|
 Đồ thờ, đồ lễ|tượng phật|
-Đồ thờ, đồ lễ|vòng phong thuỷ,vòng phong thủy,tượng phong thuỷ|
+Đồ thờ, đồ lễ|*vòng phong thuỷ=vòng phong thủy,tượng phong thuỷ|
 Đồ thờ, đồ lễ|mâm cúng,mâm ngũ quả|
 Hàng số|khoá học,khóa học,khoá học online,khóa học online|
 Hàng số|phần mềm,key bản quyền|
 Hàng số|ebook,sách điện tử|
-Hàng số|mẫu thiết kế,template,preset|
+Hàng số|*mẫu thiết kế=template,preset|
 Hàng số|thẻ game,thẻ nạp,thẻ cào|
 Hàng số|tên miền,hosting|
 Vé, du lịch|tour,tour du lịch|
-Vé, du lịch|khách sạn,homestay,villa|
-Vé, du lịch|vé máy bay,vé xe,vé tàu|
-Vé, du lịch|vé xem phim,vé ca nhạc,vé sự kiện|
+Vé, du lịch|*khách sạn,homestay,villa|
+Vé, du lịch|*vé máy bay,vé xe,vé tàu|
+Vé, du lịch|*vé xem phim,vé ca nhạc,vé sự kiện|
 Vé, du lịch|voucher buffet,voucher spa|
 Dịch vụ|dọn nhà,giúp việc theo giờ|
 Dịch vụ|sửa máy lạnh,vệ sinh máy lạnh|
 Dịch vụ|sửa điện nước,sửa ống nước|
-Dịch vụ|cắt tóc,uốn tóc,nhuộm tóc|
+Dịch vụ|*cắt tóc,uốn tóc,nhuộm tóc|
 Dịch vụ|làm móng,làm nail|
 Dịch vụ|massage,gội đầu dưỡng sinh|
 Dịch vụ|chụp ảnh cưới,chụp ảnh|
 Dịch vụ|trang điểm cô dâu|
 Dịch vụ|gia sư|
-Dịch vụ|thuê áo dài,thuê váy cưới,thuê đồ|
+Dịch vụ|thuê đồ|thuê áo dài;thuê váy cưới
 Dịch vụ|chuyển nhà|
 Đồ cũ, sưu tầm|tiền xưa,tem sưu tầm|
 Đồ cũ, sưu tầm|đĩa than,băng cassette|
@@ -321,182 +320,182 @@ Nhà đất|căn hộ,chung cư,căn hộ chung cư,nhà ở xã hội|
 Nhà đất|phòng trọ,nhà trọ,nhà thuê,cho thuê nhà,cho thuê phòng|
 Nhà đất|mặt bằng,cho thuê mặt bằng,kho xưởng,văn phòng cho thuê|
 Sức khoẻ|kính áp tròng,lens mắt,áp tròng|
-Sức khoẻ|xe lăn,gậy chống,nạng|
-Sức khoẻ|băng gạc,gạc y tế,nước muối sinh lý,cồn y tế|
-Sức khoẻ|máy xông mũi,máy trợ thính,máy đo đường huyết|
-Sức khoẻ|dầu gió,cao dán,miếng dán giảm đau|
+Sức khoẻ|*xe lăn,gậy chống=nạng|
+Sức khoẻ|*băng gạc=gạc y tế,nước muối sinh lý,cồn y tế|
+Sức khoẻ|*máy xông mũi,máy trợ thính,máy đo đường huyết|
+Sức khoẻ|*dầu gió,cao dán=miếng dán giảm đau|
 Sức khoẻ|cân sức khoẻ,cân sức khỏe|
-Sức khoẻ|đông trùng hạ thảo,nhân sâm,hồng sâm|
+Sức khoẻ|*đông trùng hạ thảo,nhân sâm=hồng sâm|
 Sức khoẻ|tã người lớn,bỉm người lớn|
-Thú cưng|cá cảnh,cá koi,cá betta,cá vàng,cá rồng,cá la hán|
-Thú cưng|máy lọc hồ cá,máy lọc nước hồ cá,máy sủi oxy,thức ăn cho cá|
-Thú cưng|chó con,mèo con,chó cảnh,mèo cảnh,chim cảnh,hamster|
-Thú cưng|đồ chơi cho mèo,đồ chơi cho chó,trụ cào móng,nhà cho mèo,nhà cho chó|
-Hàng số|mã nguồn,source code,mã nguồn web,plugin,theme web|
+Thú cưng|cá cảnh|cá koi;cá betta;cá vàng;cá rồng;cá la hán
+Thú cưng|*máy lọc hồ cá=máy lọc nước hồ cá,máy sủi oxy,thức ăn cho cá|
+Thú cưng|*chó con=chó cảnh,mèo con=mèo cảnh,chim cảnh,hamster|
+Thú cưng|*đồ chơi cho mèo,đồ chơi cho chó,trụ cào móng,nhà cho mèo,nhà cho chó|
+Hàng số|*mã nguồn=source code=mã nguồn web,plugin,theme web|
 Hàng số|giao diện web,giao diện website,mẫu web|
-Hàng số|key windows,windows bản quyền,office bản quyền|
-Hàng số|tài khoản netflix,tài khoản canva,tài khoản spotify,tài khoản premium|
-Hàng số|nhạc nền,font chữ,ảnh stock,video stock|
+Hàng số|*key windows=windows bản quyền,office bản quyền|
+Hàng số|*tài khoản netflix,tài khoản canva,tài khoản spotify,tài khoản premium|
+Hàng số|*nhạc nền,font chữ,ảnh stock,video stock|
 Hàng số|thẻ quà tặng,gift card|
-Hàng số|vật phẩm game,nick game,acc game|
-Dịch vụ|thiết kế logo,thiết kế web,thiết kế đồ hoạ,thiết kế đồ họa,làm website,viết app|
-Dịch vụ|dịch thuật,phiên dịch,công chứng|
-Dịch vụ|nối mi,phun xăm,chăm sóc da,triệt lông|
+Hàng số|*vật phẩm game,nick game=acc game|
+Dịch vụ|*thiết kế logo,thiết kế web=làm website,thiết kế đồ hoạ=thiết kế đồ họa,viết app|
+Dịch vụ|*dịch thuật=phiên dịch,công chứng|
+Dịch vụ|*nối mi,phun xăm,chăm sóc da,triệt lông|
 Dịch vụ|xông hơi|
 Dịch vụ|dịch vụ spa|
-Dịch vụ|viết bài,viết content,chạy quảng cáo,quay phim,dựng video|
-Dịch vụ|sửa xe,rửa xe,cứu hộ xe|
-Dịch vụ|sửa điện thoại,sửa laptop,sửa máy tính,sửa tivi|
-Dịch vụ|giặt ủi,giặt sofa,giặt thảm|
-Dịch vụ|nấu tiệc tại nhà,đặt tiệc cưới,trang trí tiệc,trang trí sinh nhật,mc đám cưới|
-Dịch vụ|thuê xe,thuê xe máy,thuê ô tô,xe ôm,taxi|
-Dịch vụ|thuê máy ảnh,thuê âm thanh,thuê bàn ghế|
-Dịch vụ|kế toán thuế,thành lập công ty,tư vấn luật|
-Dịch vụ|tắm cho chó,cắt lông chó,cắt lông mèo,khách sạn thú cưng|
+Dịch vụ|*viết bài=viết content,chạy quảng cáo,quay phim=dựng video|
+Dịch vụ|*sửa xe,rửa xe,cứu hộ xe|
+Dịch vụ|*sửa điện thoại,sửa laptop,sửa máy tính,sửa tivi|
+Dịch vụ|*giặt ủi,giặt sofa,giặt thảm|
+Dịch vụ|*nấu tiệc tại nhà,đặt tiệc cưới,trang trí tiệc=trang trí sinh nhật,mc đám cưới|
+Dịch vụ|*thuê xe,thuê xe máy,thuê ô tô,xe ôm,taxi|
+Dịch vụ|*thuê máy ảnh,thuê âm thanh,thuê bàn ghế|
+Dịch vụ|*kế toán thuế,thành lập công ty,tư vấn luật|
+Dịch vụ|*tắm cho chó,cắt lông chó,cắt lông mèo,khách sạn thú cưng|
 Dịch vụ|xem bói,xem tử vi|
-Vé, du lịch|combo du lịch,du lịch trọn gói,combo phú quốc,combo đà lạt|
-Vé, du lịch|vé công viên,vé tham quan,vé cáp treo,vé khu vui chơi|
-Vé, du lịch|vé bóng đá,vé hoà nhạc,vé hòa nhạc,vé kịch|
-Vé, du lịch|phiếu ăn uống,voucher khách sạn,voucher ăn uống|
+Vé, du lịch|combo du lịch,du lịch trọn gói|combo phú quốc;combo đà lạt
+Vé, du lịch|*vé công viên=vé khu vui chơi,vé tham quan,vé cáp treo|
+Vé, du lịch|*vé bóng đá,vé hoà nhạc=vé hòa nhạc,vé kịch|
+Vé, du lịch|*phiếu ăn uống=voucher ăn uống,voucher khách sạn|
 Vé, du lịch|vé số|
 Vé, du lịch|sim du lịch,esim|
 Nông nghiệp|bình tưới,bình tưới cây|
-Nông nghiệp|cây giống,giống cây,cây con giống,giống sầu riêng,giống mít,giống bưởi|
-Nông nghiệp|gà giống,vịt giống,heo giống,cá giống,con giống|
-Nông nghiệp|máy phun thuốc,bình phun thuốc,máy cắt cỏ,máy cày,máy xới|
-Nông nghiệp|cám heo,cám gà,thức ăn chăn nuôi|
-Nông nghiệp|giá thể,xơ dừa,viên đất nung,chậu nhựa trồng cây|
-Nông nghiệp|lưới che nắng,màng phủ,nhà kính,thuỷ canh,thủy canh|
+Nông nghiệp|cây giống,giống cây,cây con giống|giống sầu riêng;giống mít;giống bưởi
+Nông nghiệp|con giống|gà giống;vịt giống;heo giống;cá giống
+Nông nghiệp|*máy phun thuốc=bình phun thuốc,máy cắt cỏ,máy cày,máy xới|
+Nông nghiệp|thức ăn chăn nuôi|cám heo;cám gà
+Nông nghiệp|*giá thể,xơ dừa,viên đất nung,chậu nhựa trồng cây|
+Nông nghiệp|*lưới che nắng,màng phủ,nhà kính,thuỷ canh=thủy canh|
 Nông nghiệp|chế phẩm sinh học,thuốc kích rễ|
-Dụng cụ|kim chỉ,kim khâu,chỉ may,máy may,máy khâu|
-Dụng cụ|vải may,vải thun,vải lụa,vải cotton,vải kate,vải voan|
-Dụng cụ|len đan,len sợi,cuộn len,kim móc|
-Dụng cụ|ốc vít,bu lông,đinh vít,long đền|
-Dụng cụ|cưa,máy cưa,máy chà nhám,súng bắn keo|
-Dụng cụ|máy nén khí,máy bơm nước,máy phát điện|
-Dụng cụ|xe rùa,xe kéo hàng,pallet|
+Dụng cụ|*kim chỉ=kim khâu,chỉ may,máy may=máy khâu|
+Dụng cụ|*vải may,vải thun,vải lụa,vải cotton,vải kate,vải voan|
+Dụng cụ|*len đan=len sợi=cuộn len,kim móc|
+Dụng cụ|*ốc vít=đinh vít,bu lông,long đền|
+Dụng cụ|*cưa,máy cưa,máy chà nhám,súng bắn keo|
+Dụng cụ|*máy nén khí,máy bơm nước,máy phát điện|
+Dụng cụ|*xe rùa,xe kéo hàng,pallet|
 Dụng cụ|cân điện tử,cân tiểu ly|
-Vật liệu, điện nước|bóng đèn,bóng đèn led,đèn tuýp,đèn âm trần|
-Vật liệu, điện nước|bồn cầu,lavabo,bồn rửa,bồn tắm,chậu rửa|
-Vật liệu, điện nước|tôn lợp,sắt hộp,thép,inox tấm|
-Vật liệu, điện nước|cửa nhôm,cửa kính,cửa cuốn,cửa gỗ|
-Vật liệu, điện nước|sàn gỗ,sàn nhựa,tấm ốp,trần thạch cao|
-Vật liệu, điện nước|cát xây dựng,đá xây dựng,gạch xây|
-Vật liệu, điện nước|aptomat,cầu dao,cầu chì,bảng điện|
+Vật liệu, điện nước|*bóng đèn=bóng đèn led,đèn tuýp,đèn âm trần|
+Vật liệu, điện nước|*bồn cầu,lavabo=bồn rửa=chậu rửa,bồn tắm|
+Vật liệu, điện nước|*tôn lợp,sắt hộp,thép,inox tấm|
+Vật liệu, điện nước|*cửa nhôm,cửa kính,cửa cuốn,cửa gỗ|
+Vật liệu, điện nước|*sàn gỗ,sàn nhựa,tấm ốp,trần thạch cao|
+Vật liệu, điện nước|*cát xây dựng,đá xây dựng,gạch xây|
+Vật liệu, điện nước|*aptomat=cầu dao,cầu chì,bảng điện|
 Điện tử|drone,flycam,drone mini|
 Điện tử|sim điện thoại,sim số,sim 4g,sim 5g|
-Điện tử|gậy chụp ảnh,gậy selfie,đèn livestream,tripod,chân máy ảnh|
+Điện tử|*gậy chụp ảnh=gậy selfie,đèn livestream,tripod=chân máy ảnh|
 Điện tử|đồng hồ trẻ em gps,định vị gps|
-Điện tử|máy tính tiền,máy quét mã vạch,máy in hoá đơn,máy in hóa đơn|
+Điện tử|*máy tính tiền,máy quét mã vạch,máy in hoá đơn=máy in hóa đơn|
 Điện tử|máy đọc sách,kindle|
-Điện tử|card màn hình,cpu,mainboard,ram máy tính,tản nhiệt|
-Điện tử|amply,dàn karaoke,micro karaoke|
+Điện tử|*card màn hình,cpu,mainboard,ram máy tính,tản nhiệt|
+Điện tử|*amply,dàn karaoke,micro karaoke|
 Điện tử|đầu thu,android box,tivi box|
-Điện tử|pin tiểu,pin aa,pin cúc áo|
+Điện tử|*pin tiểu=pin aa,pin cúc áo|
 Đồ điện nhà|robot hút bụi,robot lau nhà|
-Đồ điện nhà|nồi áp suất điện,nồi lẩu điện,bếp nướng điện|
-Đồ điện nhà|lò nướng,máy làm bánh mì,máy nướng bánh mì|
+Đồ điện nhà|*nồi áp suất điện,nồi lẩu điện,bếp nướng điện|
+Đồ điện nhà|*lò nướng,máy làm bánh mì,máy nướng bánh mì|
 Đồ điện nhà|máy làm sữa hạt,máy đánh trứng|
-Đồ điện nhà|máy sưởi,đèn sưởi,máy hút ẩm,máy phun sương|
+Đồ điện nhà|*máy sưởi=đèn sưởi,máy hút ẩm,máy phun sương|
 Đồ điện nhà|máy sấy quần áo,tủ sấy quần áo|
-Đồ điện nhà|máy hút mùi,quạt trần,quạt hút|
+Đồ điện nhà|*máy hút mùi,quạt trần,quạt hút|
 Đồ điện nhà|đèn bắt muỗi,vợt muỗi|
-Đồ nhà|tranh canvas,tranh sơn dầu,tranh phong cảnh,tranh dán tường|
-Đồ nhà|móc treo quần áo,giàn phơi,dây phơi|
-Đồ nhà|cây lau nhà,chổi,chổi lau nhà,đồ hốt rác|
+Đồ nhà|*tranh canvas,tranh sơn dầu,tranh phong cảnh,tranh dán tường|
+Đồ nhà|*móc treo quần áo,giàn phơi,dây phơi|
+Đồ nhà|*cây lau nhà=chổi lau nhà,chổi,đồ hốt rác|
 Đồ nhà|thùng rác|
-Đồ nhà|túi hút chân không,hộp đựng đồ,thùng đựng đồ,giỏ đựng đồ|
+Đồ nhà|*túi hút chân không,hộp đựng đồ=thùng đựng đồ=giỏ đựng đồ|
 Đồ nhà|két sắt|
 Đồ nhà|bật lửa,hộp quẹt|
 Đồ nhà|đồ gốm,gốm bát tràng,bình gốm|
-Đồ nhà|màn chống muỗi,mùng ngủ,nhang muỗi,thuốc xịt muỗi|
+Đồ nhà|*màn chống muỗi=mùng ngủ,nhang muỗi,thuốc xịt muỗi|
 Đồ nhà|võng,xích đu|
 Đồ nhà|bàn ghế gỗ,bộ bàn ghế|
 Đồ nhà|khăn trải bàn,lót ly|
 Đồ nhà|đồng hồ treo tường,đồng hồ báo thức|
-Đồ nhà|cây thông noel,đồ trang trí noel,đồ trang trí tết|
+Đồ nhà|*cây thông noel,đồ trang trí noel,đồ trang trí tết|
 Đồ bếp|nồi áp suất|
-Đồ bếp|đũa,muỗng,thìa,nĩa|
+Đồ bếp|*đũa,muỗng=thìa,nĩa|
 Đồ bếp|khay|
 Đồ bếp|mâm|
 Đồ bếp|rổ rá,rổ,rá|
 Đồ bếp|ấm trà,bộ ấm trà,bộ ấm chén|
-Đồ bếp|bếp gas,bếp ga,bếp nướng,bếp than|
-Đồ bếp|khuôn bánh,cân nhà bếp,cây lăn bột|
-Đồ bếp|màng bọc thực phẩm,giấy bạc,giấy nến|
+Đồ bếp|*bếp gas=bếp ga,bếp nướng=bếp than|
+Đồ bếp|*khuôn bánh,cân nhà bếp,cây lăn bột|
+Đồ bếp|*màng bọc thực phẩm,giấy bạc,giấy nến|
 Đồ bếp|phin cà phê,bình lắc|
-Đồ bếp|kéo bếp,nạo rau củ,dụng cụ bào|
-Đồ ăn|mì gói,mỳ gói,mì tôm,mì ăn liền,phở gói,bún khô,miến|
-Đồ ăn|nước tương,dầu ăn,đường cát,muối,hạt nêm,tương ớt|
-Đồ ăn|snack,bim bim,rong biển|
-Đồ ăn|cá hồi,cá thu,cá basa,bạch tuộc,hàu|
-Đồ ăn|bò khô,thịt bò,thịt heo,thịt gà,xúc xích,lạp xưởng,giò chả|
-Đồ ăn|sầu riêng,xoài,cam sành,bưởi,dưa hấu,nho mỹ,táo mỹ,vải thiều,nhãn lồng|
-Đồ ăn|rau sạch,rau hữu cơ,cà rốt,khoai lang|
-Đồ ăn|đậu phộng,hạt hướng dương,hạt dưa,hạnh nhân,óc chó|
-Đồ ăn|bánh pía,bánh đậu xanh,bánh bông lan,bánh su kem,bánh mì que,bánh bao|
-Đồ ăn|bánh xèo,bánh cuốn,bánh canh,hủ tiếu,bò kho,cháo|
-Đồ ăn|dưa muối,kim chi,cà pháo,măng khô,nấm hương|
-Đồ ăn|trái cây sấy,mít sấy,chuối sấy,ô mai|
-Đồ ăn|chè dưỡng nhan,tàu hũ,rau câu,thạch|
+Đồ bếp|*kéo bếp,nạo rau củ=dụng cụ bào|
+Đồ ăn|*mì gói=mỳ gói=mì tôm=mì ăn liền,phở gói,bún khô,miến|
+Đồ ăn|*nước tương,dầu ăn,đường cát,muối,hạt nêm,tương ớt|
+Đồ ăn|*snack=bim bim,rong biển|
+Đồ ăn|*cá hồi,cá thu,cá basa,bạch tuộc,hàu|
+Đồ ăn|*thịt bò,thịt heo,thịt gà,xúc xích,lạp xưởng,giò chả|
+Đồ ăn|*sầu riêng,xoài,cam sành,bưởi,dưa hấu,nho mỹ,táo mỹ,vải thiều,nhãn lồng|
+Đồ ăn|*rau sạch=rau hữu cơ,cà rốt,khoai lang|
+Đồ ăn|*đậu phộng,hạt hướng dương,hạt dưa,hạnh nhân,óc chó|
+Đồ ăn|*bánh pía,bánh đậu xanh,bánh bông lan,bánh su kem,bánh mì que,bánh bao|
+Đồ ăn|*bánh xèo,bánh cuốn,bánh canh,hủ tiếu,bò kho,cháo|
+Đồ ăn|*dưa muối,kim chi,cà pháo,măng khô,nấm hương|
+Đồ ăn|trái cây sấy|mít sấy;chuối sấy;ô mai
+Đồ ăn|*chè dưỡng nhan,tàu hũ,rau câu=thạch|
 Đồ uống|sữa tươi|
 Đồ uống|sữa hạt,sữa đậu nành|
-Đồ uống|nước tăng lực,nước khoáng,nước yến|
-Đồ uống|trà thảo mộc,trà hoa cúc,trà atiso,trà túi lọc|
-Đồ uống|cà phê hoà tan,cà phê hòa tan,cà phê phin giấy|
-Đồ uống|cocktail,soda,mojito|
-Nguyên liệu pha chế|bột matcha,bột cacao,bột trà sữa,bột kem|
-Nguyên liệu pha chế|sữa đặc,kem béo,whipping cream,topping|
-Nguyên liệu pha chế|men nở,phẩm màu,vani,bơ lạt,phô mai|
-Mỹ phẩm|móng giả,mi giả,keo dán mi|
-Mỹ phẩm|tinh dầu bưởi,thuốc nhuộm tóc,keo vuốt tóc,sáp vuốt tóc,keo xịt tóc|
-Mỹ phẩm|cọ trang điểm,bông tẩy trang,mút trang điểm,gương trang điểm|
-Mỹ phẩm|tẩy tế bào chết,kem tẩy lông,kem trị mụn|
-Mỹ phẩm|nước súc miệng,bàn chải điện,chỉ nha khoa|
-Mỹ phẩm|máy uốn tóc,máy duỗi tóc,lược,tông đơ|
+Đồ uống|*nước tăng lực,nước khoáng,nước yến|
+Đồ uống|trà thảo mộc|trà hoa cúc;trà atiso;trà túi lọc
+Đồ uống|*cà phê hoà tan=cà phê hòa tan,cà phê phin giấy|
+Đồ uống|*cocktail,soda,mojito|
+Nguyên liệu pha chế|*bột matcha,bột cacao,bột trà sữa,bột kem|
+Nguyên liệu pha chế|*sữa đặc,kem béo,whipping cream,topping|
+Nguyên liệu pha chế|*men nở,phẩm màu,vani,bơ lạt,phô mai|
+Mỹ phẩm|*móng giả,mi giả,keo dán mi|
+Mỹ phẩm|*tinh dầu bưởi,thuốc nhuộm tóc,keo vuốt tóc=sáp vuốt tóc,keo xịt tóc|
+Mỹ phẩm|*cọ trang điểm,bông tẩy trang,mút trang điểm,gương trang điểm|
+Mỹ phẩm|*tẩy tế bào chết,kem tẩy lông,kem trị mụn|
+Mỹ phẩm|*nước súc miệng,bàn chải điện,chỉ nha khoa|
+Mỹ phẩm|*máy uốn tóc,máy duỗi tóc,lược,tông đơ|
 Mỹ phẩm|máy rửa mặt,máy triệt lông|
-Mỹ phẩm|phấn mắt,kem lót,che khuyết điểm,tóc giả|
-Đồ mẹ bé|bình sữa cho bé,núm ti,ty giả,máy tiệt trùng bình sữa|
-Đồ mẹ bé|đồ sơ sinh,bộ sơ sinh,yếm ăn|
-Đồ mẹ bé|đầm bầu,áo bầu,gối bầu,đai bụng bầu|
+Mỹ phẩm|*phấn mắt,kem lót,che khuyết điểm,tóc giả|
+Đồ mẹ bé|*bình sữa cho bé,núm ti,ty giả,máy tiệt trùng bình sữa|
+Đồ mẹ bé|*đồ sơ sinh=bộ sơ sinh,yếm ăn|
+Đồ mẹ bé|*đầm bầu,áo bầu,gối bầu,đai bụng bầu|
 Đồ mẹ bé|xe tập đi|
-Đồ mẹ bé|cặp học sinh tiểu học,bô cho bé,chậu tắm bé|
+Đồ mẹ bé|*cặp học sinh tiểu học,bô cho bé,chậu tắm bé|
 Đồ chơi|tranh tô màu,tranh tô màu theo số,tranh số hoá,tranh số hóa|
-Đồ chơi|rubik,xe điều khiển,máy bay điều khiển,robot đồ chơi|
-Đồ chơi|mô hình gundam,mô hình lắp ráp,mô hình xe|
-Đồ chơi|xe chòi chân,cầu trượt cho bé,nhà banh,bể bơi phao|
-Đồ chơi|súng bắn nước,bong bóng xà phòng,bóng bay|
+Đồ chơi|*rubik,xe điều khiển,máy bay điều khiển,robot đồ chơi|
+Đồ chơi|*mô hình gundam,mô hình lắp ráp,mô hình xe|
+Đồ chơi|*xe chòi chân,cầu trượt cho bé,nhà banh,bể bơi phao|
+Đồ chơi|*súng bắn nước,bong bóng xà phòng,bóng bay|
 Đồ chơi|blind box,hộp mù|
-Sách, văn phòng|truyện tranh,truyện,manga,tiểu thuyết,sách giáo khoa|
-Sách, văn phòng|giấy a4,giấy in,bìa hồ sơ,kẹp giấy,ghim bấm|
-Sách, văn phòng|bảng trắng,thước kẻ,cục tẩy,hộp bút|
-Sách, văn phòng|màu vẽ,màu nước,cọ vẽ,giấy vẽ,sáp màu|
+Sách, văn phòng|*truyện tranh=truyện=manga,tiểu thuyết,sách giáo khoa|
+Sách, văn phòng|*giấy a4=giấy in,bìa hồ sơ,kẹp giấy,ghim bấm|
+Sách, văn phòng|*bảng trắng,thước kẻ,cục tẩy,hộp bút|
+Sách, văn phòng|*màu vẽ=màu nước,cọ vẽ,giấy vẽ,sáp màu|
 Sách, văn phòng|lịch để bàn,lịch treo tường|
-Thể thao|kính bơi,phao bơi,chân vịt bơi|
-Thể thao|con lăn tập bụng,xà đơn,ghế tập tạ|
-Thể thao|bóng rổ,bóng chuyền,bóng bàn,bóng tennis|
-Thể thao|bàn ghế cắm trại,bếp cắm trại,đèn cắm trại|
-Thể thao|gậy golf,bi a,cơ bi a|
-Thể thao|ống đồng,găng tay gym,đai lưng tập gym|
-Thể thao|sup chèo,thuyền kayak,ván lướt sóng|
-Đồ xe|xe cân bằng,xe điện cân bằng,xe scooter|
-Đồ xe|nước rửa xe,dung dịch rửa xe,bơm xe,bơm lốp|
-Đồ xe|khoá xe,khóa xe,baga,giá đỡ điện thoại xe máy,gương chiếu hậu|
-Đồ xe|nước hoa ô tô,màn hình ô tô,cảm biến lùi|
-Đồ xe|đèn trợ sáng,pô xe,tem xe,yên xe|
-Nhạc cụ|trống cajon,cajon,trống jazz,đàn organ,keyboard đàn|
-Nhạc cụ|dây đàn,capo,phím gảy,bao đàn|
-Nhạc cụ|kalimba,đàn nguyệt,đàn nhị,saxophone,kèn|
-Trang sức|lắc chân,mặt dây chuyền,trâm cài,kẹp tóc,băng đô,cài tóc|
-Trang sức|đá quý,ngọc trai,kim cương,vàng miếng|
-Phụ kiện|dây đồng hồ,túi đeo chéo,túi tote,túi đựng laptop|
-Quà tặng, đặt làm|giấy gói quà,ruy băng,nơ gói quà|
-Quà tặng, đặt làm|album ảnh,khung ảnh,in ảnh,sổ lưu bút|
-Quà tặng, đặt làm|cúp kỷ niệm,huy chương,kỷ niệm chương|
-Quà tặng, đặt làm|nến handmade,đồ handmade,đồ da handmade|
-In ấn, bao bì|xốp nổ,xốp hơi,túi gói hàng,túi bóng|
-In ấn, bao bì|hộp nhựa,hộp xốp,bao bì|
-In ấn, bao bì|phong bì,bao lì xì,con dấu|
+Thể thao|*kính bơi,phao bơi,chân vịt bơi|
+Thể thao|*con lăn tập bụng,xà đơn,ghế tập tạ|
+Thể thao|*bóng rổ,bóng chuyền,bóng bàn,bóng tennis|
+Thể thao|*bàn ghế cắm trại,bếp cắm trại,đèn cắm trại|
+Thể thao|*gậy golf,bi a=cơ bi a|
+Thể thao|*ống đồng,găng tay gym,đai lưng tập gym|
+Thể thao|*sup chèo,thuyền kayak,ván lướt sóng|
+Đồ xe|*xe cân bằng=xe điện cân bằng,xe scooter|
+Đồ xe|*nước rửa xe=dung dịch rửa xe,bơm xe=bơm lốp|
+Đồ xe|*khoá xe=khóa xe,baga,giá đỡ điện thoại xe máy,gương chiếu hậu|
+Đồ xe|*nước hoa ô tô,màn hình ô tô,cảm biến lùi|
+Đồ xe|*đèn trợ sáng,pô xe,tem xe,yên xe|
+Nhạc cụ|*trống cajon=cajon,trống jazz,đàn organ=keyboard đàn|
+Nhạc cụ|*dây đàn,capo,phím gảy,bao đàn|
+Nhạc cụ|*kalimba,đàn nguyệt,đàn nhị,saxophone,kèn|
+Trang sức|*lắc chân,mặt dây chuyền,trâm cài,kẹp tóc,băng đô=cài tóc|
+Trang sức|*đá quý,ngọc trai,kim cương,vàng miếng|
+Phụ kiện|*dây đồng hồ,túi đeo chéo,túi tote,túi đựng laptop|
+Quà tặng, đặt làm|*giấy gói quà,ruy băng=nơ gói quà|
+Quà tặng, đặt làm|*album ảnh,khung ảnh,in ảnh,sổ lưu bút|
+Quà tặng, đặt làm|*cúp kỷ niệm=kỷ niệm chương,huy chương|
+Quà tặng, đặt làm|*nến handmade,đồ handmade,đồ da handmade|
+In ấn, bao bì|*xốp nổ=xốp hơi,túi gói hàng=túi bóng|
+In ấn, bao bì|*hộp nhựa,hộp xốp,bao bì|
+In ấn, bao bì|*phong bì,bao lì xì,con dấu|
 Đồ thờ, đồ lễ|vàng mã,giấy tiền vàng mã,tiền vàng mã|
 Đồ thờ, đồ lễ|mâm quả cưới,tráp cưới,tráp ăn hỏi,đồ cưới hỏi|
 Đồ thờ, đồ lễ|đèn thờ,đèn bàn thờ,nến cúng|
@@ -530,7 +529,8 @@ In ấn, bao bì|túi niêm phong|
 Dịch vụ|trang điểm dự tiệc,trang điểm tại nhà|`
 const bo=s=>String(s).normalize('NFC').split('').map(c=>c.normalize('NFD')[0].toLowerCase().replace('đ','d')).join(''),sach=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()
 const LOAI={},TEN=[]
-for(const d of BANG.split('\n')){const[nganh,cha,con]=d.split('|'),c=cha.split(','),k=c[0];LOAI[k]={ten:k,nganh,cha:''};for(const t of c)TEN.push({t,k});for(const z of con?con.split(';'):[]){const q=z.split(',');LOAI[q[0]]={ten:q[0],nganh:/thú cưng|chó|mèo/.test(q[0])?'Thú cưng':q[0]==='đồng hồ thông minh'?'Điện tử':q[0]==='đồng hồ treo tường'?'Đồ nhà':/^(ghế ăn dặm|ghế ô tô cho bé)$/.test(q[0])?'Đồ mẹ bé':/^(kính (lúp|hiển vi)|đèn pin)$/.test(q[0])?'Dụng cụ':/^(túi ngủ|nón bơi)$/.test(q[0])?'Thể thao':q[0]==='túi rác'?'Đồ nhà':/^kính (thiên văn|thực tế ảo|cường lực)$/.test(q[0])?'Điện tử':q[0]==='bình sữa'?'Đồ mẹ bé':/yoga/.test(q[0])?'Thể thao':/^kem (dưỡng|chống|đánh|nền)|^bàn chải/.test(q[0])?'Mỹ phẩm':/bảo hiểm|đèn xe/.test(q[0])?'Đồ xe':nganh,cha:/^(bàn chải|bàn cờ|kem|bình (sữa|tưới|gas|xịt)|ốp|giá đỡ|sim|miếng|vòng cổ thú|thảm tập|túi (rác|ngủ|giữ|chống))/.test(q[0])?'':k};for(const t of q)TEN.push({t,k:q[0]})}}
+/* dòng có dấu *: mỗi món là một loại riêng, dấu = là tên khác của cùng món. Gộp kìm với tua vít thì khách hỏi kìm lại ra tua vít */
+for(const d of BANG.split('\n').flatMap(d=>{const[n,c]=d.split('|');return c[0]==='*'?c.slice(1).split(',').map(t=>`${n}|${t.replace(/=/g,',')}|`):[d]})){const[nganh,cha,con]=d.split('|'),c=cha.split(','),k=c[0];LOAI[k]={ten:k,nganh,cha:''};for(const t of c)TEN.push({t,k});for(const z of con?con.split(';'):[]){const q=z.split(',');LOAI[q[0]]={ten:q[0],nganh:/thú cưng|chó|mèo/.test(q[0])?'Thú cưng':q[0]==='đồng hồ thông minh'?'Điện tử':q[0]==='đồng hồ treo tường'?'Đồ nhà':/^(ghế ăn dặm|ghế ô tô cho bé)$/.test(q[0])?'Đồ mẹ bé':/^(kính (lúp|hiển vi)|đèn pin)$/.test(q[0])?'Dụng cụ':/^(túi ngủ|nón bơi)$/.test(q[0])?'Thể thao':q[0]==='túi rác'?'Đồ nhà':/^kính (thiên văn|thực tế ảo|cường lực)$/.test(q[0])?'Điện tử':q[0]==='bình sữa'?'Đồ mẹ bé':/yoga/.test(q[0])?'Thể thao':/^kem (dưỡng|chống|đánh|nền)|^bàn chải/.test(q[0])?'Mỹ phẩm':/bảo hiểm|đèn xe/.test(q[0])?'Đồ xe':nganh,cha:/^(bàn chải|bàn cờ|kem|bình (sữa|tưới|gas|xịt)|ốp|giá đỡ|sim|miếng|vòng cổ thú|thảm tập|túi (rác|ngủ|giữ|chống))/.test(q[0])?'':k};for(const t of q)TEN.push({t,k:q[0]})}}
 for(const x of TEN){x.b=bo(x.t);x.n=x.t.length}TEN.sort((a,b)=>b.n-a.n)
 /* loại hàng đầu tiên nhắc tới trong câu. Câu gõ có dấu thì phải trùng dấu, câu không dấu thì chỉ nhận tên dài. */
 function tim(cau){const s=' '+sach(cau)+' ',dau=/[^\x00-\x7f]/.test(s);let a=null;for(const x of TEN){const q=dau?x.t:x.b;if(!dau&&!x.t.includes(' ')&&x.t!==x.b)continue;const i=s.indexOf(' '+q+' ');if(i>=0&&!(x.t==='tất'&&s.startsWith(' tất cả',i))&&(!a||i<a.i||i===a.i&&x.n>a.n))a={i,n:q.length,k:x.k}}return a&&{...LOAI[a.k],i:a.i,chu:s.slice(a.i+1,a.i+1+a.n),sau:s.slice(a.i+a.n+1).trim(),truoc:s.slice(0,a.i).trim()}}
