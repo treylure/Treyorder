@@ -69,3 +69,4 @@ Tiền đã nhận: 0đ
 - 2027-01-01: Sửa hết lỗi giao diện Phân tích hàng đã soát. Sửa thêm dòng chữ đè nhau khi kệ còn trống.
 - 2027-01-01: Dạy thêm đồ nghề, vật tư của 50 nghề (vattu.js, tên tự soạn). Khách nói nghề thì agent lọc đúng đồ, chủ shop hỏi nên nhập gì thì agent kể món còn thiếu. Bộ 127 tên đồ nghề tự soạn để thử: nhận chắc và đúng từ 75% lên 87%.
 - 2027-01-01: Mắt nhìn ảnh từ 218 lên 321 loại, học 5.683 ảnh thật đã lọc. Ảnh chưa học: đúng ngay 71%, đúng trong 3 gợi ý đầu 87%. Trên cùng bộ ảnh, 218 loại cũ từ 70% lên 72%. Ảnh thời trang 89%, đồ vật 90%. 19 loại còn dưới 4 ảnh. Cho agent thao tác thử 5 ảnh để riêng: bày kệ, tư vấn, lên đơn, tìm bằng ảnh đều đúng. Chưa thử trên điện thoại thật.
+- 2027-01-01: Chủ dự án báo khách hỏi một món mà agent đưa cả bộ. Thử 42 câu hỏi một món: sai 24, sửa xong sai 0; 10 câu nhờ ghép bộ vẫn ra bộ. "Lấy cái này" khi đang có nhiều lựa chọn thì hỏi lại món nào, không bỏ hết vào giỏ. "Tìm nón" không còn bị hiểu là đặt hàng.

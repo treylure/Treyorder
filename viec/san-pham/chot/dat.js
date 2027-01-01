@@ -73,6 +73,8 @@ async function xu(t){t=doiLenh(t);const s=S(),x=GM.tron(t).trim();if(x==='xem do
  if(!nd&&CH.dem()&&/^(ok )?(dat|chot|gui) (luon|don)( di| nhe| nha)?$/.test(x)){nd={da:[],luon:1,mon:[],mo:[],ban:0,nhan:'',loi:[t],cho:''};await tiep();return true}if(x==='goi them mon'){noi_(ban?`Bạn gọi thêm món gì cho bàn ${ban}?`:'Bạn gọi thêm món gì?',['1 trà chanh ít ngọt','1 cacao nóng']);return true}
  /* "phối đồ đi cà phê", "bày phòng" là nhờ tư vấn, không phải gọi món */
  if(/(?<!\p{L})(phối (đồ|cho|một|1|giúp|bộ)|mặc gì|outfit|bày (giúp |lại )?(phòng|nhà))/iu.test(t.normalize('NFC'))){nd=null;return false}
+ /* "tìm nón", "cho mình xem váy" là muốn xem hàng, chưa phải đặt */
+ if(!nd&&/^(shop ơi |ad ơi )?(cho |giúp |mình |tôi |tui |em |muốn |cần |đang |bạn |anh |chị )*(tìm|kiếm|xem|coi)(?!\p{L})/iu.test(t.normalize('NFC').trim())&&!/(?<!\p{L})(đặt|mua luôn|lấy|thêm vào giỏ|bỏ vào giỏ)(?!\p{L})/iu.test(t.normalize('NFC')))return false
  if(window.QUAN?.goTen(t))return true;s.quan=null;QUAN.ve();let r=GM.doc(t,s.hang,nd?.cho);const y=r.y
  /* khách nói kiểu mà shop không có: để agent logic trả lời, không gọi thay */
  if(r.khac){nd=null;return false}
