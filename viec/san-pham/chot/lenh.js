@@ -16,7 +16,7 @@ function tuyChon(cau,s,hang){const c=cau.normalize('NFC'),cho_=s.search(/ cho (?
  return k===z?{viec:'size',mon:o,ds:tachSize(ten)}:{viec:'pl',mon:o,nhom:NHOM[m0[1]],ds:tachPl(ten)}}
 function doc(cau,hang,anh=0){const s=T(cau),m=mon(cau,hang),g=tien(s),pt=s.match(/(\d{1,2})\s*(?:%|phan tram)/),r={mon:m,chu:cau},v=(viec,x={})=>({...r,viec,...x})
  /* "bật voucher 20k cho đơn từ 200k", "tắt voucher" */
- if(co(s,'voucher|ma giam gia|phieu giam gia')){const[a,...b]=s.split(/ tu /),g=tien(a),t=tien(b.join(' '));return v('voucher',{tat:co(s,'tat|dung|ngung|bo|xoa|huy')&&!g?.v,giam:g?.v||0,tu:t?.v||0})}
+ if(co(s,'voucher|ma giam gia|phieu giam gia')){const[a,...b]=s.split(/ tu /),g=tien(a),t=tien(b.join(' '));return v('voucher',{tat:co(s,'tat|dung|ngung|bo|xoa|huy')&&!g?.v,giam:g?.v||0,tu:t?.v||0,cach:co(s,'khong can choi|khoi choi|moi khach|moi nguoi|tat ca khach|ai cung|lay luon|bam la')?'lay':co(s,'tro choi|choi game|choi xong|nguoi choi|khach choi|game')?'choi':''})}
  if(co(s,'(doi|dat|sua|thay) (lai )?ten')&&!co(s,'ten (shop|quan|tiem|cua hang|web|mien)')){const i=s.search(/ thanh | la /),t=i<0?cau:cau.normalize('NFC').slice(0,i);return{...v('tenmon',{gt:i<0?'':sauTu(cau,'ten')}),mon:mon(t,hang)}}
  {const c=cau.normalize('NFC'),i=c.search(/(^|\s)(thêm |sửa |ghi |đổi )?(lại )?mô tả(?=[\s:]|$)/i);if(i>=0&&!/viết/i.test(c.slice(0,i))){const k=c.indexOf(':');return{...v('mota',{gt:k>=0?c.slice(k+1).trim():''}),mon:mon(k>=0?c.slice(0,k):c,hang)}}}
  const tc=tuyChon(cau,s,hang);if(tc&&(tc.mon.length||!anh))return{...r,...tc}
