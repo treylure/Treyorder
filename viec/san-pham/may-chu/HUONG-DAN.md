@@ -117,13 +117,21 @@ https:// {
 Đơn quá 60 ngày chuyển sang `ten-shop.phieu.luutru`, giữ 3 năm. Món đã gỡ nằm ở `ten-shop.hangcu`, giữ 1 năm.
 Video chủ shop quay nằm ở `shop/tep/<shop>/`, mỗi video tối đa 25 MB, mỗi shop 10 video, nên chừa khoảng 300 MB đĩa cho mỗi shop. 
 
-### Duyệt video và bài bị báo
+### Duyệt món hàng, video và bài bị báo
 - Mở `chot.vn/duyet`, dán khoá nền tảng. Khoá tự sinh ở `shop/khoa-nen-tang.txt`, hoặc tự đặt bằng `KHOA_NEN_TANG` (từ 16 ký tự). Khoá này khác khoá của từng shop, đừng đưa cho ai.
 - Video quay thật luôn chờ duyệt rồi khách mới thấy. Bài viết, clip có từ đáng ngờ cũng chờ. Shop từng bị gỡ bài thì bài nào sau đó cũng chờ. Shop sửa bài thì phải duyệt lại.
 - Khách bấm Báo vi phạm dưới bài. Đủ 3 người từ 3 mạng khác nhau thì bài tự ẩn chờ xem lại. Bấm Giữ lại thì bài đó không tự ẩn nữa, nhưng báo cáo mới vẫn hiện.
 - Cần đặt đúng `SAU_CADDY=1` hoặc `SAU_DUONG_HAM=1`, không thì máy chủ tưởng mọi khách là một người và bài không tự ẩn.
 - Video chưa duyệt hay đã gỡ không mở được bằng đường dẫn thường. Ai vừa xem trước khi gỡ thì máy họ có thể còn giữ tối đa 1 giờ.
-- Chưa có tin nhắn báo khi có bài mới chờ, nên mỗi ngày cần mở trang duyệt xem. Ảnh và tên món hàng chưa qua bước duyệt này.
+- Shop tự mở trên web thì mọi món phải chờ duyệt, khách và agent chưa thấy. Bấm **Duyệt, lần sau khỏi chờ** khi đã tin shop đó. Shop do bạn tạo bằng lệnh và shop có từ trước thì không phải chờ.
+- Shop đổi giá thì khỏi duyệt. Đổi tên, ảnh, mô tả thì khách vẫn thấy bản cũ tới khi bản mới được duyệt (chỉ với shop chưa được tin, shop từng bị gỡ, hoặc món có từ đáng ngờ).
+- Khách báo vi phạm được cả món hàng, đủ 3 mạng khác nhau thì món tạm ẩn.
+- Mở sẵn trang duyệt trên máy tính, bấm **Báo cho tôi khi có mục mới**: cứ 45 giây trang tự hỏi lại, có mục mới thì báo lên màn hình và ghi số trên tên trang. Đóng trang thì không báo được, chưa có tin nhắn về điện thoại.
+- Máy chỉ bắt được từ đáng ngờ trong chữ. Ảnh phải do người xem.
+
+### Từ khoá gợi ý
+- Nút gợi ý dưới ô chat lấy từ hàng đang bán. Khách tìm nhiều từ nào (từ 3 lượt trong 14 ngày, mỗi mạng một lần một ngày) thì từ đó lên đầu.
+- Máy chủ chỉ đếm từ có sẵn trong danh sách, không lưu nguyên câu khách nhắn. Số đếm nằm ở `shop/tu-khoa.so`.
 
 Nhớ sao lưu cả thư mục `shop/`: hàng, ảnh, video và đơn đều nằm trong đó. Chỉ dùng `SAU_CADDY=1` khi thật sự đứng sau Caddy.
 Người bán chịu trách nhiệm về hàng mình bán. Trước khi mở cho người lạ tự mở shop, hãy hỏi cơ quan quản lý về thủ tục cho sàn thương mại điện tử.

@@ -5,7 +5,7 @@ const noi_=()=>me.vt||me.tinh?me:{...me,tinh:window.DON?.macDinh()?.tinh||''}
 const cat=x=>{me={...me,...x};try{localStorage.setItem(KV,JSON.stringify(me))}catch{}CH.veHet()}
 const toaDo=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4)]),no,{timeout:12000,maximumAge:3e5}):no())
 const SAN=window.SAN,hangCua=i=>HANG.filter(h=>h.id.startsWith(i+'__')),dsSan=SAN?SAN.shops.map(s=>({...s,hang:hangCua(s.id)})):null
-const ds=()=>{if(SAN)return dsSan;const l=window.WEB?.nap();return[...(l?.hang?.length&&!l.an?[{...l,id:'shop'}]:[]),...G.MAU]}
+const ds=()=>{if(SAN)return dsSan;const l=window.WEB?.nap();return[...(l?.hang?.length&&!l.an?[{...l,hang:l.hang.filter(DUYET.monDuoc),id:'shop'}]:[]),...G.MAU]}
 /* hàng mẫu trên trang chính chia về từng shop mẫu, để khách biết shop nào bán gì */
 const SHOP_=[{id:'tu-do',ten:'Shop mẫu Tủ Đồ',cau:'Quần áo và phụ kiện',loai:['Quần áo','Phụ kiện'],mau:'#8d452b'},{id:'goc-nha',ten:'Shop mẫu Góc Nhà',cau:'Đồ nhà, đèn và cây',loai:['Đồ nhà'],mau:'#2c5d3f'},{id:'ly-nuoc',ten:'Shop mẫu Ly Nước',cau:'Cà phê, trà và nước ép',loai:['Đồ uống'],mau:'#0b6b8a'},{id:'nha-be',ten:'Shop mẫu Nhà Bé',cau:'Đồ chơi và áo cho bé',loai:['Trẻ em'],mau:'#7a3b8f'}].map(q=>({...q,laMau:1}))
 const nhieu=()=>!window.MAYCHU&&S().tai==='san'

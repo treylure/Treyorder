@@ -184,5 +184,5 @@ const dungNganh=(h,ng)=>{const c=cua(h);return!c||ng.includes(c.nganh)||ng.inclu
 function soatShop(s){const o=[],ng=nganhCua((s.cau||'')+', '+(s.ten||'')),lac=ng.length?s.hang.filter(h=>!dungNganh(h,ng)):[]
  if(lac.length)o.push({k:'nganh',ids:lac.map(h=>h.id),t:`Shop ghi là bán ${ng.join(', ').toLowerCase()} nhưng kệ có ${lac.length} món ngành khác, như ${lac.slice(0,3).map(h=>h.ten).join(', ')}`})
  for(const h of s.hang){if(h.giacu&&h.giacu<=h.gia)o.push({k:'giacu',ids:[h.id],t:`${h.ten}: giá gạch ngang phải cao hơn giá bán`});const c=cua(h),an=c&&['Đồ uống','Đồ ăn'].includes(c.nganh);if(h.gia>0&&(h.gia<1000||h.gia>5e8||an&&h.gia>3e6))o.push({k:'gia',ids:[h.id],t:`${h.ten}: giá ${h.gia.toLocaleString('vi-VN')}đ có vẻ sai`})}return o}
-const GIU=new Set(['admin','www','api','app','mail','shop','chot','cdn','static','login','root','test','support','help','thong-tin','duyet'])
+const GIU=new Set(['admin','www','api','app','mail','shop','chot','cdn','static','login','root','test','support','help','thong-tin','duyet','tu'])
 window.LOGIC={LOAI,tim,cua,hop,hoi,thieu,dung,gop,soatGio,soatShop,nganhCua,dungNganh,GIU}}

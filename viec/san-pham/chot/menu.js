@@ -1,4 +1,4 @@
-/* Thanh menu: Trang chủ, Tủ đồ, Đơn hàng, Thông báo, Cài đặt. Điện thoại nằm dưới cùng, máy tính nằm trên đầu trang.
+/* Thanh menu: Trang chủ, Bốc đồ, Đơn hàng, Thông báo, Cài đặt. Điện thoại nằm dưới cùng, máy tính nằm trên đầu trang.
    Thông báo chỉ gom việc có thật: shop trả lời, đơn đổi trạng thái, shop theo dõi có hàng mới, việc chờ ở shop của mình. */
 {const{$,esc}=CH,S=()=>CH.S,KB='chot-bao-luc',MC=window.MAYCHU,SAN=window.SAN
 let luc=(()=>{try{const n=+localStorage.getItem(KB);if(n)return n;localStorage.setItem(KB,Date.now())}catch{}return Date.now()})(),dang=[]
@@ -15,7 +15,7 @@ function ds(){const o=[]
 const viecShop=()=>window.WEB?.coShop()?(window.QUAY?.viecMoi()||0)+KHACH.soViec()+S().hoi.length:0
 function dem(){const n=ds().filter(x=>x.moi).length,g=$('sotoi');g.textContent=n;g.hidden=!n;const nha=!!MC||S().tai==='san'&&!S().xemShop,b=$('nha_');nha?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if($('hopbao')?.open)ve()}
 function ve(){const l=ds(),n=viecShop(),d=KHACH.hop('hopbao','phai','Thông báo'),y=d.scrollTop;for(const x of l)if(x.moi&&!dang.includes(x.bam+x.t))dang.push(x.bam+x.t)
- d.innerHTML=`<div class="ngan">${KHACH.tua('Thông báo')}${n?`<button class="dongbao co" data-vaochu="nha"><b>Shop của bạn có ${n} việc chờ</b><span>Đơn mới, tin nhắn và câu hỏi của khách</span></button>`:''}${l.map(x=>`<button class="dongbao${dang.includes(x.bam+x.t)?' co':''}" ${x.bam}><b>${esc(x.ten)}</b><i>${khiNao(x.t)}</i><span>${esc(x.s)}</span></button>`).join('')||(n?'':'<p class="nho">Chưa có thông báo. Shop trả lời tin nhắn, đơn hàng đổi trạng thái hay shop bạn theo dõi có hàng mới, món bạn nhờ canh giảm giá thì hiện ở đây.</p>')}</div>`;d.scrollTop=y
+ d.innerHTML=`<div class="ngan">${KHACH.tua('Thông báo')}${n?`<button class="dongbao co" data-vaochu="nha"><b>Shop của bạn có ${n} việc chờ</b><span>Đơn mới, tin nhắn và câu hỏi của khách</span></button>`:''}${l.map(x=>`<button class="dongbao${dang.includes(x.bam+x.t)?' co':''}" ${x.bam}><b>${esc(x.ten)}</b><i>${khiNao(x.t)}</i><span>${esc(x.s)}</span></button>`).join('')||(n?'':'<p class="nho">Chưa có thông báo. Shop trả lời tin nhắn, đơn hàng đổi trạng thái hay shop bạn theo dõi có hàng mới, món bạn nhờ canh giảm giá thì hiện ở đây.</p>')}${window.CUATOI?.veCanh()||''}</div>`;d.scrollTop=y
  luc=Date.now();try{localStorage.setItem(KB,luc)}catch{}}
 function moBao(){dang=[];ve();$('hopbao').showModal();$('sotoi').hidden=!ds().some(x=>x.moi)}
 /* phần bán hàng trong Cài đặt: một shop, hai chỗ bán */
@@ -29,4 +29,4 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('button')
  if(b.id==='nha_'){if(S().tai!=='san'&&!MC||S().xemShop)return KHACH.moShop('');return scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  if(d.hienshop!==undefined){await WEB.hien(d.hienshop==='1');return KHACH.veToi()}
  if(d.moban||d.vaochu){try{await CANCHU()}catch{dong();return CH.noiLai('Chưa mở được. Bạn kiểm tra mạng rồi bấm lại nhé.',CH.GOI)}dong();if(d.moban)return WEB.moShop(d.moban);CHU.vao(d.vaochu)}})
-window.MENU={ds,dem,moBao,veBan}}
+window.MENU={ve,ds,dem,moBao,veBan}}

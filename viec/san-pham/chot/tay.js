@@ -21,8 +21,12 @@ function di(x,y,nhanh=1){const t=luc(),h=6,cu=g;let a=o_||{x:innerWidth/2,y:inne
 /* bấm: con trỏ lún xuống rồi bật lên, vòng sóng loé ra */
 function nhan(){if(it)return;mui.firstElementChild.animate([{transform:'none'},{transform:'scale(.68) rotate(-7deg)',offset:.35},{transform:'scale(1.12)',offset:.72},{transform:'none'}],{duration:340,easing:'ease-out'});for(const[e,tre]of[[$('song'),70],[$('song2'),150]])e.animate([{transform:'scale(.2)',opacity:.95},{transform:'scale(1.5)',opacity:0}],{duration:460,delay:tre,easing:'cubic-bezier(.2,.7,.3,1)'})}
 /* nhãn nảy ra mỗi khi agent đổi việc */
-const nay=e=>{if(!it)e.animate([{transform:'scale(.72)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.65},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'})}
-window.CONTRO={dau:()=>g&&luc()<g.ms?tai(g,luc())[0]:o_?.x??innerWidth/2,di,nhan,nay,it}
+const nay=e=>{if(!it)e.animate([{transform:'scale(.93)',opacity:.35},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.7,.3,1)'})}
+/* nhãn đổi bên thì trượt qua, không nhảy */
+const truot=(e,dx)=>{if(!it&&Math.abs(dx)>3)e.animate([{translate:`${dx}px 0`},{translate:'0 0'}],{duration:340,easing:'cubic-bezier(.3,.7,.2,1)'})}
+/* cuộn trang cùng nhịp với con trỏ: món tới nơi đúng lúc con trỏ tới. Khách tự cuộn thì nhường */
+const may_=()=>{let cuonSo=0;return function(k,dx,dy,ms){const w=k===window,x=w?scrollX:k.scrollLeft,y=w?scrollY:k.scrollTop,di_=(a,b)=>k.scrollTo({left:a,top:b,behavior:'instant'}),n=++cuonSo;if(it||ms<40)return di_(x+dx,y+dy);const e=w?document.documentElement:k,t0=performance.now(),cu=e.style.scrollSnapType,thoi=()=>{cuonSo++},nghe=['wheel','touchstart'];e.style.scrollSnapType='none';for(const g of nghe)addEventListener(g,thoi,{once:true,passive:true});const het=()=>{e.style.scrollSnapType=cu;for(const g of nghe)removeEventListener(g,thoi)},f=t=>{if(n!==cuonSo)return het();const s=Math.min(1,Math.max(0,(t-t0)/ms)),m=s*s*s*(10-15*s+6*s*s);di_(x+dx*m,y+dy*m);s<1?requestAnimationFrame(f):het()};requestAnimationFrame(f)}},cuon=may_(),cuon2=may_()
+window.CONTRO={cuon,cuon2,truot,/* chỗ con trỏ đang đứng lúc này */cho:()=>g&&luc()<g.ms?tai(g,luc()):[o_?.x??innerWidth/2,o_?.y??innerHeight*.7],dau:()=>g&&luc()<g.ms?tai(g,luc())[0]:o_?.x??innerWidth/2,di,nhan,nay,it}
 
 /* ---------- kệ hàng: món nào không đổi thì giữ nguyên thẻ và ảnh đang hiện ---------- */
 const khoa=e=>e.querySelector('[data-them]')?.dataset.them||e.querySelector('[data-xem]')?.dataset.xem
