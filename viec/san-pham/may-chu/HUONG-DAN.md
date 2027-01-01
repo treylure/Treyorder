@@ -169,3 +169,6 @@ Máy chủ tự làm cho từng shop: tên trang, câu mô tả, ảnh khi gửi
 3. Làm tương tự ở Bing Webmaster Tools nếu cần.
 
 Địa chỉ chính của shop là `ten-shop.chot.vn`. Tên miền riêng chỉ thành địa chỉ chính khi đã có người vào shop bằng tên miền đó. Shop chưa có món thì không cho lên Google.
+
+## Khoá nhân viên
+Chủ quán vào Tại quán, mục Quầy cho nhân viên, bấm Tạo khoá nhân viên. Nhân viên quét mã QR hoặc mở `ten-shop.chot.vn/quay` rồi gõ khoá. Khoá này chỉ làm được việc ở Quầy. Nhân viên nghỉ thì bấm Đổi khoá, khoá cũ hết dùng ngay.

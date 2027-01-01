@@ -55,6 +55,10 @@ export class SoPhieu{constructor(shop,tep){this.shop=shop;this.tep=tep;let co=''
   this.luu();return p}
  /* khách ở bàn bấm gọi nhân viên. Mỗi bàn một lời gọi, bấm nhiều lần cũng chỉ một */
  goiNv(x){const n=x?.ban|0;if(n<1||n>99)throw loi(400,'Bạn cho mình số bàn nhé');const g=this.d.cai.goi??={};if(!g[n]){g[n]=Date.now();this.luu()}return{ban:n,t:g[n]}}
+ /* phần nhân viên thấy: đơn tại quán còn đang làm và đơn xong trong 12 tiếng. Không có đơn giao, tên, số điện thoại, tin nhắn hay khoá nhận tiền */
+ xemNv(){const m=Date.now()-12*36e5;return{nv:1,cai:this.d.cai,phieu:Object.values(this.d.phieu).filter(p=>!p.dc&&(!p.xong||p.tu>m)),tro:[],tu:!!this.d.tien.cuoi}}
+ suaNv(id,x){const p=Object.hasOwn(this.d.phieu,id)?this.d.phieu[id]:null;if(!p||p.dc)throw loi(403,'Nhân viên chỉ sửa được đơn tại quán');return this.sua(id,x,true)}
+ xongGoi(n){if(this.d.cai.goi){delete this.d.cai.goi[n|0];this.luu()}return this.d.cai}
  cai(x){if(x.xong_goi&&this.d.cai.goi){delete this.d.cai.goi[x.xong_goi|0];this.luu()}for(const k of['nh','rieng','ban'])if(k in x)this.d.cai[k]=x[k];if(this.d.cai.nh&&!GM.nhOk(this.d.cai.nh))delete this.d.cai.nh;this.luu();return this.d.cai}
  tienLa(id){this.d.tien.la=this.d.tien.la.filter(x=>x.id!==id);this.luu();return{}}
  /* Ngân hàng báo có tiền (dạng tin của SePay). Mỗi giao dịch chỉ tính một lần. Đủ tiền mới coi là đã trả. */
