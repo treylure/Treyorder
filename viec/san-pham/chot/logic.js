@@ -179,6 +179,7 @@ Mỹ phẩm|nước tẩy trang,tẩy trang|
 Mỹ phẩm|mặt nạ,mặt nạ giấy|
 Mỹ phẩm|dầu xả,dầu dưỡng tóc|
 Mỹ phẩm|sữa tắm|
+Mỹ phẩm|kem trộn|
 Mỹ phẩm|lăn khử mùi|
 Mỹ phẩm|mascara,kẻ mắt,chì kẻ mày|
 Mỹ phẩm|phấn phủ,phấn nước,cushion|
@@ -529,10 +530,10 @@ In ấn, bao bì|túi niêm phong|
 Dịch vụ|trang điểm dự tiệc,trang điểm tại nhà|`
 const bo=s=>String(s).normalize('NFC').split('').map(c=>c.normalize('NFD')[0].toLowerCase().replace('đ','d')).join(''),sach=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()
 const LOAI={},TEN=[]
-for(const d of BANG.split('\n')){const[nganh,cha,con]=d.split('|'),c=cha.split(','),k=c[0];LOAI[k]={ten:k,nganh,cha:''};for(const t of c)TEN.push({t,k});for(const z of con?con.split(';'):[]){const q=z.split(',');LOAI[q[0]]={ten:q[0],nganh:/thú cưng|chó|mèo/.test(q[0])?'Thú cưng':q[0]==='đồng hồ thông minh'?'Điện tử':q[0]==='đồng hồ treo tường'?'Đồ nhà':q[0]==='bình sữa'?'Đồ mẹ bé':/yoga/.test(q[0])?'Thể thao':/^kem (dưỡng|chống|đánh|nền)|^bàn chải/.test(q[0])?'Mỹ phẩm':/bảo hiểm|đèn xe/.test(q[0])?'Đồ xe':nganh,cha:/^(bàn chải|bàn cờ|kem|bình (sữa|tưới|gas|xịt)|ốp|giá đỡ|sim|miếng|vòng cổ thú|thảm tập|túi (rác|ngủ|giữ|chống))/.test(q[0])?'':k};for(const t of q)TEN.push({t,k:q[0]})}}
+for(const d of BANG.split('\n')){const[nganh,cha,con]=d.split('|'),c=cha.split(','),k=c[0];LOAI[k]={ten:k,nganh,cha:''};for(const t of c)TEN.push({t,k});for(const z of con?con.split(';'):[]){const q=z.split(',');LOAI[q[0]]={ten:q[0],nganh:/thú cưng|chó|mèo/.test(q[0])?'Thú cưng':q[0]==='đồng hồ thông minh'?'Điện tử':q[0]==='đồng hồ treo tường'?'Đồ nhà':/^(ghế ăn dặm|ghế ô tô cho bé)$/.test(q[0])?'Đồ mẹ bé':/^(kính (lúp|hiển vi)|đèn pin)$/.test(q[0])?'Dụng cụ':/^(túi ngủ|nón bơi)$/.test(q[0])?'Thể thao':q[0]==='túi rác'?'Đồ nhà':/^kính (thiên văn|thực tế ảo|cường lực)$/.test(q[0])?'Điện tử':q[0]==='bình sữa'?'Đồ mẹ bé':/yoga/.test(q[0])?'Thể thao':/^kem (dưỡng|chống|đánh|nền)|^bàn chải/.test(q[0])?'Mỹ phẩm':/bảo hiểm|đèn xe/.test(q[0])?'Đồ xe':nganh,cha:/^(bàn chải|bàn cờ|kem|bình (sữa|tưới|gas|xịt)|ốp|giá đỡ|sim|miếng|vòng cổ thú|thảm tập|túi (rác|ngủ|giữ|chống))/.test(q[0])?'':k};for(const t of q)TEN.push({t,k:q[0]})}}
 for(const x of TEN){x.b=bo(x.t);x.n=x.t.length}TEN.sort((a,b)=>b.n-a.n)
 /* loại hàng đầu tiên nhắc tới trong câu. Câu gõ có dấu thì phải trùng dấu, câu không dấu thì chỉ nhận tên dài. */
-function tim(cau){const s=' '+sach(cau)+' ',dau=/[^\x00-\x7f]/.test(s);let a=null;for(const x of TEN){const q=dau?x.t:x.b;if(!dau&&!x.t.includes(' ')&&x.t!==x.b)continue;const i=s.indexOf(' '+q+' ');if(i>=0&&!(x.t==='tất'&&s.startsWith(' tất cả',i))&&(!a||i<a.i||i===a.i&&x.n>a.n))a={i,n:q.length,k:x.k}}return a&&{...LOAI[a.k],i:a.i,sau:s.slice(a.i+a.n+1).trim(),truoc:s.slice(0,a.i).trim()}}
+function tim(cau){const s=' '+sach(cau)+' ',dau=/[^\x00-\x7f]/.test(s);let a=null;for(const x of TEN){const q=dau?x.t:x.b;if(!dau&&!x.t.includes(' ')&&x.t!==x.b)continue;const i=s.indexOf(' '+q+' ');if(i>=0&&!(x.t==='tất'&&s.startsWith(' tất cả',i))&&(!a||i<a.i||i===a.i&&x.n>a.n))a={i,n:q.length,k:x.k}}return a&&{...LOAI[a.k],i:a.i,chu:s.slice(a.i+1,a.i+1+a.n),sau:s.slice(a.i+a.n+1).trim(),truoc:s.slice(0,a.i).trim()}}
 const nho=new Map;function cua(h){const k=h.id+'|'+h.ten+'|'+(h.goi||[]);if(!nho.has(k)){let r=tim(h.ten);if(h.loai==='Trẻ em'&&r?.ten==='áo thun')r=LOAI['áo bé'];r??=(h.goi||[]).map(tim).find(Boolean)??null;nho.set(k,r)}return nho.get(k)}
 /* món h có đúng loại khách hỏi không. Món không rõ loại thì tìm tên loại trong mô tả của món. */
 const TENCUA=k=>TEN.filter(x=>x.k===k).map(x=>x.t)
@@ -559,4 +560,4 @@ function soatShop(s){const o=[],ng=nganhCua((s.cau||'')+', '+(s.ten||'')),lac=ng
  if(window.NGHE)for(const h of s.hang){const l=window.NGHE.nhanh(h).luat;if(l)o.push({k:l.muc==='cam'?'cam':'giay',ids:[h.id],t:`${h.ten}: ${l.t}`})}
  for(const h of s.hang){if(h.giacu&&h.giacu<=h.gia)o.push({k:'giacu',ids:[h.id],t:`${h.ten}: giá gạch ngang phải cao hơn giá bán`});const c=cua(h),an=c&&['Đồ uống','Đồ ăn'].includes(c.nganh);if(h.gia>0&&(h.gia<1000||h.gia>5e8||an&&h.gia>3e6))o.push({k:'gia',ids:[h.id],t:`${h.ten}: giá ${h.gia.toLocaleString('vi-VN')}đ có vẻ sai`})}return o}
 const GIU=new Set(['admin','www','api','app','mail','shop','chot','cdn','static','login','root','test','support','help','thong-tin','duyet','tu'])
-window.LOGIC={LOAI,tim,cua,hop,hoi,thieu,dung,gop,soatGio,soatShop,nganhCua,dungNganh,GIU}}
+window.LOGIC={TENHANG:TEN.map(x=>[x.t,LOAI[x.k].nganh]),LOAI,tim,cua,hop,hoi,thieu,dung,gop,soatGio,soatShop,nganhCua,dungNganh,GIU}}

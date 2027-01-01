@@ -35,3 +35,4 @@ MIT license
 BSD-style license
 =======================================================================================
 - [PyTorch](https://github.com/pytorch/pytorch)
+loai.json: số đại diện cho từng loại hàng, tính từ tên loại. 29 loại được chỉnh thêm bằng trung bình của khoảng 170 ảnh giấy phép tự do trên Wikimedia Commons. Không chứa ảnh nào.
