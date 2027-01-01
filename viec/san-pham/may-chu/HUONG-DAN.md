@@ -126,7 +126,13 @@ Video chủ shop quay nằm ở `shop/tep/<shop>/`, mỗi video tối đa 25 MB,
 - Shop tự mở trên web thì mọi món phải chờ duyệt, khách và agent chưa thấy. Bấm **Duyệt, lần sau khỏi chờ** khi đã tin shop đó. Shop do bạn tạo bằng lệnh và shop có từ trước thì không phải chờ.
 - Shop đổi giá thì khỏi duyệt. Đổi tên, ảnh, mô tả thì khách vẫn thấy bản cũ tới khi bản mới được duyệt (chỉ với shop chưa được tin, shop từng bị gỡ, hoặc món có từ đáng ngờ).
 - Khách báo vi phạm được cả món hàng, đủ 3 mạng khác nhau thì món tạm ẩn.
-- Mở sẵn trang duyệt trên máy tính, bấm **Báo cho tôi khi có mục mới**: cứ 45 giây trang tự hỏi lại, có mục mới thì báo lên màn hình và ghi số trên tên trang. Đóng trang thì không báo được, chưa có tin nhắn về điện thoại.
+- **Báo về điện thoại:** mở `chot.vn/duyet` trên điện thoại, dán khoá, bấm **Bật báo trên máy này**, rồi **Gửi thử**. Đóng trang vẫn báo. Cần có https.
+  - Android: mở bằng Chrome.
+  - iPhone: cần iOS 16.4 trở lên. Mở bằng Safari, bấm Chia sẻ, chọn Thêm vào Màn hình chính, mở từ biểu tượng đó rồi mới bật được.
+  - Mục mới gom 15 giây báo một tin, hai tin cách nhau ít nhất 5 phút. Shop sửa món đang chờ thì không báo lại.
+  - Tối đa 10 máy. Mất điện thoại thì đổi khoá nền tảng (xoá `shop/khoa-nen-tang.txt` hoặc đổi `KHOA_NEN_TANG`) rồi chạy lại máy chủ, mọi máy cũ thôi nhận báo.
+  - Tin đi qua máy chủ đẩy của Google hoặc Apple nhưng đã mã hoá, chỉ máy nhận đọc được. Danh sách máy và khoá ký nằm ở `shop/bao-may.so`, đừng chia sẻ tệp này.
+  - Máy chủ cần ra mạng được tới `fcm.googleapis.com` (Android) và `web.push.apple.com` (iPhone).
 - Máy chỉ bắt được từ đáng ngờ trong chữ. Ảnh phải do người xem.
 
 ### Từ khoá gợi ý

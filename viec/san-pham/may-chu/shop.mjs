@@ -12,7 +12,7 @@ export function giuDong(f,ngay,them){let cu=[];try{cu=fs.readFileSync(f,'utf8').
 const phimOk=x=>/^tep\/[a-f0-9]{16}\.(?:mp4|webm)$/.test(x||'')?x:''
 const anhOk=x=>/^(?:tep\/[a-f0-9]{16}\.(?:jpg|png|webp)|anh\/[a-z0-9-]+\.jpg)$/.test(x||'')?x:''
 export class KhoShop{constructor(T,thu,goc=''){Object.assign(this,{T,thu,goc})}
- ghi(s){const{don,hoi,ton,duyet,ban,...r}=s,f=`${this.thu}/${s.id}.json`;fs.writeFileSync(f+'.moi',JSON.stringify(r),{mode:0o600});fs.renameSync(f+'.moi',f)}
+ ghi(s){const{don,hoi,ton,duyet,ban,...r}=s,f=`${this.thu}/${s.id}.json`;fs.writeFileSync(f+'.moi',JSON.stringify(r),{mode:0o600});fs.renameSync(f+'.moi',f);try{this.sauGhi?.()}catch(e){console.error('Chưa xem được mục chờ duyệt:',e.message)}}
  theoMien(host){const h=mienSach(host);if(!h)return;if(this.goc&&h.endsWith('.'+this.goc))return this.T.shop.get(h.slice(0,-this.goc.length-1));if(h===this.goc)return;return[...this.T.shop.values()].find(s=>s.ten_mien===h)}
  mo(x){const id=chu(x.id,30).toLowerCase(),ten=chu(x.ten,30);if(!idOk(id))throw loi(400,'Tên miền phụ gồm 3 đến 30 chữ thường không dấu, số, gạch nối');if(ten.length<2)throw loi(400,'Thiếu tên shop');if(this.T.shop.has(id)||fs.existsSync(`${this.thu}/${id}.json`))throw loi(409,'Tên miền phụ này đã có shop dùng')
   const s={id,ten,khoa:randomBytes(18).toString('base64url'),phi:30000,mien:500000,luat:'Giao 2 đến 4 ngày. Phí giao 30.000đ, đơn từ 500.000đ được miễn phí giao. Đổi trong 7 ngày nếu còn nguyên.',hang:[],mo_luc:Date.now()};this.T.themShop(s);this.ghi(s);return s}
