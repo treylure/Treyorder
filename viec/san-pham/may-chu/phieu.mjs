@@ -7,7 +7,7 @@ export class SoPhieu{constructor(shop,tep){this.shop=shop;this.tep=tep;let co=''
  /* người theo dõi: chỉ giữ mã ngẫu nhiên của máy khách để đếm, không giữ tên hay số điện thoại */
  theo(x){const T=this.d.theo,ma=String(x.ma||'');if(!/^[a-f0-9]{24}$/.test(ma))throw loi(400,'Mã chưa đúng');if(!x.co)delete T[ma];else if(!T[ma]){if(Object.keys(T).length>=100000)throw loi(429,'Đã đủ người theo dõi');T[ma]=Date.now()}else return{};this.luu();return{}}
  /* voucher từ trò chơi: ai chơi xong cũng nhận như nhau, không bốc thăm. Mỗi mã dùng một lần, giữ đúng mức lúc phát */
- choi(ip=''){const v=this.shop.vc,V=this.d.vc,n=ngayVn();if(!v)throw loi(409,'Shop này không phát voucher');for(const[k,x]of Object.entries(V))if(x.het<Date.now()-864e5)delete V[k]
+ choi(ip=''){const v=this.shop.vc,V=this.d.vc,n=ngayVn();if(!v)throw loi(409,'Shop này không phát voucher');if(!LUAT.conVc(v))throw loi(409,v.cach==='lay'?'Shop đã hết đợt tặng voucher':'Trò chơi của shop đã kết thúc');for(const[k,x]of Object.entries(V))if(x.het<Date.now()-864e5)delete V[k]
   if(this.vcNgay!==n){this.vcNgay=n;this.vcIp=new Map}if((this.vcIp.get(ip)||0)>=10)throw loi(429,'Hôm nay mạng này đã nhận nhiều voucher, mai bạn quay lại nhé');if(Object.values(V).filter(x=>ngayVn(x.t)===n).length>=v.sl)throw loi(409,'Hôm nay shop đã phát hết voucher, mai bạn quay lại nhé')
   const ma='v'+randomBytes(10).toString('hex'),t=Date.now();V[ma]={giam:v.giam,tu:v.tu,t,het:t+7*864e5};this.vcIp.set(ip,(this.vcIp.get(ip)||0)+1);this.luu();return{ma,...V[ma]}}
  /* số tiền giảm lấy từ mã đã phát, không lấy từ máy khách. Đơn bị huỷ thì mã dùng lại được */
