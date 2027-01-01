@@ -7,7 +7,7 @@ const toaDo=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation
 const SAN=window.SAN,hangCua=i=>HANG.filter(h=>h.id.startsWith(i+'__')),dsSan=SAN?SAN.shops.map(s=>({...s,hang:hangCua(s.id)})):null
 const ds=()=>{if(SAN)return dsSan;const l=window.WEB?.nap();return[...(l?.hang?.length&&!l.an?[{...l,hang:l.hang.filter(DUYET.monDuoc),id:'shop'}]:[]),...G.MAU]}
 /* hàng mẫu trên trang chính chia về từng shop mẫu, để khách biết shop nào bán gì */
-const SHOP_=[{id:'tu-do',ten:'Shop mẫu Tủ Đồ',cau:'Quần áo và phụ kiện',loai:['Quần áo','Phụ kiện'],mau:'#8d452b'},{id:'goc-nha',ten:'Shop mẫu Góc Nhà',cau:'Đồ nhà, đèn và cây',loai:['Đồ nhà'],mau:'#2c5d3f'},{id:'ly-nuoc',ten:'Shop mẫu Ly Nước',cau:'Cà phê, trà và nước ép',loai:['Đồ uống'],mau:'#0b6b8a'},{id:'nha-be',ten:'Shop mẫu Nhà Bé',cau:'Đồ chơi và áo cho bé',loai:['Trẻ em'],mau:'#7a3b8f'}].map(q=>({...q,laMau:1}))
+const SHOP_=[{id:'tu-do',ten:'Shop mẫu Tủ Đồ',cau:'Quần áo và phụ kiện',loai:['Quần áo','Phụ kiện'],mau:'#8d452b',vc:{giam:20000,tu:200000,sl:20}},{id:'goc-nha',ten:'Shop mẫu Góc Nhà',cau:'Đồ nhà, đèn và cây',loai:['Đồ nhà'],mau:'#2c5d3f',vc:{giam:25000,tu:250000,sl:20}},{id:'ly-nuoc',ten:'Shop mẫu Ly Nước',cau:'Cà phê, trà và nước ép',loai:['Đồ uống'],mau:'#0b6b8a',vc:{giam:10000,tu:60000,sl:20}},{id:'nha-be',ten:'Shop mẫu Nhà Bé',cau:'Đồ chơi và áo cho bé',loai:['Trẻ em'],mau:'#7a3b8f',vc:{giam:15000,tu:150000,sl:20}}].map(q=>({...q,laMau:1}))
 const nhieu=()=>!window.MAYCHU&&S().tai==='san'
 /* trả về hàm: món này của shop nào. Chỉ đọc kho một lần cho cả kệ */
 const chuMon=()=>{if(!nhieu())return()=>null;if(SAN){const m=new Map(dsSan.map(s=>[s.id,s]));return h=>m.get(h.id.split('__')[0])||null}const l=window.WEB?.nap(),co=new Set((l?.hang||[]).map(h=>h.id)),toi=l&&{id:'shop',ten:l.ten,cau:l.cau,logo:l.logo,mau:l.mau};return h=>co.has(h.id)?toi:SHOP_.find(q=>q.loai.includes(h.loai))||null}
@@ -21,7 +21,7 @@ const luatQ=q=>q&&(SAN||q.id==='shop'&&q.phi!=null)?{phi:q.phi||0,mien:q.mien??1
 const maShop=h=>{if(window.MAYCHU)return MAYCHU.id;const t=String(S().tai);return t.startsWith('q:')?t.slice(2):t==='shop'?'shop':h?chuMon()(h)?.id||'mau':''},tenShop=i=>[...SHOP_,...G.MAU].find(q=>q.id===i)?.ten||'Shop mẫu'
 /* mọi shop đang có trên trang, để mở lại shop đã theo dõi */
 const shopMa=i=>i==='shop'?(l=>l&&{...l,id:'shop'})(window.WEB?.nap()):SAN?dsSan.find(q=>q.id===i):[...SHOP_,...G.MAU].find(q=>q.id===i),cacShop=()=>SAN?dsSan:[...ds(),...SHOP_]
-const nhom=ds=>(nhieu()?chia(ds):[{q:null,ds}]).map(n=>{const t=n.ds.reduce((a,m)=>a+m.gia*m.sl,0);return{...n,t,phi:phiQ(n.q,t),mien:luatQ(n.q).mien}})
+const nhom=ds=>(nhieu()?chia(ds):[{q:null,ds}]).map(n=>{const t=n.ds.reduce((a,m)=>a+m.gia*m.sl,0);const sh=window.MAYCHU?MAYCHU.id:cuaDon(n.q).sh;return{...n,t,sh,phi:phiQ(n.q,t),mien:luatQ(n.q).mien,giam:0,vc:'',...window.CHOI?.hop(sh,t)}})
 const phiMon=ids=>nhom(ids.map(i=>CH.M(i)).filter(Boolean).map(h=>({h,id:h.id,gia:h.gia,sl:1}))).reduce((a,n)=>a+n.phi,0)
 /* tên và mã shop ghi vào đơn, để đơn về đúng shop */
 const cuaDon=q=>{if(window.MAYCHU)return{};const s=S(),t=String(s.tai);return q?{sh:q.id,shop:q.ten}:t==='san'?{sh:'mau',shop:'Hàng mẫu trên Chốt'}:{sh:t.startsWith('q:')?t.slice(2):'shop',shop:s.ten}}

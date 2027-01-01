@@ -1,4 +1,4 @@
-/* Thanh menu: Trang chủ, Bốc đồ, Đơn hàng, Thông báo, Cài đặt. Điện thoại nằm dưới cùng, máy tính nằm trên đầu trang.
+/* Thanh menu: Trang chủ, Lướt xem, Trò chơi, Đơn hàng, Cài đặt. Điện thoại nằm dưới cùng, máy tính nằm trên đầu trang. Thông báo là cái chuông cạnh giỏ.
    Thông báo chỉ gom việc có thật: shop trả lời, đơn đổi trạng thái, shop theo dõi có hàng mới, việc chờ ở shop của mình. */
 {const{$,esc}=CH,S=()=>CH.S,KB='chot-bao-luc',MC=window.MAYCHU,SAN=window.SAN
 let luc=(()=>{try{const n=+localStorage.getItem(KB);if(n)return n;localStorage.setItem(KB,Date.now())}catch{}return Date.now()})(),dang=[]
@@ -25,7 +25,7 @@ function veBan(){if(MC)return'';if(SAN)return`<section class="banhang"><h3>Bán 
  const n=(l.hang||[]).length,m=l.ten_mien;return`<section class="banhang"><div class="tua"><h3>${esc(l.ten)}</h3><button data-vaochu="nha">Vào shop</button></div>${hang('Bán online trên Chốt',l.an?'Đang tắt. Khách trên Chốt không thấy shop.':n?`Đang bày ${n} món.`:'Shop chưa có món nào.',`<button class="phu" data-hienshop="${l.an?1:0}">${l.an?'Bật bán online':'Tắt bán online'}</button>`)}${hang('Bán tại quán',m?`Địa chỉ: ${esc(m)}`:l.wq?`Tên miền phụ: ${esc(l.sub)}`:'Chưa mở. Chốt cấp sẵn web, bạn chỉ đặt tên miền phụ.',`<button class="phu" data-vaochu="quan">${m||l.wq?'Vào web tại quán':'Mở web tại quán'}</button>`)}</section>${DUYET.muc()}`}
 const dong=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())
 document.addEventListener('click',async e=>{const b=e.target.closest?.('button');if(!b)return;const d=b.dataset
- if(b.id==='tb_')return moBao()
+ if(b.id==='tb_')return moBao();if(b.id==='luot_')return LUOT.mo()
  if(b.id==='nha_'){if(S().tai!=='san'&&!MC||S().xemShop)return KHACH.moShop('');return scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  if(d.hienshop!==undefined){await WEB.hien(d.hienshop==='1');return KHACH.veToi()}
  if(d.moban||d.vaochu){try{await CANCHU()}catch{dong();return CH.noiLai('Chưa mở được. Bạn kiểm tra mạng rồi bấm lại nhé.',CH.GOI)}dong();if(d.moban)return WEB.moShop(d.moban);CHU.vao(d.vaochu)}})

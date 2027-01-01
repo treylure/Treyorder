@@ -1,11 +1,18 @@
 /* Sổ phiếu của từng quán, cất trong một tệp. Giá luôn lấy từ hàng của quán, không tin giá máy khách gửi. */
 import fs from'node:fs';import{randomBytes}from'node:crypto';import{NGANH,GM,LUAT}from'./nao.mjs';import{giuDong}from'./shop.mjs'
-const chu=(x,n)=>String(x??'').replace(/\s+/g,' ').trim().slice(0,n),loi=(ma,t)=>Object.assign(Error(t),{ma}),tong=p=>p.mon.reduce((a,m)=>a+m.gia*m.sl,0)+(p.phi||0)
+const chu=(x,n)=>String(x??'').replace(/\s+/g,' ').trim().slice(0,n),loi=(ma,t)=>Object.assign(Error(t),{ma}),tong=p=>p.mon.reduce((a,m)=>a+m.gia*m.sl,0)+(p.phi||0)-(p.giam||0),ngayVn=(t=Date.now())=>new Date(t+7*36e5).toISOString().slice(0,10)
 /* khách đã nhận hàng: đơn giao qua bước giao, đơn tại quán làm xong. Đơn trả lại thì không tính */
 const daXong=p=>!p.huy&&p.th?.tt!=='dong_y'&&(!!p.xong||p.k!=='rieng'&&NGANH.giai(NGANH.MAU[p.k]||NGANH.MAU.giao,p)==='da')
-export class SoPhieu{constructor(shop,tep){this.shop=shop;this.tep=tep;let co='';try{co=fs.readFileSync(tep,'utf8')}catch{}this.d=co?JSON.parse(co):{phieu:{},cai:{}};this.d.tien??={khoa:randomBytes(24).toString('hex'),gd:{},la:[],cuoi:0};this.d.tro??={};this.d.dg??=[];this.d.daBan??={};this.d.theo??={}}
+export class SoPhieu{constructor(shop,tep){this.shop=shop;this.tep=tep;let co='';try{co=fs.readFileSync(tep,'utf8')}catch{}this.d=co?JSON.parse(co):{phieu:{},cai:{}};this.d.tien??={khoa:randomBytes(24).toString('hex'),gd:{},la:[],cuoi:0};this.d.tro??={};this.d.dg??=[];this.d.daBan??={};this.d.theo??={};this.d.vc??={}}
  /* người theo dõi: chỉ giữ mã ngẫu nhiên của máy khách để đếm, không giữ tên hay số điện thoại */
  theo(x){const T=this.d.theo,ma=String(x.ma||'');if(!/^[a-f0-9]{24}$/.test(ma))throw loi(400,'Mã chưa đúng');if(!x.co)delete T[ma];else if(!T[ma]){if(Object.keys(T).length>=100000)throw loi(429,'Đã đủ người theo dõi');T[ma]=Date.now()}else return{};this.luu();return{}}
+ /* voucher từ trò chơi: ai chơi xong cũng nhận như nhau, không bốc thăm. Mỗi mã dùng một lần, giữ đúng mức lúc phát */
+ choi(ip=''){const v=this.shop.vc,V=this.d.vc,n=ngayVn();if(!v)throw loi(409,'Shop này không phát voucher');for(const[k,x]of Object.entries(V))if(x.het<Date.now()-864e5)delete V[k]
+  if(this.vcNgay!==n){this.vcNgay=n;this.vcIp=new Map}if((this.vcIp.get(ip)||0)>=10)throw loi(429,'Hôm nay mạng này đã nhận nhiều voucher, mai bạn quay lại nhé');if(Object.values(V).filter(x=>ngayVn(x.t)===n).length>=v.sl)throw loi(409,'Hôm nay shop đã phát hết voucher, mai bạn quay lại nhé')
+  const ma='v'+randomBytes(10).toString('hex'),t=Date.now();V[ma]={giam:v.giam,tu:v.tu,t,het:t+7*864e5};this.vcIp.set(ip,(this.vcIp.get(ip)||0)+1);this.luu();return{ma,...V[ma]}}
+ /* số tiền giảm lấy từ mã đã phát, không lấy từ máy khách. Đơn bị huỷ thì mã dùng lại được */
+ giam(ma,tm,sdt){const v=typeof ma==='string'&&Object.hasOwn(this.d.vc,ma)?this.d.vc[ma]:null,ds=Object.values(this.d.phieu).filter(p=>p.vc&&!p.huy);if(!v||v.het<Date.now())throw loi(409,'Voucher đã hết hạn');if(ds.some(p=>p.vc===ma))throw loi(409,'Voucher này đã dùng rồi');if(tm<v.tu)throw loi(409,'Đơn chưa đủ tiền để dùng voucher')
+  const so=x=>String(x||'').replace(/\D/g,'');if(so(sdt)&&ds.some(p=>so(p.sdt)===so(sdt)&&ngayVn(p.t)===ngayVn()))throw loi(409,'Số điện thoại này hôm nay đã dùng một voucher của shop');return v.giam}
  luu(){this.nhoTk=null;/* đơn cũ bị dọn thì lượt mua vẫn phải còn */for(const p of Object.values(this.d.phieu))if(p.t<=Date.now()-60*864e5&&daXong(p))for(const m of p.mon)this.d.daBan[m.id]=(this.d.daBan[m.id]||0)+m.sl
   /* luật bắt giữ đơn: đơn cũ rời sổ đang dùng nhưng còn trong tệp .luutru đủ 3 năm */const giuT=new Set(Object.values(this.d.phieu).filter(p=>p.t>Date.now()-60*864e5).sort((a,b)=>b.t-a.t).slice(0,20000).map(p=>p.id)),roi=Object.values(this.d.phieu).filter(p=>!giuT.has(p.id));if(roi.length){const f=this.tep+'.luutru';fs.writeFileSync(f+'.moi',giuDong(f,3*365+1,roi),{mode:0o600});fs.renameSync(f+'.moi',f)}
   const l=Object.values(this.d.phieu).filter(p=>p.t>Date.now()-60*864e5).sort((a,b)=>b.t-a.t).slice(0,20000);this.d.phieu=Object.fromEntries(l.map(p=>[p.id,p]));fs.writeFileSync(this.tep+'.moi',JSON.stringify(this.d),{mode:0o600});fs.renameSync(this.tep+'.moi',this.tep)}
@@ -15,6 +22,7 @@ export class SoPhieu{constructor(shop,tep){this.shop=shop;this.tep=tep;let co=''
   if(!chuShop&&Object.values(this.d.phieu).filter(p=>p.b<0&&!p.xong).length>=200)throw loi(429,'Quán đang có quá nhiều đơn chờ')
   const t=Date.now(),tm=mon.reduce((a,m)=>a+m.gia*m.sl,0),giao=!!x.dc&&!chuShop,p={id:randomBytes(12).toString('hex'),khach:chu(x.khach,20),k:x.k==='rieng'||NGANH.MAU[x.k]?x.k:'giao',ban:Math.min(99,Math.max(0,x.ban|0)),b:-1,mon,loi:chu(x.loi,300),ghi:chu(x.ghi,120),phi:giao&&tm<(this.shop.mien??Infinity)?this.shop.phi||0:0,t,tu:t}
   if(giao){Object.assign(p,{ten:chu(x.ten,60),sdt:chu(x.sdt,15),dc:chu(x.dc,300),tr:x.tr==='ck'?'ck':'cod',vet:[{t,s:'Đã đặt hàng'}]});if(!/^0[\d .]{8,13}$/.test(p.sdt)||!p.ten)throw loi(400,'Thiếu tên hoặc số điện thoại chưa đúng')}
+  if(x.vc&&!chuShop)Object.assign(p,{giam:this.giam(x.vc,tm,p.sdt),vc:x.vc})
   if(chuShop)Object.assign(p,{cs:1,b:Math.max(-1,x.b|0),so:x.so|0,tt:chu(x.tt,30),tien:x.tien?1:0});this.d.phieu[p.id]=p;this.luu();return p}
  /* trò chuyện giữa khách và chủ shop. Mã cuộc trò chuyện là khoá của khách, ai gửi thì máy chủ tự ghi. */
  chat(x,chuShop){const T=this.d.tro;let c=x.id&&Object.hasOwn(T,x.id)?T[x.id]:null;const s=chu(x.s,500);if(x.id&&!c)throw loi(404,'Không có cuộc trò chuyện này');if(x.doc&&c){c[chuShop?'dq':'dk']=Date.now();this.luu();return c}

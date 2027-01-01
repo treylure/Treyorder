@@ -52,6 +52,8 @@ let duyet=null
 window.KENH={guiTep,bao:baoBai,xemPhim:'',get duyet(){return duyet},theo,get nguoiTheo(){return nguoiTheo},cuaToi:donToi,dsShop:()=>KENH.ds().filter(donToi),goi,get tien(){return tien},get tu(){return tu},san,ds,lay:i=>phieu[i],get cai(){return cai},get noi(){return noi},khoa,khi:f=>nghe.push(f),
  /* tài khoản nhận tiền của đúng shop trong đơn */
  nhCua:p=>SAN?caiS[p?.sh]?.cai?.nh:cai.nh,tuCua:p=>SAN?!!caiS[p?.sh]?.tu:tu,DG,tros,nhan,daDoc,troCua:sh=>tros().find(c=>c.id===maTro()[sh]),troToi:()=>{const m=new Set(Object.values(maTro()));return tros().filter(c=>m.has(c.id)).sort((a,b)=>b.t-a.t)},
+ /* xin mã voucher sau khi chơi xong. Bản xem thử không có máy chủ thì tự tạo mã trên máy này */
+ async layVc(sh,vc){if(MC)return goi('choi',{});if(SAN)return goiS(sh,'choi',{});const t=Date.now();return{ma:'v'+moi(),giam:vc.giam,tu:vc.tu,t,het:t+7*864e5}},
  /* nhờ model trên máy chủ đoán việc khách muốn làm, chờ quá 4 giây thì thôi */
  lenh(cau,sh){const g=MC?goi('lenh',{cau}):SAN&&sh?goiS(sh,'lenh',{cau}):null;return g?Promise.race([g.then(r=>r.viec||''),new Promise(k=>setTimeout(k,4000,''))]).catch(()=>''):Promise.resolve('')},
  async them(p){await san;if(SAN){const q=vao(p.sh,await goiS(p.sh,'phieu',{...p,mon:p.mon.map(m=>({...m,id:bo(m.id)}))}));cat_(KSD,Object.fromEntries([[q.id,p.sh],...Object.entries(lay_(KSD,{}))].slice(0,40)));phieu[q.id]=q;setTimeout(()=>{bao();hoiSan()});return q.id}if(MC){const q=await goi('phieu',p);phieu[q.id]=q;setTimeout(bao);return q.id}const id=moi();await cat(id,{...p,id,t:Date.now(),tu:Date.now()});return id},
