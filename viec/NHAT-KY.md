@@ -86,3 +86,4 @@ Tiền đã nhận: 0đ
 - 2027-01-02: người mẫu trong Dựng 3D đổi từ mô hình 3D sang ảnh như thật. Ảnh do FLUX.2 klein 4B (Apache 2.0) vẽ ngay trên máy, người không có thật. Mỗi cặp chiều cao, cân nặng co giãn ra một dáng riêng, áo quần giày đổi màu được. Mới có dáng vừa của nữ và nam, dáng gầy và mập đang vẽ tiếp. Ảnh chỉ nhìn từ phía trước, mặc váy thì vẫn dùng mô hình 3D.
 - 2027-01-02: người mẫu bằng ảnh có thêm dáng gầy và mập cho cả nữ và nam, mỗi giới 3 ảnh gốc. Các số đo ở giữa do app co giãn từ ảnh gần nhất.
 - 2027-01-02: mắt nhỏ ghép mắt cũ với mắt mới, đã lên app (thường 97, khó 85, rất khó 58, 100 ảnh mới 75). Khung phối đồ bằng ảnh đang làm: đồ nam tách xong một phần, chưa bật nên khung vẫn dùng mô hình 3D.
+- 2027-01-02: khung phối đồ dùng người mẫu ảnh đã lên app. Nam đủ 8 món và áo thun. Nữ có áo thun, quần kaki, giày, nón, kính, balo, đồng hồ; váy, quần hồng, áo khoác, túi đang vẽ nên tạm dùng 3D.
