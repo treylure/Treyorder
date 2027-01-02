@@ -6,7 +6,7 @@ const CHINH=['ao','khoac','quan','vay'],chinh=i=>CHINH.includes(loaiMac(i))
 /* mỗi dáng có một ảnh người thật mắt, món nào đã vẽ riêng thì đắp lên được. Áo thun trắng và quần jean là đồ mặc sẵn trong ảnh gốc */
 export const kho=X=>(window.ANHMAU||{})[nuKhong(X)?'nu':'nam']||[],SAN=['ao'],coLop=(b,i)=>b.includes(i)||!!cuaShop(i)?.nam
 /* lớp đồ của một món: món vẽ sẵn nằm ở mac.json, món shop tự ướm nằm ngay trong món */
-const lopCua=(M,g,i)=>{const s=cuaShop(i);if(!s)return M[g][i];const l=s[g];return l&&{...l,anh:new URL(l.anh,document.baseURI).href,...(s.loai==='quan'?{xoa:M[g]['quan-kaki'].xoa}:{})}}
+const lopCua=(M,g,i)=>{const s=cuaShop(i);if(!s)return M[g][i];const l=s[g];return l&&{...l,anh:new URL(l.anh,document.baseURI).href,...(s.loai==='quan'&&!l.ngan?{xoa:M[g]['quan-kaki'].xoa}:{})}}
 /* chỉ dùng ảnh khi mọi áo, quần, váy đang mặc đều vẽ được; thiếu thì để 3D lo */
 export const coAnh=X=>{const b=kho(X);return b.length>0&&X.mon.filter(chinh).every(i=>coLop(b,i))}
 const NEO={ao:[.5,.3],khoac:[.42,.3],vay:[.5,.42],quan:[.46,.62],giay:[.46,.94],non:[.5,.05],kinh:[.5,.09],balo:[.4,.24],'dong-ho':[.34,.5],tui:[.66,.55]}
@@ -15,7 +15,7 @@ const NHIN=[['50% 50%',1],['50% 12%',1.75],['50% 92%',1.75]]
 const DAP=['vay','giay','quan','ao','dong-ho','khoac','balo','kinh','non','tui'],LE=[130,40]
 /* ghép người mẫu đang mặc bộ X.mon thành một hình. Khung phối đồ và phòng 3D dùng chung nên hai nơi luôn là cùng một người, cùng bộ đồ */
 export async function ghep(X,mac=xep(X.mon),sau=0){const g=nuKhong(X)?'nu':'nam',[S,M]=await Promise.all([json('so.json'),json('mac.json')]),bo=S[g],goc=bo.muc.find(m=>m.anh===g+'-1.webp'),cao=+X.cao||bo.cao,nang=+X.nang||nangChuan(cao)
- const lop=DAP.flatMap(k=>mac.filter(i=>loaiMac(i)===k).map(i=>lopCua(M,g,i)).filter(Boolean)),[nen,...anh]=await Promise.all([tai(goc.anh),...lop.flatMap(l=>[l.xoa?tai(l.xoa):null,tai(l.anh)])])
+ const ngan=mac.some(i=>cuaShop(i)?.[g]?.ngan),/* quần ngắn: thay cả chân bằng lớp chân trần, lót dưới giày */lop=[...(ngan?[M[g].chan]:[]),...DAP.flatMap(k=>mac.filter(i=>loaiMac(i)===k).map(i=>lopCua(M,g,i)).filter(Boolean))],[nen,...anh]=await Promise.all([tai(goc.anh),...lop.flatMap(l=>[l.xoa?tai(l.xoa):null,tai(l.anh)])])
  const c=document.createElement('canvas');c.width=nen.naturalWidth+LE[0]*2;c.height=nen.naturalHeight+LE[1];const x=c.getContext('2d');x.drawImage(nen,...LE)
  lop.forEach((l,i)=>{const a=LE[0]+l.x,b=LE[1]+l.y;if(anh[i*2]){x.globalCompositeOperation='destination-out';x.drawImage(anh[i*2],a,b);x.globalCompositeOperation='source-over'}x.drawImage(anh[i*2+1],a,b)})
  const D=dang(bo,cao,nang,goc);const r=co(c,D,Math.ceil(c.width*1.25),LE);r.neo=[goc.dinh+LE[1],goc.chan+LE[1]];if(sau){const t=await tai(anhSau(goc)),k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(t,...LE,nen.naturalWidth,nen.naturalHeight);r.sau=co(k,D,r.width,LE)}return r}

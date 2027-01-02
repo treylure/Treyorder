@@ -37,3 +37,5 @@ Bạn lo trọn phần hình của app Chốt: người mẫu mặc đồ và c�
 - Cả khách (`macngoai.js`) và shop (`chu.js`) đều gọi `uomAnh`. Ảnh mặc cả bộ thì ra hai món.
 - Dáng xoay nghiêng, khoanh tay, ngồi, tay dài, quần ngắn, đồ bơi, váy thì từ chối và nói lý do. Thà từ chối còn hơn ra hình méo.
 - Thử: `thu-mac-nguoi.cjs <áo> <quần> <người khoanh tay>` và `thu-khung-chat.cjs`.
+- Quần ngắn: `cong-cu/nguoi-mau/chan-tran.py` dựng lớp chân trần (`nam-chan`, `nu-chan`, mục `chan` trong `mac.json`, không phải món đồ). Món có `ngan:1` thì `ghep` lót lớp này dưới cùng.
+- Không từ chối chỉ vì tên món có chữ "bơi": nhìn ảnh rồi mới trả lời. Thử: `thu-shop-dang.cjs <ảnh bộ áo tay ngắn quần ngắn>`.

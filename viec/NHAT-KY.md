@@ -97,3 +97,4 @@ Tiền đã nhận: 0đ
 - 2027-01-02: mặc thử chặn ảnh có người, ảnh nhiều món, đồ bơi, váy. Trước đó ảnh người mẫu bị nhận nhầm thành quần rồi dán lên chân. Thử trên 128 ảnh: 13 ảnh được nhận, tự xem từng ảnh, 1 ảnh sai đã chặn thêm.
 - 2027-01-02: mắt nhỏ học xong đợt 4: thường 96, khó 87, rất khó 57, 100 ảnh mới 74. Bản đang dùng: 97, 85, 58, 75. Chưa tốt hơn ở cả bốn bộ nên không thay. Chạy tiếp đợt có thầy PE-Core và bạn cùng học.
 - 2027-01-02: Mặc thử được từ ảnh có người đang mặc (áo tay ngắn, quần dài, đứng thẳng nhìn từ trước). Dáng khó thì app nói lý do. Sửa khung chat che hàng, chữ bị cắt, hai con trỏ, bấm Gửi bị hụt khi khung đang thu gọn. Chưa thử trên điện thoại thật.
+- 2027-01-02: Mặc thử được quần ngắn và cả bộ áo tay ngắn, quần ngắn (kể cả đồ bơi dáng này). Trước đó app thấy chữ "bơi" là từ chối, không nhìn ảnh. AI hết lấy câu tả ảnh làm tên món. Hội thoại của shop và của khách có nút Đóng.
