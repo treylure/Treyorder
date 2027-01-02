@@ -56,7 +56,7 @@ const cuon=()=>{const o=$('doi');if(o)o.scrollTop=o.scrollHeight}
 function noi_(t,nut,the){L.push({v:'n',t,nut,the});xem='nha';ve();cuon()}
 const luuShop=()=>{WEB.kiem();veDau()}
 function giao(k,d){if(R[k].chay)return noi_(`Agent ${AG[k].ten} đang làm việc trước. Chờ xong rồi nhắn lại nhé.`);for(const x of L)if(x.v==='a'&&x.k===k)x.bo=1;L.push({v:'a',k});xem='nha';NH[k]={};chay(k,d);cuon();theoTay(k)}
-const ten_=i=>M(i)?.ten||'',CAN_MON=new Set(['anh','bai','video','qc','dh']),/* món ướm được lên người mẫu ảnh */uomDuoc=h=>{const t=(h?.ten||'').toLowerCase().normalize('NFC');return/áo khoác|hoodie|len|vest|dài tay|tay dài|áo dài|áo ngực|áo mưa|áo bà ba|yếm|bé|em bé|trẻ em/.test(t)?'':/(?<!\p{L})quần(?!\p{L})/u.test(t)?/short|đùi|lửng|lót|ngắn/.test(t)?'':'quan':/(?<!\p{L})áo(?!\p{L})/u.test(t)?'ao':''}
+const ten_=i=>M(i)?.ten||'',CAN_MON=new Set(['anh','bai','video','qc','dh']),/* món ướm được lên người mẫu ảnh */uomDuoc=h=>{const t=(h?.ten||'').toLowerCase().normalize('NFC');return/bơi|tắm|bikini|áo khoác|hoodie|len|vest|dài tay|tay dài|áo dài|áo ngực|áo mưa|áo bà ba|yếm|bé|em bé|trẻ em/.test(t)?'':/(?<!\p{L})quần(?!\p{L})/u.test(t)?/short|đùi|lửng|lót|ngắn/.test(t)?'':'quan':/(?<!\p{L})áo(?!\p{L})/u.test(t)?'ao':''}
 const viecCho=()=>KENH.dsShop().filter(p=>p.b<0&&!p.xong&&!p.huy&&Array.isArray(p.mon)).length
 /* hỏi lại một điều còn thiếu rồi chờ tin sau */
 /* ---------- tính lãi ---------- */

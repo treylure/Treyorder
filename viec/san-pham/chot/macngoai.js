@@ -5,15 +5,19 @@ let so=0,cuoi=null,doi=0/* lần chọn ảnh kế tiếp là để mặc thử 
 const ds=()=>S().ngoai||[],mon=i=>ds().find(h=>h.id===i)
 const loaiCua=t=>new RegExp(L+'(quần)'+R,'u').test(t)?'quan':new RegExp(L+'(áo)'+R,'u').test(t)?'ao':''
 /* món trong ảnh có ướm được không, theo tên mắt nhỏ đọc ra */
-const uomDuoc=t=>{t=chu(t);return/khoác|hoodie|len|vest|tay dài|dài tay|áo dài|ngực|mưa|bà ba|yếm|bé|trẻ em|giáp|phao/.test(t)?'':/short|đùi|lửng|lót|ngắn/.test(t)&&/quần/.test(t)?'':loaiCua(t)}
+const uomDuoc=t=>{t=chu(t);return/bơi|tắm|bikini|khoác|hoodie|len|vest|tay dài|dài tay|áo dài|ngực|mưa|bà ba|yếm|bé|trẻ em|giáp|phao/.test(t)?'':/short|đùi|lửng|lót|ngắn/.test(t)&&/quần/.test(t)?'':loaiCua(t)}
+const KHONGUOM='Hiện mình chỉ mặc thử được áo tay ngắn và quần dài, chụp riêng món đồ, trải phẳng.'
 const MUON=new RegExp(L+'(mặc|thử|ướm|phối|lên người)'+R,'u')
 async function doc(f){const i=new Image,u=typeof f==='string'?f:URL.createObjectURL(f);i.src=u;try{await i.decode()}catch{throw{noi:'Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG khác.'}}
  const k=Math.min(1,900/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);if(typeof f!=='string')URL.revokeObjectURL(u);return c}
 /* thử kiểu khách nói trước, không được thì thử kiểu kia. Cả hai đều không được thì báo lý do của kiểu đúng hơn */
 /* phần tách nền chỉ tải khi cần */
 let sua=null;const taiSua=()=>window.SUA?0:sua??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='suaanh.js';s.onload=ok;s.onerror=()=>{sua=null;s.remove();no({noi:'Chưa tải được phần tách nền. Kiểm tra mạng rồi thử lại nhé.'})};document.body.append(s)})
-async function uom(f,cau='',bao=()=>{},ten=''){const c=await doc(f);await taiSua();const {uom:u}=await import('./uomdo.js'),t=loaiCua(chu(cau)),l=t?[t]:c.height>c.width*1.45?['quan','ao']:['ao','quan'];let k=null;const loi=[];for(const q of l){try{k=await u(c,q,{bao});break}catch(e){if(!e?.noi)throw e;loi.push(e.noi)}}
- if(!k)throw{noi:t?loi[0]:loi.find(x=>/tay dài|quần ngắn|sát mép|tách được|dính nhau|lệch nhau/.test(x))||'Mình ướm được áo tay ngắn và quần dài, chụp riêng món đồ, trải phẳng, thấy trọn món. Ảnh này chưa đúng vậy, có thể đang có người mặc.',khong:1}
+async function uom(f,cau='',bao=()=>{},ten=''){const s=chu(cau);let t=loaiCua(s);if(t&&!uomDuoc(s)||/(?<!\p{L})(váy|đầm|đồ bơi|bikini|giày|dép|nón|mũ)(?!\p{L})/u.test(s)&&!t)throw{noi:KHONGUOM,khong:1}
+ const c=await doc(f);await taiSua();const {uom:u}=await import('./uomdo.js');/* khách không nói là áo hay quần thì nhờ mắt nhỏ xem, để không lấy áo làm quần */
+ let m='';if(!t&&window.NHIN)try{bao('Xem ảnh là món gì');const x=(await window.NHIN.xem(c,bao)).ds[0];if(x?.p>.5){m=x.ten;const k=loaiCua(chu(m));if(k&&uomDuoc(m))t=k;else if(x.p>.8)throw{noi:`Ảnh này giống ${m.split(',')[0].toLowerCase()}. ${KHONGUOM}`,khong:1}}}catch(e){if(e?.noi)throw e}
+ const l=t?[t]:c.height>c.width*1.45?['quan','ao']:['ao','quan'];let k=null;const loi=[];for(const q of l){try{k=await u(c,q,{bao});break}catch(e){if(!e?.noi)throw e;loi.push(e.noi)}}
+ if(!k)throw{noi:t?loi[0]:loi.find(x=>/người mặc|nhiều món/.test(x))||loi.find(x=>/tay dài|quần ngắn|sát mép|tách được|dính nhau|lệch nhau/.test(x))||'Mình ướm được áo tay ngắn và quần dài, chụp riêng món đồ, trải phẳng, thấy trọn món. Ảnh này chưa đúng vậy, có thể đang có người mặc.',khong:1}
  const a=document.createElement('canvas'),n=Math.min(c.width,c.height);a.width=a.height=160;a.getContext('2d').drawImage(c,(c.width-n)/2,(c.height-n)/2,n,n,0,0,160,160);const q=k.loai==='ao'?'Áo':'Quần',dem=ds().filter(h=>h.mac.loai===k.loai).length
  const h={id:'ngoai-'+ ++so,ten:ten||`${q} bạn gửi${dem?' '+(dem+1):''}`,gia:0,ngoai:1,loai:'',mo:'',anh:a.toDataURL('image/jpeg',.85),mac:{loai:k.loai,nam:k.nam,nu:k.nu}};S().ngoai=[h,...ds()].slice(0,8);return h}
 /* khách gửi ảnh để mặc thử: trả lời như một việc của agent, mặc xong mới nói */
