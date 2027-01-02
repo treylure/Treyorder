@@ -1,0 +1,4 @@
+Ảnh người mẫu trong thư mục này do AI vẽ, người trong ảnh không có thật.
+Mô hình vẽ: FLUX.2 [klein] 4B của Black Forest Labs, giấy phép Apache 2.0.
+Tách nền: BiRefNet lite, giấy phép MIT.
+App phải ghi rõ đây là ảnh AI minh hoạ. Dáng người chỉ gần đúng với số đo khách nhập.
