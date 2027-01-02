@@ -1,26 +1,28 @@
 /* Khung thay đồ bằng ảnh người mẫu. Cùng cách gọi với mau3d.js nên agent và khách thao tác như nhau. */
 import{MAC,xep,doiMon,nuKhong}from'./mau3d.js'
+export{xep,doiMon,nuKhong}
 import{json,tai,dang,co,nangChuan}from'./dang.js'
 const CHINH=['ao','khoac','quan','vay'],chinh=i=>CHINH.includes(MAC[i])
 /* mỗi dáng có một ảnh người thật mắt, món nào đã vẽ riêng thì đắp lên được. Áo thun trắng và quần jean là đồ mặc sẵn trong ảnh gốc */
-const kho=X=>(window.ANHMAU||{})[nuKhong(X)?'nu':'nam']||[],SAN=['ao']
+export const kho=X=>(window.ANHMAU||{})[nuKhong(X)?'nu':'nam']||[],SAN=['ao']
 /* chỉ dùng ảnh khi mọi áo, quần, váy đang mặc đều vẽ được; thiếu thì để 3D lo */
 export const coAnh=X=>{const b=kho(X);return b.length>0&&X.mon.filter(chinh).every(i=>b.includes(i))}
 const NEO={ao:[.5,.3],khoac:[.42,.3],vay:[.5,.42],quan:[.46,.62],giay:[.46,.94],non:[.5,.05],kinh:[.5,.09],balo:[.4,.24],'dong-ho':[.34,.5],tui:[.66,.55]}
 const NHIN=[['50% 50%',1],['50% 12%',1.75],['50% 92%',1.75]]
 /* thứ tự đắp: món ở trong trước, món ở ngoài sau */
 const DAP=['vay','giay','quan','dong-ho','khoac','balo','kinh','non','tui'],LE=[130,40]
-async function dung(X,mac){const g=nuKhong(X)?'nu':'nam',[S,M]=await Promise.all([json('so.json'),json('mac.json')]),bo=S[g],goc=bo.muc.find(m=>m.anh===g+'-1.webp'),cao=+X.cao||bo.cao,nang=+X.nang||nangChuan(cao)
+/* ghép người mẫu đang mặc bộ X.mon thành một hình. Khung phối đồ và phòng 3D dùng chung nên hai nơi luôn là cùng một người, cùng bộ đồ */
+export async function ghep(X,mac=xep(X.mon)){const g=nuKhong(X)?'nu':'nam',[S,M]=await Promise.all([json('so.json'),json('mac.json')]),bo=S[g],goc=bo.muc.find(m=>m.anh===g+'-1.webp'),cao=+X.cao||bo.cao,nang=+X.nang||nangChuan(cao)
  const lop=DAP.flatMap(k=>mac.filter(i=>MAC[i]===k&&M[g][i]).map(i=>M[g][i])),[nen,...anh]=await Promise.all([tai(goc.anh),...lop.flatMap(l=>[l.xoa?tai(l.xoa):null,tai(l.anh)])])
  const c=document.createElement('canvas');c.width=nen.naturalWidth+LE[0]*2;c.height=nen.naturalHeight+LE[1];const x=c.getContext('2d');x.drawImage(nen,...LE)
  lop.forEach((l,i)=>{const a=LE[0]+l.x,b=LE[1]+l.y;if(anh[i*2]){x.globalCompositeOperation='destination-out';x.drawImage(anh[i*2],a,b);x.globalCompositeOperation='source-over'}x.drawImage(anh[i*2+1],a,b)})
- const D=dang(bo,cao,nang,goc);return co(c,D,Math.ceil(c.width*1.25),LE)}
+ const D=dang(bo,cao,nang,goc);const r=co(c,D,Math.ceil(c.width*1.25),LE);r.neo=[goc.dinh+LE[1],goc.chan+LE[1]];return r}
 export async function mo(el,X,{bao=()=>{}}={}){
  const bo=kho(X),nu0=nuKhong(X),it=matchMedia('(prefers-reduced-motion:reduce)').matches;let dich=xep(X.mon),mac=[...dich],nay=null,luot=0,song=true,chay=[]
  const o=document.createElement('div');o.className='nguoianh';o.setAttribute('role','img');o.innerHTML='<div class="sanh"><i class="buc"></i></div><i class="tia"></i>';el.append(o);const s=o.firstChild,tia=o.lastChild
  const ten=l=>l.map(i=>CH.M(i)?.ten.toLowerCase()||i).join(', '),ke=l=>{const co_=i=>bo.includes(i),vay=l.includes('vay');o.setAttribute('aria-label','Người mẫu trong ảnh mặc '+(ten(l.filter(co_))||'áo thun trắng và quần jean'));bao({anh:1,thieu:l.filter(i=>!co_(i)),san:vay?[]:[...(l.includes('ao')?[]:['áo thun trắng']),...(l.some(i=>MAC[i]==='quan')?[]:['quần jean'])],uoc:!!(+X.cao||+X.nang),che:l.includes('khoac')&&l.includes('dong-ho')})}
  /* vệt sáng quét từ đầu xuống chân, quét tới đâu đồ đổi tới đó. Chỉ quét khi đồ thật sự đổi */
- async function hien(){const n=++luot,l=xep(mac),k=l.filter(i=>bo.includes(i)&&!SAN.includes(i)).join();let i;if(nay?.k===k){ke(l);return}try{i=await dung(X,l)}catch{throw Error('Không tải được ảnh người mẫu')}if(!song||n!==luot)return;ke(l);for(const c of chay)c.finish();chay=[];const cu=nay?.i;nay={k,i};s.append(i);if(!cu||it){cu?.remove();return}
+ async function hien(){const n=++luot,l=xep(mac),k=l.filter(i=>bo.includes(i)&&!SAN.includes(i)).join();let i;if(nay?.k===k){ke(l);return}try{i=await ghep(X,l)}catch{throw Error('Không tải được ảnh người mẫu')}if(!song||n!==luot)return;ke(l);for(const c of chay)c.finish();chay=[];const cu=nay?.i;nay={k,i};s.append(i);if(!cu||it){cu?.remove();return}
   const K={duration:620,easing:'cubic-bezier(.45,0,.3,1)',fill:'both'};chay=[i.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],K),cu.animate([{clipPath:'inset(0% 0 0 0)'},{clipPath:'inset(100% 0 0 0)'}],K),tia.animate([{top:'0%',opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.9},{top:'100%',opacity:0}],K)];chay[1].onfinish=()=>cu.remove();await chay[0].finished.catch(()=>{})}
  try{await hien()}catch(e){song=false;o.remove();throw e}
  /* tải sẵn các món còn lại để bấm là đổi ngay */
