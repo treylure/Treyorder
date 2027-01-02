@@ -5,7 +5,7 @@
 /* nhu cầu hay gặp: [chữ, hàng phải có, giờ hợp] */
 const NHU=[['cà phê sữa đá',/ ca phe /,[5,11]],['trà chanh',/ tra.* chanh /,[11,17]],['nước cam',/ nuoc cam /,[10,16]],['trà sữa',/ tra sua /,[13,23]],['cơm trưa',/ com (?!bo)/,[10,13]],['bánh mì',/ banh mi /,[5,10]],['phối đồ đi chơi',[/ ao (?!be|thun trang cho)/,/ quan (?!an)| chan vay /]],['quà sinh nhật',/ nen thom | dong ho | gau bong | vi da | hop qua /],['đồ chơi cho bé',/ tre em /],['váy đi tiệc',/ vay hoa | dam | vay dai /],['đèn đọc sách',/ den (dung|ban|doc)/,[18,24]],['bình giữ nhiệt',/ giu nhiet /],['áo khoác',/ ao khoac /],['áo thun',/ ao thun /],['balo đi học',/ balo /]]
 /* tên món rút còn phần khách hay gõ */
-const DAI=/^(xe mô hình|xe đạp|xe máy|bình giữ nhiệt|sạc dự phòng|nồi cơm điện|máy xay sinh tố|áo sơ mi|áo len|cà phê sữa đá|trà sữa \S+|bún \S+|bánh \S+ \S+)/,ngan=h=>{if(h.goi?.[0])return h.goi[0].toLowerCase();const t=(h.ten||'').normalize('NFC').toLowerCase().trim(),m=DAI.exec(t);return m?m[1]:t.split(/\s+/).slice(0,2).join(' ')}
+const DAI=/^(xe mô hình|xe đạp|xe máy|bình giữ nhiệt|sạc dự phòng|nồi cơm điện|máy xay sinh tố|áo sơ mi|áo len|cà phê sữa đá|trà sữa \S+|bún \S+|bánh \S+ \S+)/,ngan=h=>{if(h.goi?.[0])return h.goi[0].toLowerCase();const t=(h.ten||'').normalize('NFC').toLowerCase().trim(),m=DAI.exec(t);if(m)return m[1];const b=/^bộ (?:đồ|quần áo)[^,]*? (?:nam|nữ)(?!\p{L})/u.exec(t);if(b)return b[0];const n=t.split(/[,(]/)[0].split(/\s+/).slice(0,2).join(' ');return/^bộ đồ$| (gồm|có|cho|của|và|với|màu|size|tay|in|hình|từ|kèm|dài|ngắn|hai|một|\d+)$/.test(n)?'':n}
 let khoa_='',ds_=[]
 /* mọi từ khoá dùng được với kệ hàng này, không trùng */
 function tu(hang){const k=hang.length+'|'+(hang[0]?.id||'')+'|'+(hang.at(-1)?.ten||'')+'|'+hang.reduce((a,h)=>a+(h.ten||'').length,0);if(k===khoa_)return ds_;const m=new Map,them=(t,loai,x={})=>{const s=tron(t);if(s.length>1&&s.length<=40&&!m.has(s))m.set(s,{t,s,loai,...x})}
@@ -21,6 +21,6 @@ if(window.CH&&document.body){const{$,esc}=CH,S=()=>CH.S,MC=window.MAYCHU,SAN=win
  /* đang gõ dở thì đưa từ khớp: đầu từ khoá trước, rồi tới đầu một chữ bên trong */
  function tiep(t,n=6){const s=tron(t);if(!s||s.length>30)return[];return tu(conHang()).map(x=>[x,x.s===s?0:x.s.startsWith(s)?3:` ${x.s}`.includes(` ${s}`)?2:0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||a[0].s.length-b[0].s.length).slice(0,n).map(x=>x[0].t)}
  /* đang xem món này thì hay tìm thêm gì: cùng loại hàng, khác món */
- function lienQuan(ids,n=2){const h=ids.map(CH.M).filter(Boolean),l=new Set(h.map(x=>x.loai)),bo=new Set(h.map(x=>tron(ngan(x))));return tu(conHang()).filter(x=>!x.nhu&&l.has(x.loai)&&!bo.has(x.s)&&!h.some(y=>` ${tron(y.ten)} `.includes(` ${x.s} `))).slice(0,n).map(x=>x.t)}
+ function lienQuan(ids,n=2,kieu=''){const h=ids.map(CH.M).filter(Boolean),l=new Set(h.map(x=>x.loai)),bo=new Set(h.map(x=>tron(ngan(x))));return tu(conHang()).filter(x=>!x.nhu&&l.has(x.loai)&&!bo.has(x.s)&&!h.some(y=>` ${tron(y.ten)} `.includes(` ${x.s} `))&&!(kieu&&(p=>p&&p!==kieu)(window.LOGIC.phai(CH.M(x.id))))).slice(0,n).map(x=>x.t)}
  $('nhan').addEventListener('input',()=>CH.veGoi())
  Object.assign(window.TUKHOA,{ghi,goiY,tiep,lienQuan})}}

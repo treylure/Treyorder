@@ -29,13 +29,13 @@ const viec=(f,cau)=>async noi=>{let h;try{h=await uom(f,cau,noi)}catch(e){if(!e?
 const MAUTEN=/(?<!\p{L})(mặc thử|thử đồ|ướm|mặc lên|thử lên|mặc vô|mặc vào|khi mặc|lúc mặc|lên người|lên dáng|lên mẫu|mặc (nó )?(trông|nhìn|ra|lên)|thử (lên )?cho (tui|tôi|mình|em) (coi|xem))(?!\p{L})/u
 const MACMON=/(?<!\p{L})(mặc|thử|bận)( nó| giùm| giúp| lên| cho)*( (tui|tôi|mình|em))?( coi| xem| thử)*( cái| chiếc| món| bộ| đồ| áo| quần| váy| đầm)(?!\p{L})/u,THOI=/(?<!\p{L})(gì|nào|size|vừa|đổi|hợp|mua|phối|lấy|giỏ|đặt|cởi|bỏ|ở nhà|đi(?=\s+\p{L}))(?!\p{L})/u
 let xemId='',xemLuc=0
-const viecMon=(h,cau)=>async noi=>{const kieu=kieuCua(cau),ng=`Đổi sang mẫu ${kieu==='Nam'?'nữ':'nam'}`
+const viecMon=(h,cau)=>async noi=>{const kieu=window.LOGIC.phai(h)||kieuCua(cau),ng=`Đổi sang mẫu ${kieu==='Nam'?'nữ':'nam'}`
  if(window.TV.macDuoc(h.id)&&!(kieu==='Nam'&&['vay','quan-hong'].includes(h.id)))return{...KHONG,t:`Mình mặc ${h.ten} lên người mẫu rồi. Người mẫu do AI vẽ, lên người bạn có thể khác.`,goi:['Lấy món này',ng],mac:{id:h.id,kieu}}
  if(window.TV.macDuoc(h.id))return{...KHONG,t:`Mình mặc ${h.ten} lên người mẫu nữ rồi.`,goi:['Lấy món này'],mac:{id:h.id,kieu:'Nữ'}}
  if(h.loai&&!/quần|áo|váy|đầm|đồ bơi|đồ bộ|thời trang/i.test(h.loai+' '+h.ten+' '+(h.mo||'')))return{...KHONG,t:`${h.ten} không phải đồ mặc nên mình không thử lên người mẫu được.`,goi:['Lấy món này']}
  try{const k=await uom(CH_().src(h),h.ten,noi,h.ten);return{...KHONG,t:`Mình lấy ảnh của shop mặc thử ${h.ten} lên người mẫu. Hình chỉ để xem gần đúng.`,goi:[ng,`Lấy ${h.ten}`],mac:{id:k.id,bo:k.bo,kieu}}}
  catch(e){if(!e?.noi)throw e;return{...KHONG,t:`Mình chưa mặc thử được ${h.ten}. ${e.noi}${/người mẫu|mặc/i.test(h.mo||'')?' Bạn xem ảnh gốc nhé, ảnh đó có người mặc sẵn.':''}`,goi:['Chọn ảnh để mặc thử',`Lấy ${h.ten}`],xem:/người mẫu|mặc/i.test(h.mo||'')?h.id:''}}}
-const kieuCua=cau=>{const s=chu(cau);return/(?<!\p{L})nữ(?!\p{L})/u.test(s)?'Nữ':/(?<!\p{L})nam(?!\p{L})/u.test(s)?'Nam':S().nguoi?.nguoi.kieu||window.KHACH?.phieu('')?.kieu||'Nữ'}
+const kieuCua=cau=>{const s=chu(cau);return/(?<!\p{L})nữ(?!\p{L})/u.test(s)?'Nữ':/(?<!\p{L})nam(?!\p{L})/u.test(s)?'Nam':S().nguoi?.nguoi.kieu||CH_().kieuMua?.()||window.KHACH?.phieu('')?.kieu||'Nữ'}
 /* món khách đang nói tới: gọi tên, hoặc món vừa mở xem */
 const monNoi=t=>{const s=chu(t),l=S().hang.filter(h=>s.includes(chu(h.ten))).sort((a,b)=>b.ten.length-a.ten.length);if(l.length)return l[0];const x=window.LOGIC?.tim?.(s);if(x){const c=S().hang.filter(h=>window.LOGIC.hop(h,x));if(c.length===1)return c[0];if(c.length>1)return c.some(h=>h.id===xemId)?c.find(h=>h.id===xemId):null;return null}return Date.now()-xemLuc<6e5&&S().hang.find(h=>h.id===xemId)||null}
 const KHONG={xem:'',dong:'',mon:[],gio:[],bo:[],size:{},dat:false,hoi:'',y:[],phong:null,nghi:[]}
