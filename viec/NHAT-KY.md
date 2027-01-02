@@ -93,3 +93,4 @@ Tiền đã nhận: 0đ
 - 2027-01-02: thi chọn thầy cho mắt nhỏ trên 504 ảnh dò: Perception Encoder L 73,6, SigLIP 2 lớn 71,4, mắt nhỏ 75,2, ghép thầy Perception Encoder với mắt nhỏ 79,6. Chọn Perception Encoder làm thầy, mắt cũ làm bạn cùng học. Chưa học xong, chưa đổi app.
 - 2027-01-02: shop tự ướm áo tay ngắn và quần dài lên người mẫu, duyệt xong là khách thử được trong khung phối đồ và phòng 3D. Thử với 7 ảnh áo quần thật ra hình tốt, ảnh gấp, tay dài, người đang mặc thì báo chụp lại. Chưa làm váy, áo khoác, áo tay dài.
 - 2027-01-02: khách mặc thử được ảnh áo, quần lấy ngoài shop. Người mẫu trong phòng 3D có khối thật thay cho tấm ảnh phẳng. Nhờ mua ở chỗ khác thì agent nói chưa làm được, không bỏ bừa món vào giỏ.
+- 2027-01-02: nhắn "mặc thử" là agent mặc món của shop lên người mẫu. Câu dài không còn nằm trong bong bóng che tên và giá. Con trỏ lánh đi khi khách đang gõ. Món bị AI đặt tên sai được sửa lại tên và ngành.

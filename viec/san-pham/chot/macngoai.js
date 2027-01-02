@@ -12,14 +12,26 @@ async function doc(f){const i=new Image,u=typeof f==='string'?f:URL.createObject
 /* thử kiểu khách nói trước, không được thì thử kiểu kia. Cả hai đều không được thì báo lý do của kiểu đúng hơn */
 /* phần tách nền chỉ tải khi cần */
 let sua=null;const taiSua=()=>window.SUA?0:sua??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='suaanh.js';s.onload=ok;s.onerror=()=>{sua=null;s.remove();no({noi:'Chưa tải được phần tách nền. Kiểm tra mạng rồi thử lại nhé.'})};document.body.append(s)})
-async function uom(f,cau='',bao=()=>{}){const c=await doc(f);await taiSua();const {uom:u}=await import('./uomdo.js'),t=loaiCua(chu(cau)),l=t?[t]:c.height>c.width*1.45?['quan','ao']:['ao','quan'];let k=null;const loi=[];for(const q of l){try{k=await u(c,q,{bao});break}catch(e){if(!e?.noi)throw e;loi.push(e.noi)}}
+async function uom(f,cau='',bao=()=>{},ten=''){const c=await doc(f);await taiSua();const {uom:u}=await import('./uomdo.js'),t=loaiCua(chu(cau)),l=t?[t]:c.height>c.width*1.45?['quan','ao']:['ao','quan'];let k=null;const loi=[];for(const q of l){try{k=await u(c,q,{bao});break}catch(e){if(!e?.noi)throw e;loi.push(e.noi)}}
  if(!k)throw{noi:t?loi[0]:loi.find(x=>/tay dài|quần ngắn|sát mép|tách được|dính nhau|lệch nhau/.test(x))||'Mình ướm được áo tay ngắn và quần dài, chụp riêng món đồ, trải phẳng, thấy trọn món. Ảnh này chưa đúng vậy, có thể đang có người mặc.',khong:1}
  const a=document.createElement('canvas'),n=Math.min(c.width,c.height);a.width=a.height=160;a.getContext('2d').drawImage(c,(c.width-n)/2,(c.height-n)/2,n,n,0,0,160,160);const q=k.loai==='ao'?'Áo':'Quần',dem=ds().filter(h=>h.mac.loai===k.loai).length
- const h={id:'ngoai-'+ ++so,ten:`${q} bạn gửi${dem?' '+(dem+1):''}`,gia:0,ngoai:1,loai:'',mo:'',anh:a.toDataURL('image/jpeg',.85),mac:{loai:k.loai,nam:k.nam,nu:k.nu}};S().ngoai=[h,...ds()].slice(0,8);return h}
+ const h={id:'ngoai-'+ ++so,ten:ten||`${q} bạn gửi${dem?' '+(dem+1):''}`,gia:0,ngoai:1,loai:'',mo:'',anh:a.toDataURL('image/jpeg',.85),mac:{loai:k.loai,nam:k.nam,nu:k.nu}};S().ngoai=[h,...ds()].slice(0,8);return h}
 /* khách gửi ảnh để mặc thử: trả lời như một việc của agent, mặc xong mới nói */
 const viec=(f,cau)=>async noi=>{let h;try{h=await uom(f,cau,noi)}catch(e){if(!e?.khong)throw e;return{...KHONG,t:e.noi,goi:['Chọn ảnh khác để mặc thử','Tìm món giống trong shop']}}
- const g=S().nguoi?.nguoi,kieu=/(?<!\p{L})nữ(?!\p{L})/u.test(chu(cau))?'Nữ':/(?<!\p{L})nam(?!\p{L})/u.test(chu(cau))?'Nam':g?.kieu||window.KHACH?.phieu('')?.kieu||'Nữ',ao=h.mac.loai==='ao'
+ const kieu=kieuCua(cau),ao=h.mac.loai==='ao'
  return{...KHONG,t:`Mình mặc ${ao?'áo':'quần'} của bạn lên người mẫu rồi. Bấm hình bên cạnh để phối với đồ trong shop. Món này chỉ để thử, không tính tiền.`,goi:[`Đổi sang mẫu ${kieu==='Nam'?'nữ':'nam'}`,'Thử ảnh khác','Tìm món giống trong shop'],mac:{id:h.id,kieu}}}
+/* mặc thử một món của shop: món có sẵn lớp đồ thì mặc luôn, chưa có thì ướm từ ảnh món đó */
+const MAUTEN=/(?<!\p{L})(mặc thử|thử đồ|ướm|mặc lên|thử lên|mặc vô|mặc vào|khi mặc|lúc mặc|lên người|lên dáng|lên mẫu|mặc (nó )?(trông|nhìn|ra|lên)|thử (lên )?cho (tui|tôi|mình|em) (coi|xem))(?!\p{L})/u
+let xemId='',xemLuc=0
+const viecMon=(h,cau)=>async noi=>{const kieu=kieuCua(cau),ng=`Đổi sang mẫu ${kieu==='Nam'?'nữ':'nam'}`
+ if(window.TV.macDuoc(h.id)&&!(kieu==='Nam'&&['vay','quan-hong'].includes(h.id)))return{...KHONG,t:`Mình mặc ${h.ten} lên người mẫu rồi. Người mẫu do AI vẽ, lên người bạn có thể khác.`,goi:['Lấy món này',ng],mac:{id:h.id,kieu}}
+ if(window.TV.macDuoc(h.id))return{...KHONG,t:`Mình mặc ${h.ten} lên người mẫu nữ rồi.`,goi:['Lấy món này'],mac:{id:h.id,kieu:'Nữ'}}
+ if(h.loai&&!/quần|áo|váy|đầm|đồ bơi|đồ bộ|thời trang/i.test(h.loai+' '+h.ten+' '+(h.mo||'')))return{...KHONG,t:`${h.ten} không phải đồ mặc nên mình không thử lên người mẫu được.`,goi:['Lấy món này']}
+ try{const k=await uom(CH_().src(h),h.ten,noi,h.ten);return{...KHONG,t:`Mình lấy ảnh của shop mặc thử ${h.ten} lên người mẫu. Hình chỉ để xem gần đúng.`,goi:[ng,`Lấy ${h.ten}`],mac:{id:k.id,kieu}}}
+ catch(e){if(!e?.noi)throw e;return{...KHONG,t:/người mẫu|mặc/i.test(h.mo||'')?`Ảnh ${h.ten} đã có người mặc sẵn, bạn xem ảnh đó là dáng khi mặc. Mình chưa tách được bộ đồ đang mặc để chuyển qua người khác.`:`Mình chưa mặc thử được ${h.ten} từ ảnh này. ${e.noi}`,goi:['Chọn ảnh để mặc thử',`Lấy ${h.ten}`],xem:/người mẫu|mặc/i.test(h.mo||'')?h.id:''}}}
+const kieuCua=cau=>{const s=chu(cau);return/(?<!\p{L})nữ(?!\p{L})/u.test(s)?'Nữ':/(?<!\p{L})nam(?!\p{L})/u.test(s)?'Nam':S().nguoi?.nguoi.kieu||window.KHACH?.phieu('')?.kieu||'Nữ'}
+/* món khách đang nói tới: gọi tên, hoặc món vừa mở xem */
+const monNoi=t=>{const s=chu(t),l=S().hang.filter(h=>s.includes(chu(h.ten))).sort((a,b)=>b.ten.length-a.ten.length);if(l.length)return l[0];const x=window.LOGIC?.tim?.(s);if(x){const c=S().hang.filter(h=>window.LOGIC.hop(h,x));if(c.length===1)return c[0];if(c.length>1)return c.some(h=>h.id===xemId)?c.find(h=>h.id===xemId):null;return null}return Date.now()-xemLuc<6e5&&S().hang.find(h=>h.id===xemId)||null}
 const KHONG={xem:'',dong:'',mon:[],gio:[],bo:[],size:{},dat:false,hoi:'',y:[],phong:null,nghi:[]}
 const chon=()=>{doi=Date.now();document.getElementById('anhtim').click()}
 function nghe(t){const s=chu(t),ng=S().nguoi,C=CH_(),dap=(a,g)=>{S().chat.push({v:'k',t});C.noiLai(a,g);return true}
@@ -29,6 +41,7 @@ function nghe(t){const s=chu(t),ng=S().nguoi,C=CH_(),dap=(a,g)=>{S().chat.push({
  const m=s.match(/^(?:đổi |xem )?(?:sang |qua )?(?:người )?mẫu (nam|nữ)$/);if(m&&ng){const k=m[1]==='nam'?'Nam':'Nữ';S().chat.push({v:'k',t});C.doiKieu(k);C.noiLai(`Đã đổi sang mẫu ${m[1]}.`,[`Đổi sang mẫu ${k==='Nam'?'nữ':'nam'}`,...(ds().length?['Thử ảnh khác']:[])]);return true}
  /* có ảnh ở ngoài, muốn mặc thử */
  if(s.length<90&&/(?<!\p{L})(mặc thử|thử đồ|ướm|mặc lên|thử lên|mặc vô|mặc vào)(?!\p{L})/u.test(s)&&/(?<!\p{L})(ảnh|hình|đồ ngoài|bên ngoài|ở ngoài|đồ của (tui|tôi|mình|em)|áo của (tui|tôi|mình|em)|quần của (tui|tôi|mình|em)|shopee|lazada|tiktok|trên mạng)(?!\p{L})/u.test(s))return dap('Bạn chọn ảnh áo tay ngắn hoặc quần dài, chụp riêng món đồ, trải phẳng. Mình mặc lên người mẫu cho xem.',['Chọn ảnh để mặc thử'])
+ if(s.length<140&&MAUTEN.test(s)&&!/(?<!\p{L})(mua|phối)(?!\p{L})/u.test(s)){const h=monNoi(t);if(h){C.noi(t,null,n=>viecMon(h,t)(n));return true}if(!window.LOGIC?.tim?.(s))return dap('Bạn muốn mặc thử món nào? Nhắn tên món trong shop, hoặc chọn ảnh áo tay ngắn, quần dài của bạn.',['Chọn ảnh để mặc thử',...S().hang.filter(h=>window.TV.macDuoc(h.id)).slice(0,2).map(h=>'Mặc thử '+h.ten)])}
  /* nhờ mua ở chỗ khác: nói thật là chưa làm được, không bấm đại món trong shop */
  const ngoai=/(?<!\p{L})(đồ|hàng|món) ngoài(?! (trời|sân|vườn|hiên|ban công))(?!\p{L})|(?<!\p{L})(ở|bên|từ) ngoài(?=\s*($|[.,!?]|app|shop|chốt|này|đi(?!\p{L})|nha|nhé|được|giùm|giúp|cho))|ngoài (app|shop|chốt|sàn|nền tảng)(?!\p{L})|(?<!\p{L})(shopee|lazada|tiktok|tiki|sendo|taobao|facebook|trên mạng)(?!\p{L})|(?<!\p{L})(shop|quán|web|app|chỗ) khác(?!\p{L})/u
  if(s.length<120&&/(?<!\p{L})(mua|đặt|lấy|order|săn)(?!\p{L})/u.test(s)&&ngoai.test(s)&&!/(rẻ|đắt|mắc|giá|tốt|đẹp) hơn/.test(s)){const x=window.LOGIC?.tim?.(s.replace(new RegExp(ngoai.source,'gu'),' ')),y=x&&S().hang.some(h=>window.LOGIC.hop(h,x))?'Tìm '+x.ten.toLowerCase().split(', ')[0]:'';return dap('Mình chỉ mua được món đang bán trên Chốt, chưa mua hộ ở chỗ khác. Bạn gửi ảnh món đó, mình mặc thử cho xem hoặc tìm món giống ở đây.',['Chọn ảnh món đó',...(y?[y]:[])])}
@@ -38,4 +51,4 @@ function gui(f,chu_='',timThoi=0){const C=CH_(),s=chu(chu_),mac=!timThoi&&(Date.
  const loi=x=>{C.anhHoi('');throw x?.code==='cancelled'||x?.name==='AbortError'||x?.noi?x:{noi:x?.name==='InvalidStateError'||x?.name==='EncodingError'?'Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG khác.':'Chưa xem được ảnh. Kiểm tra mạng rồi thử lại nhé.'}}
  if(mac)return C.noi(chu_||'Mặc thử món trong ảnh',null,n=>viec(f,chu_)(n).catch(loi))
  return C.noi(chu_||'Tìm món giống ảnh này',null,n=>window.NHIN.timMon(f,n,chu_).then(r=>r.trong&&uomDuoc(r.trong)?{...r,goi:['Mặc thử món này',...r.goi].slice(0,3)}:r).catch(loi))}
-window.MAC={ds,mon,uom,nghe,gui,chon,uomDuoc}}
+window.MAC={vuaXem(i){xemId=i;xemLuc=Date.now()},ds,mon,uom,nghe,gui,chon,uomDuoc}}

@@ -9,7 +9,7 @@ Bạn lo trọn phần hình của app Chốt: người mẫu mặc đồ và c�
 - `dang.js`: co giãn dáng theo chiều cao, cân nặng. `nguoi-that.js`: đưa hình người vào phòng.
 - `dung3d.js`: hộp của agent, gồm câu nhắn đổi đồ, tủ đồ, nút Xem 3D. `dung-doc.js`: hiểu câu tả phòng. `canh3d.js`: vẽ cảnh.
 - `khoi.js`: cho người trong ảnh có khối, dùng `nguoi-that/*-sau.webp`.
-- `uomdo.js`: ướm áo tay ngắn, quần dài từ ảnh trải phẳng. Shop dùng qua `chu.js`, khách dùng qua `macngoai.js`. Thử: `thu-uom-do.cjs`, `thu-mac-ngoai.cjs`.
+- `uomdo.js`: ướm áo tay ngắn, quần dài từ ảnh trải phẳng. Shop dùng qua `chu.js`, khách dùng qua `macngoai.js`. Thử: `thu-uom-do.cjs`, `thu-mac-ngoai.cjs`, `thu-mac-mon.cjs`.
 - `nguoi-that/`: ảnh và số đo. `anhmau.js`: món nào đã bật.
 - Công cụ vẽ, tách, thử: `viec/san-pham/cong-cu/nguoi-mau/`, đọc `README.md` ở đó trước.
 
