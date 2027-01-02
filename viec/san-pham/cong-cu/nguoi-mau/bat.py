@@ -1,0 +1,1 @@
+import json;D=__import__('os').path.abspath(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../../chot')+'/';M=json.load(open(D+'nguoi-that/mac.json'));s=open(D+'anhmau.js').read();i=s.index('window.ANHMAU');open(D+'anhmau.js','w').write(s[:i]+'window.ANHMAU='+json.dumps({g:['ao',*M[g]] for g in('nu','nam')},separators=(',',':'))+'\n')
