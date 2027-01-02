@@ -2,3 +2,5 @@
 Mô hình vẽ: FLUX.2 [klein] 4B của Black Forest Labs, giấy phép Apache 2.0.
 Tách nền: BiRefNet lite, giấy phép MIT.
 App phải ghi rõ đây là ảnh AI minh hoạ. Dáng người chỉ gần đúng với số đo khách nhập.
+
+Các tệp *-mac-*.webp: đồ mặc trên người mẫu cũng do cùng mô hình vẽ theo ảnh hàng của shop mẫu, rồi tách lớp. Không phải ảnh chụp hàng thật.

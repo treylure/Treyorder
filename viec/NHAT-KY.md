@@ -88,3 +88,4 @@ Tiền đã nhận: 0đ
 - 2027-01-02: mắt nhỏ ghép mắt cũ với mắt mới, đã lên app (thường 97, khó 85, rất khó 58, 100 ảnh mới 75). Khung phối đồ bằng ảnh đang làm: đồ nam tách xong một phần, chưa bật nên khung vẫn dùng mô hình 3D.
 - 2027-01-02: khung phối đồ dùng người mẫu ảnh đã lên app. Nam đủ 8 món và áo thun. Nữ có áo thun, quần kaki, giày, nón, kính, balo, đồng hồ; váy, quần hồng, áo khoác, túi đang vẽ nên tạm dùng 3D.
 - 2027-01-02: một agent lo cả phối đồ và dựng 3D. Bấm Xem 3D thì đúng người mẫu ảnh, đúng bộ đồ đứng trong phòng 3D, khung không còn bị trống. Trong phòng bấm hình hoặc nhắn để thay đồ, đóng lại thì khung phối đồ mặc theo.
+- 2027-01-02: đồ nữ đủ 11 món trên người mẫu ảnh, gồm váy, quần hồng, áo khoác, túi.
