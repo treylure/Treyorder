@@ -11,7 +11,7 @@ const lay=(p,t)=>{const x=kep(t,0,1)*(p.length-1),i=Math.min(p.length-2,x|0);ret
 /* dáng cần có: bề ngang từng lát (tính theo phần chiều cao) cho đúng cao và nặng này */
 export function dang(bo,cao,nang){
  const h=cao/100,b=nang/h/h,L=bo.muc;let j=0;while(j<L.length-2&&b>L[j+1].bmi)j++;const A=L[j],B=L[j+1]||A,t=kep((b-A.bmi)/((B.bmi-A.bmi)||1),0,1)
- const ngoai=b<L[0].bmi?Math.sqrt(b/L[0].bmi):b>L.at(-1).bmi?Math.sqrt(b/L.at(-1).bmi):1,goc=L.reduce((m,x)=>Math.abs(x.bmi-b)<Math.abs(m.bmi-b)?x:m),beo=kep(ngoai,.86,1.18)*Math.sqrt(bo.cao/cao)
+ const ngoai=b<L[0].bmi?Math.sqrt(b/L[0].bmi):b>L.at(-1).bmi?Math.sqrt(b/L.at(-1).bmi):1,/* chỉ lấy ảnh dáng mập khi đã khá gần, dư cân nhẹ thì giãn từ ảnh dáng vừa cho khỏi quá tay */goc=t>(B.bmi>28?.66:.5)?B:A,beo=kep(ngoai,.86,1.18)*Math.sqrt(bo.cao/cao)
  const dau=Math.sqrt(bo.cao/cao);/* người cao thì đầu chiếm phần nhỏ hơn */
  return{goc,bmi:b,dau,ngang(y){const r=(lay(A.ngang,y)*(1-t)+lay(B.ngang,y)*t)/Math.max(.02,lay(goc.ngang,y)),c=tron(y,goc.cam,goc.cam+.055);return kep((1+(r-1)*.45)*dau*(1-c)+r*beo*c,.72,1.38)}}}
 /* cảnh được tô qua đường màu phim ACES, ảnh chụp thì đã có màu cuối nên phải đi ngược lại trước, không thì bị gắt */
