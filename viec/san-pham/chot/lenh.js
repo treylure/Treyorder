@@ -25,7 +25,6 @@ function doc(cau,hang,anh=0){const tv=tachVon(cau);if(tv&&tien(T(tv.con))?.ro)re
  if(co(s,'(go|xoa|bo|don) (het |tat ca |sach )?(cac |may )?(hang|mon|san pham|do) mau'))return v('gomau')
  if(co(s,'(anh|hinh) (shop|quan|bia|tiem|cua hang|mat tien|dai dien)')&&!co(s,'logo|bai|video|clip|quang cao')&&(anh||co(s,'doi|dat|thay|them|treo|gan|cap nhat|dang|tai|up')))return v('bia')
  if(co(s,'logo')&&!co(s,'gan logo|them logo vao|chen logo|dong logo')&&(anh||co(s,'doi logo|dat logo|thay logo|lam logo|logo moi')))return v('logo')
- if(co(s,'nguoi mau|mac thu|uom|phoi do')&&!co(s,'bai|video|clip|quang cao|bao nhieu'))return{...v('agent',{ds:['dh']}),mon:mon(cau,hang)}
  if(co(s,'sua anh|sua hinh|chinh anh|chinh hinh|cat anh|xoa nen|tach nen|doi nen|bo nen|phong nen|nen (trang|den|xam|hong|kem|vang|xanh|trong suot)|gan logo|chen logo|lam net|khung vuong|anh (sang|net|dep|ro|tuoi) hon|sang anh|xoay anh')||anh&&co(s,'sang hon|net hon|tuoi hon|vuong|dep hon'))return v('agent',{ds:['anh']})
  const ds=[co(s,'video|clip|quay phim')&&'video',co(s,'quang cao|ads')&&'qc',co(s,'viet bai|bai dang|bai viet|bai ban|dang bai|caption|content|viet mo ta|viet status|viet (?:\\d |hai |ba )?bai')&&'bai'].filter(Boolean)
  if(co(s,'lich dang|len lich|marketing|ke hoach (dang|ban|tuan)|lich (7|bay|tuan)'))return v('agent',{ds:['mkt']});if(ds.length)return v('agent',{ds,tien:ds.includes('qc')&&g?.ro?g.v:0})

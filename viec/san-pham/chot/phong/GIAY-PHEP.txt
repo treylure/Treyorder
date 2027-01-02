@@ -1,3 +1,0 @@
-Vân gỗ, vải, tường, xi măng lấy từ Poly Haven (https://polyhaven.com), phát hành theo CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), tải qua gói npm fitout-assets 1.2.0 (CC0-1.0).
-oak_wood_planks, smooth_concrete_floor: Dimitrios Savva. grey_oak_veneer_01: Jenelle van Heerden. white_plaster_02: Rob Tuytel. velour_velvet, rough_linen: colormass, Rico Cilliers.
-Đã chỉnh về màu trung tính để nhân với màu phòng của khách. Đồ nội thất do dự án này tự dựng.

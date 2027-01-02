@@ -10,9 +10,9 @@ window.HANG=[
 {id:'nen',goi:['nến thơm'],tieu:1,ten:'Nến thơm ly thuỷ tinh',gia:185000,loai:'Đồ nhà',mo:'Nến rót trong ly dày, thắp buổi tối cho phòng ấm. Hay được chọn làm quà.',tt:['Mùi gỗ và vani','Cháy khoảng 35 giờ','Có hộp quà']},
 {id:'vi',ten:'Ví da gập nâu',gia:290000,loai:'Phụ kiện',mo:'Ví gập đôi, màu nâu trầm, để vừa túi quần.',tt:['Da bò','6 ngăn thẻ, 1 ngăn tiền','Có hộp quà']},
 {id:'coc',ten:'Cốc sứ trắng',gia:95000,loai:'Đồ nhà',mo:'Cốc tròn, tay cầm rộng. Uống cà phê, trà hay sữa đều hợp.',tt:['Dung tích 320ml','Dùng được lò vi sóng']},
-{id:'den',cat:1,cao:145,ten:'Đèn đứng chụp kim loại xám',gia:380000,loai:'Đồ nhà',mo:'Đèn đọc sách, chụp xoay được, đặt cạnh sofa hoặc bàn làm việc.',tt:['Cao 145cm','Đuôi E27, chưa kèm bóng','Dây dài 1,8m']},
+{id:'den',ten:'Đèn đứng chụp kim loại xám',gia:380000,loai:'Đồ nhà',mo:'Đèn đọc sách, chụp xoay được, đặt cạnh sofa hoặc bàn làm việc.',tt:['Cao 145cm','Đuôi E27, chưa kèm bóng','Dây dài 1,8m']},
 {id:'tui',tieu:1,ten:'Túi xách giấy kraft dày',gia:45000,loai:'Phụ kiện',mo:'Túi vuông có quai, đựng quà hoặc đi chợ.',tt:['Rộng 35cm, cao 38cm','Chịu khoảng 5kg']},
-{id:'chau',cat:1,cao:24,ten:'Sen đá chậu xanh ngọc',gia:120000,loai:'Đồ nhà',mo:'Cây nhỏ để bàn, dễ chăm. Hợp bàn học, bàn làm việc.',tt:['Chậu sứ rộng 9cm','Tưới 1 tuần 1 lần']},
+{id:'chau',ten:'Sen đá chậu xanh ngọc',gia:120000,loai:'Đồ nhà',mo:'Cây nhỏ để bàn, dễ chăm. Hợp bàn học, bàn làm việc.',tt:['Chậu sứ rộng 9cm','Tưới 1 tuần 1 lần']},
 {id:'quan-kaki',ten:'Quần kaki nâu rêu',gia:329000,loai:'Quần áo',size:['S','M','L','XL'],mo:'Quần dài ống ôm, gấu bo nhẹ. Đi chơi, đi học, đi làm đều được.',tt:['Vải kaki co giãn nhẹ','Size S, M, L, XL','Bốn túi']},
 {id:'quan-hong',ten:'Quần jogger nữ',gia:289000,pl:{ten:'Màu',ds:[{ten:'Hồng đất',anh:'anh/quan-hong.jpg'},{ten:'Xanh da trời',anh:'anh/quan-xanh.jpg'},{ten:'Đen',anh:'anh/quan-den.jpg'}]},loai:'Quần áo',size:['S','M','L'],mo:'Quần nữ lưng thun, ống suông bo gấu. Nhẹ, dễ vận động.',tt:['Vải mềm, rũ nhẹ','Size S, M, L','Hai túi hông']},
 {id:'vay',goi:['váy'],ten:'Váy hoa đỏ thắt eo',gia:459000,loai:'Quần áo',size:['S','M','L'],mo:'Váy nữ cổ chữ V, tay ngắn, đai eo, chân xoè. Hợp đi tiệc, đi biển, chụp ảnh.',tt:['Vải mỏng, có lót','Size S, M, L','Kèm đai eo']},
@@ -28,9 +28,9 @@ window.HANG=[
 {id:'xe',ten:'Xe mô hình mui trần đỏ',gia:189000,loai:'Trẻ em',tuoi:3,mo:'Xe nhỏ bánh lăn được, để chơi hoặc bày kệ.',tt:['Vỏ kim loại','Từ 3 tuổi, có chi tiết nhỏ','Dài 12cm']},
 {id:'gau',goi:['gấu bông'],ten:'Gấu bông phi công',gia:220000,loai:'Trẻ em',tuoi:1,mo:'Gấu bông mềm đội kính phi công, quàng khăn. Ôm ngủ được.',tt:['Cao 30cm','Từ 1 tuổi','Giặt tay được']},
 {id:'ao-be',ten:'Áo thun trắng cho bé',gia:89000,loai:'Trẻ em',size:['1-2 tuổi','3-4 tuổi','5-6 tuổi'],mo:'Áo thun mềm, cổ tròn, bé trai bé gái đều mặc được.',tt:['Cotton 100%','Size 1-2, 3-4, 5-6 tuổi','Giặt máy được']},
-{id:'sofa',goi:['sofa'],ten:'Sofa hai chỗ xanh lá đậm',gia:6900000,loai:'Đồ nhà',cat:1,cao:84,mo:'Ghế dài bọc nhung, chân gỗ nâu. Làm điểm nhấn cho phòng khách tường sáng.',tt:['Dài 190cm, sâu 85cm, cao 84cm','Vải nhung, chân gỗ','Giao và lắp tận nhà']},
-{id:'ghe-banh',ten:'Ghế bành trắng chần nút',gia:1890000,loai:'Đồ nhà',cat:1,cao:80,mo:'Ghế đơn lưng ôm, đặt cạnh cửa sổ hoặc trong phòng ngủ.',tt:['Rộng 70cm, cao 80cm','Nệm bọc vải']},
-{id:'ghe',ten:'Ghế đẩu gỗ trắng ngà',gia:350000,loai:'Đồ nhà',cat:1,cao:60,mo:'Ghế cao gọn, ngồi bàn bếp hoặc làm kệ đặt chậu cây.',tt:['Cao 60cm','Gỗ sơn trắng ngà']},
-{id:'xuong-rong',ten:'Xương rồng chậu đất cam',gia:85000,loai:'Đồ nhà',cat:1,cao:28,mo:'Cây nhỏ, chậu đất nung, đặt bệ cửa sổ có nắng.',tt:['Cao cả chậu 28cm','Tưới 2 tuần 1 lần']}]
+{id:'sofa',goi:['sofa'],ten:'Sofa hai chỗ xanh lá đậm',gia:6900000,loai:'Đồ nhà',mo:'Ghế dài bọc nhung, chân gỗ nâu. Làm điểm nhấn cho phòng khách tường sáng.',tt:['Dài 190cm, sâu 85cm, cao 84cm','Vải nhung, chân gỗ','Giao và lắp tận nhà']},
+{id:'ghe-banh',ten:'Ghế bành trắng chần nút',gia:1890000,loai:'Đồ nhà',mo:'Ghế đơn lưng ôm, đặt cạnh cửa sổ hoặc trong phòng ngủ.',tt:['Rộng 70cm, cao 80cm','Nệm bọc vải']},
+{id:'ghe',ten:'Ghế đẩu gỗ trắng ngà',gia:350000,loai:'Đồ nhà',mo:'Ghế cao gọn, ngồi bàn bếp hoặc làm kệ đặt chậu cây.',tt:['Cao 60cm','Gỗ sơn trắng ngà']},
+{id:'xuong-rong',ten:'Xương rồng chậu đất cam',gia:85000,loai:'Đồ nhà',mo:'Cây nhỏ, chậu đất nung, đặt bệ cửa sổ có nắng.',tt:['Cao cả chậu 28cm','Tưới 2 tuần 1 lần']}]
 /* trang chung có shop thật: bỏ hàng mẫu, dùng hàng của các shop. Phí giao mỗi shop một khác nên xem ở quan.js */
 if(window.SAN){window.HANG.splice(0,1e9,...SAN.hang);Object.assign(window.SHOP,{phi:Math.max(0,...SAN.shops.map(s=>s.phi||0)),mien:1e15,luat:'Mỗi shop tự giao và nhận tiền riêng. Phí giao từng shop hiện ở giỏ hàng.'})}

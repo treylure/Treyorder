@@ -1,4 +1,0 @@
-Cơ thể, da, mắt, lông mày, lông mi, tóc, giày, áo và quần 3D lấy từ dữ liệu MakeHuman (http://www.makehumancommunity.org),
-phát hành theo CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) bởi Data Collection AB, Joel Palmius, Jonas Hauquier.
-Tóc nữ của Margaret Toigo, gói tóc cộng đồng MakeHuman, CC0 1.0.
-Đã chỉnh dáng đứng, tách món, đổi màu, xoá trơn vùng riêng tư trên ảnh da. Nón, váy, đai, balo, kính, đồng hồ, túi, khoá kéo và nếp vải áo nữ do dự án này tự dựng.

@@ -28,7 +28,7 @@ const ngay=()=>Math.floor((Date.now()+7*36e5)/864e5),boc=(l,k=0)=>{let h=ngay()*
 const mauCua=id=>MAU_[[...id].reduce((a,c)=>a*31+c.charCodeAt()>>>0,7)%MAU_.length],conHang=h=>S().ton[h.id]!==0
 /* ---------- các kiểu clip ---------- */
 const nen=(g,m)=>{g.fillStyle=m;g.fillRect(0,0,W,H)},toi=(g,y=560,a='#000c')=>{const l=g.createLinearGradient(0,y,0,H);l.addColorStop(0,'#0000');l.addColorStop(1,a);g.fillStyle=l;g.fillRect(0,y,W,H-y)}
-const DIP=[['Phối đồ đi cà phê cho nam','Đi cà phê, mặc vầy là gọn'],['Phối đồ đi biển cho nữ','Đi biển cuối tuần mặc gì'],['Phối đồ đi làm cho nam','Sáng đi làm khỏi đứng lựa đồ'],['Phối đồ đi chơi phố cho nữ','Dạo phố, chụp hình vẫn đẹp'],['Phối đồ đi tiệc cho nữ','Tối nay có tiệc'],['Bày phòng khách','Phòng khách trống, bắt đầu từ đây']]
+const DIP=[['Phối đồ đi cà phê cho nam','Đi cà phê, mặc vầy là gọn'],['Phối đồ đi biển cho nữ','Đi biển cuối tuần mặc gì'],['Phối đồ đi làm cho nam','Sáng đi làm khỏi đứng lựa đồ'],['Phối đồ đi chơi phố cho nữ','Dạo phố, chụp hình vẫn đẹp'],['Phối đồ đi tiệc cho nữ','Tối nay có tiệc'],['Đồ cho phòng khách','Phòng khách trống, bắt đầu từ đây']]
 /* bộ đồ: cảnh mở, từng món theo nhịp, cuối cùng xếp đủ bộ và tổng tiền */
 function clipBo([cau,ten],k){const sh={...window.SHOP,ten:S().ten,hang:S().hang,ton:S().ton,day:[]},x=NAO.hieu(cau),a=(NAO.dungBo(sh,cau,x,NAO.loc(sh,cau,x).filter(conHang))[0]||[]).slice(0,4);if(a.length<2)return
  const n=a.length,m=mauCua(cau),tong=a.reduce((t,h)=>t+h.gia,0);return{nen:m[0],id:'bo-'+k,k:'bo',ten,cau,mon:a.map(h=>h.id),anh:a.map(src),giay:B*(4+n*2+7),ve(g,I,t){const c=t/B
