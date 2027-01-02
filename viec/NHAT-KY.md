@@ -95,3 +95,4 @@ Tiền đã nhận: 0đ
 - 2027-01-02: khách mặc thử được ảnh áo, quần lấy ngoài shop. Người mẫu trong phòng 3D có khối thật thay cho tấm ảnh phẳng. Nhờ mua ở chỗ khác thì agent nói chưa làm được, không bỏ bừa món vào giỏ.
 - 2027-01-02: nhắn "mặc thử" là agent mặc món của shop lên người mẫu. Câu dài không còn nằm trong bong bóng che tên và giá. Con trỏ lánh đi khi khách đang gõ. Món bị AI đặt tên sai được sửa lại tên và ngành.
 - 2027-01-02: mặc thử chặn ảnh có người, ảnh nhiều món, đồ bơi, váy. Trước đó ảnh người mẫu bị nhận nhầm thành quần rồi dán lên chân. Thử trên 128 ảnh: 13 ảnh được nhận, tự xem từng ảnh, 1 ảnh sai đã chặn thêm.
+- 2027-01-02: mắt nhỏ học xong đợt 4: thường 96, khó 87, rất khó 57, 100 ảnh mới 74. Bản đang dùng: 97, 85, 58, 75. Chưa tốt hơn ở cả bốn bộ nên không thay. Chạy tiếp đợt có thầy PE-Core và bạn cùng học.
