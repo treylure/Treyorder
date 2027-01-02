@@ -31,3 +31,9 @@ Bạn lo trọn phần hình của app Chốt: người mẫu mặc đồ và c�
 - Không vẽ người hở hang, không vẽ trẻ em làm người mẫu.
 - Không dùng hình, nhãn hiệu của bên khác. Mô hình và ảnh phải có giấy phép cho dùng bán hàng, ghi nguồn vào `NGUON.txt`.
 - Không tự cập nhật app, không tự push. Xong thì báo để người dùng duyệt.
+
+## Lấy đồ từ ảnh có người đang mặc
+- `chot/nguoimac.js` tách vải khỏi da, tìm vai, hông, gối rồi chuyển áo tay ngắn, quần dài sang người mẫu. Model ở `chot/nguoi-that/` (`tach-da.onnx`, `khop-nguoi.onnx`), nguồn và giấy phép ở `NGUON.txt`.
+- Cả khách (`macngoai.js`) và shop (`chu.js`) đều gọi `uomAnh`. Ảnh mặc cả bộ thì ra hai món.
+- Dáng xoay nghiêng, khoanh tay, ngồi, tay dài, quần ngắn, đồ bơi, váy thì từ chối và nói lý do. Thà từ chối còn hơn ra hình méo.
+- Thử: `thu-mac-nguoi.cjs <áo> <quần> <người khoanh tay>` và `thu-khung-chat.cjs`.
