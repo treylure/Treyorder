@@ -1,5 +1,5 @@
 /* Người mẫu 3D nhìn từ phía trang: ưu tiên dựng ở luồng riêng, máy nào không chạy được thì dựng ngay trên trang. */
-export const MAC={ao:'ao',khoac:'khoac','quan-kaki':'quan','quan-hong':'quan',vay:'vay','giay-xanh':'giay',non:'non',kinh:'kinh',balo:'balo','dong-ho':'dong-ho',tui:'tui'},/* món shop tự ướm lên người mẫu ảnh (uomdo.js) mang theo lớp đồ ở h.mac */cuaShop=i=>globalThis.CH?.M(i)?.mac,loaiMac=i=>MAC[i]||cuaShop(i)?.loai,co=i=>!!loaiMac(i)
+export const MAC={ao:'ao',khoac:'khoac','quan-kaki':'quan','quan-hong':'quan',vay:'vay','giay-xanh':'giay',non:'non',kinh:'kinh',balo:'balo','dong-ho':'dong-ho',tui:'tui'},/* món shop tự ướm lên người mẫu ảnh (uomdo.js) mang theo lớp đồ ở h.mac */cuaShop=i=>globalThis.CH?.Mn(i)?.mac,loaiMac=i=>MAC[i]||cuaShop(i)?.loai,co=i=>!!loaiMac(i)
 const THU=['ao','quan-kaki','quan-hong','vay','giay-xanh','khoac','non','kinh','balo','dong-ho','tui'];export const xep=l=>[...l].filter(co).sort((a,b)=>THU.indexOf(a)-THU.indexOf(b))
 let tho=null,so=0,hong=false,phien=0;const cho=new Map,bao_=new Map
 function moTho(){if(hong)return Promise.resolve(null);return tho??=new Promise(ok=>{let w,h;const bo=()=>{clearTimeout(h);hong=true;tho=null;try{w?.terminate()}catch{}for(const[,no]of cho.values())no(Error('Luồng 3D dừng'));cho.clear();ok(null)}

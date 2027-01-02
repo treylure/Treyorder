@@ -14,3 +14,5 @@ export function dang(bo,cao,nang,ep){
  return{goc,bmi:b,dau,ngang(y){const r=(lay(A.ngang,y)*(1-t)+lay(B.ngang,y)*t)/Math.max(.02,lay(goc.ngang,y)),c=tron(y,goc.cam,goc.cam+.055);return kep((1+(r-1)*.45)*dau*(1-c)+r*beo*c,.72,1.38)}}}
 /* co giãn từng hàng của canvas c0 quanh trục người. le: phần chừa thêm ở trái và trên của c0 so với ảnh gốc */
 export function co(c0,D,R,le=[0,0]){const g=D.goc,W=c0.width,H=c0.height,c=document.createElement('canvas');c.width=R;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';const y0=g.dinh+le[1],y1=g.chan+le[1],tr=g.truc+le[0],cam=g.cam,camM=cam*D.dau;for(let y=0;y<H;y++){let v=(y-y0)/(y1-y0),s=v;if(v>=0&&v<=1)s=v<camM?v/camM*cam:cam+(v-camM)/(1-camM)*(1-cam);const k=D.ngang(kep(s,0,1)),sy=kep(y0+s*(y1-y0),0,H-1.01);x.drawImage(c0,0,sy,W,1,R/2-tr*k,y,W*k,1)}return c}
+/* bản đồ độ sâu của ảnh gốc, để phòng 3D dựng người có khối */
+export const anhSau=g=>g.anh.replace('.webp','-sau.webp')

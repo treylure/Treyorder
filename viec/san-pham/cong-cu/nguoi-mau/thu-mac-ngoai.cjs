@@ -1,0 +1,17 @@
+/* Khách mặc thử ảnh lấy ngoài shop. node thu-mac-ngoai.cjs dt|may <ảnh áo> <ảnh quần> [ảnh không ướm được] */
+const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),D=path.join(__dirname,'../../chot');const[mode,ao,quan,la]=process.argv.slice(2);
+http.createServer((q,r)=>fs.readFile(path.join(D,decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html')),(e,b)=>{r.writeHead(e?404:200,{'content-type':/js$/.test(q.url)?'text/javascript':/\/$/.test(q.url)?'text/html':'application/octet-stream'});r.end(b)})).listen(0,async function(){
+const b=await chromium.launch(),p=await b.newPage({viewport:mode==='dt'?{width:390,height:844}:{width:1280,height:850}});let hong=0;const loi=[],ok=(t,v,x='')=>{if(!v)hong++;console.log(v?'đạt':'HỎNG',t,v?'':x)};p.on('pageerror',e=>loi.push(e.message));
+const u=()=>`http://localhost:${this.address().port}/`,S=f=>p.evaluate(f),xong=async()=>{await p.waitForTimeout(500);await p.waitForFunction(()=>!CH.dangLam,null,{timeout:45000})},noi=()=>S(()=>CH.S.chat.at(-1).t),nhan=async t=>{await p.fill('#nhan',t);await p.click('#nutgui');await xong()},mon=()=>S(()=>CH.S.nguoi?.nguoi.mon),anh=n=>p.screenshot({path:`ngoai-${mode}-${n}.png`});
+try{await p.goto(u());await p.waitForFunction(()=>!document.body.classList.contains('dangmo')&&window.MAC&&window.NHIN);
+await nhan('mua đồ ngoài trong app');ok('không mua hộ chỗ khác',/chưa mua hộ/.test(await noi())&&!await S(()=>CH.dem()),await noi());await anh(0);
+const[fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#goi button:has-text("Chọn ảnh món đó")')]);await fc.setFiles(ao);await xong();let m=await mon();ok('mặc áo ngoài',m?.length===1&&/^ngoai/.test(m[0]),await noi());ok('giỏ vẫn trống',!await S(()=>CH.dem()+CH.S.chon.length));await p.waitForTimeout(700);await anh(1);
+ok('không tràn ngang',await S(()=>document.documentElement.scrollWidth<=innerWidth));
+await p.click('[data-thu="quan-kaki"]');await p.waitForTimeout(900);m=await mon();ok('phối với đồ shop',m.length===2&&m.includes('quan-kaki'),String(m));ok('chỉ tính tiền đồ shop',await S(()=>CH.S.chon.map(x=>x.id).join()==='quan-kaki'));
+await p.fill('#nhan','mặc thử quần này');await p.setInputFiles('#anhtim',quan);await xong();m=await mon();ok('mặc cả bộ ngoài',m.filter(i=>/^ngoai/.test(i)).length===2&&!m.includes('quan-kaki'),String(m)+await noi());await p.waitForTimeout(500);await anh(2);
+await p.click('#goi button:has-text("Đổi sang mẫu")');await p.waitForTimeout(1500);ok('đổi mẫu',/mẫu (nam|nữ)/.test(await noi())&&(await mon()).length===2,await noi());await anh(3);
+if(la){await p.fill('#nhan','mặc thử áo này');await p.setInputFiles('#anhtim',la);await xong();ok('ảnh khó thì nói lý do',(await mon()).length===2&&(await noi()).length>40,await noi());console.log('  ',await noi())}
+await S(()=>DUNG.tai3('',CH.S.nguoi.nguoi));await p.waitForSelector('#hopdung[open]');await p.waitForFunction(()=>DUNG.K?.mon.some(m=>m.nguoi?.bo?.length===2),null,{timeout:40000});await p.waitForTimeout(6000);ok('vào phòng 3D đúng bộ',1);await anh(4);
+await p.keyboard.press('Escape');await p.waitForTimeout(400);await S(()=>{CH.S.nguoi=null;CH.S.chon=[];CH.veKe()});await p.setInputFiles('#anhtim',ao);await xong();ok('gửi ảnh áo không kèm chữ thì mời mặc thử',await S(()=>CH.S.goi.includes('Mặc thử món này')),await noi());console.log('  ',await noi());
+ok('không lỗi trang',!loi.length,loi.join(' | '))}catch(e){hong++;console.log('HỎNG',e.message.slice(0,400),loi.join('|'));await anh('loi')}
+console.log(hong,'hỏng');await b.close();process.exit()})

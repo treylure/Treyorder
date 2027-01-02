@@ -42,7 +42,7 @@ function them(r,t){if(!duoc())return;const l=tim(t);if(!l.length)return;hien(`Qu
 async function chon(id){const c=S().quan,cau=c?.cau;S().quan=null;DAT.gac();if(id==='san'){S().quanChon='san';ve()}else if(id==='shop'){window.WEB.shop();CH.veHet()}else{window.WEB.quan(SAN?dsSan.find(q=>q.id===id):G.MAU.find(q=>q.id===id));CH.veHet()}scrollTo(0,0);if(cau&&!/\?/.test(cau))return __t.noi(cau);CH.noiLai(`Bạn đang ở ${S().ten}. Bạn gọi món gì?`,S().goi)}
 /* khách gõ tên quán thay vì bấm */
 const goTen=t=>{const c=S().quan;if(!c)return false;const x=GM.tron(t).replace(/^(lay o|chon|o) /,'').trim(),q=c.ds.find(y=>GM.tron(y.q.ten)===x);if(!q)return false;chon(q.q.id);return true}
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.quan)chon(b.dataset.quan);if('timanh'in b.dataset)$('anhtim').click()
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.quan)chon(b.dataset.quan);if('macanh'in b.dataset)window.MAC?.chon();if('timanh'in b.dataset)$('anhtim').click()
  if('vitri'in b.dataset){dangLay=1;bao='';CH.veHet();let v=null;try{v=await toaDo()}catch{bao='Máy chưa cho lấy vị trí. Bạn chọn tỉnh, thành ở ô bên cạnh nhé.'}dangLay=0;v?cat({vt:v}):CH.veHet()}})
 document.addEventListener('change',e=>{if(e.target.id==='gantinh'){bao='';cat({tinh:e.target.value,vt:null})}})
 window.QUAN={shopMa,cacShop,maShop,tenShop,phiQ,phiMon,nhom,cuaDon,nhieu,chuMon,chia,tenCac,veGan,ve,hoi,them,goTen,chon,toaDo,get me(){return me}}}
