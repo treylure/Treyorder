@@ -47,19 +47,14 @@ const PK={
 export const nong=nu=>Promise.all([tai(nu?'nu':'nam'),taiVan(nu?'nu':'nam')]).then(()=>{hoa();det('tron');det('cheo')})
 /* nhường cho trang vẽ một khung giữa các việc nặng */
 const nhuong=()=>new Promise(r=>setTimeout(r))
-/* ---------- phòng thử đồ ----------
-   K là khung vẽ: {cv, kich(), dpr, song()}. Chạy được cả ở luồng riêng lẫn trên trang. */
-export async function mo(K,X,{bao=()=>{}}={}){
+/* ---------- dựng người ----------
+   Đơn vị 1 dm, chân chạm 0, mặt quay về +z. Dùng chung cho phòng thử đồ và phòng 3D. */
+async function dungNguoi(X,bao,doi){
  const nu=X.kieu==='Nữ'||X.mon.includes('vay')||X.kieu!=='Nam'&&X.mon.includes('quan-hong'),[d,VN]=await Promise.all([tai(nu?'nu':'nam'),taiVan(nu?'nu':'nam')]),cao=kep(+X.cao||(nu?158:168),140,195),nang=kep(+X.nang||0,0,140),[w,h]=khop(d,cao,nang)
  const P={};for(const k in d.m)P[k]=dang(d.m[k],w,h,d.h);const A={};d.neo.forEach((k,i)=>A[k]=[...P.neo.slice(i*3,i*3+3)]);const[ca,y0]=caoCua(P.than);A.chan=[.9,y0+.5,1];A.dui=[.9,y0+5,.8];const kg=nangCua(P.than,d.m.than.f)
- const re=new T.WebGLRenderer({canvas:K.cv,antialias:true,alpha:true});const net=Math.min(2,K.dpr);re.setPixelRatio(net);re.shadowMap.autoUpdate=false;re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;re.toneMapping=T.NeutralToneMapping;re.toneMappingExposure=1.05
- const cv=K.cv;await nhuong()
- const sc=new T.Scene,pm=new T.PMREMGenerator(re);sc.environment=pm.fromScene(studio(),.03).texture;sc.environmentIntensity=1.02;pm.dispose();await nhuong()
- const cam=new T.PerspectiveCamera(15,1,1,300),ct=new OrbitControls(cam,K.xoay);Object.assign(ct,{enableDamping:true,enablePan:false,enableZoom:false,minPolarAngle:.9,maxPolarAngle:1.62});let bong=1
- const nang_=new T.DirectionalLight('#fffaf5',1.35);nang_.position.set(-7,20,17);nang_.castShadow=true;nang_.shadow.mapSize.set(2048,2048);Object.assign(nang_.shadow.camera,{left:-12,right:12,top:14,bottom:-14,near:1,far:60});nang_.shadow.bias=-.0006;nang_.shadow.normalBias=.03;nang_.shadow.radius=5;const vien=new T.DirectionalLight('#dbe8ff',1.5);vien.position.set(12,10,-12);sc.add(nang_,nang_.target,vien)
- const ng=new T.Group;ng.position.y=-y0;sc.add(ng);/* bóng sát chân, nền lấy của trang */
+ const ng=new T.Group;ng.position.y=-y0;/* bóng sát chân, nền lấy của trang */
  const nen_=canh(256,(g,n)=>{const l=g.createRadialGradient(n/2,n/2,4,n/2,n/2,n/2);l.addColorStop(0,'rgba(40,48,44,.62)');l.addColorStop(.35,'rgba(40,48,44,.26)');l.addColorStop(1,'rgba(40,48,44,0)');g.clearRect(0,0,n,n);g.fillStyle=l;g.fillRect(0,0,n,n)});nen_.repeat.set(1,1);const bet=[-1,1].map(k=>{const m=new T.Mesh(new T.PlaneGeometry(3.4,5),new T.MeshBasicMaterial({map:nen_,transparent:true,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(k,.012,.4);return m})
- const than=new T.MeshPhysicalMaterial({map:VN.da,roughness:.5,bumpMap:VN.da,bumpScale:.6,color:new T.Color(1.1,1.12,1.17),sheen:.12,sheenRoughness:.45,sheenColor:new T.Color('#ff9f80')}),LONG=m=>new T.MeshStandardMaterial({map:m,color:'#2a211d',transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.9}),VMAT={mat:new T.MeshPhysicalMaterial({map:VN.mat,roughness:.12,clearcoat:1,clearcoatRoughness:.03}),may:LONG(VN.may),mi:LONG(VN.mi),toc:new T.MeshPhysicalMaterial({map:VN.toc,color:nu?'#3d2c24':'#2f2520',alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,roughness:.62,sheen:.3,sheenRoughness:.35,sheenColor:new T.Color('#a07a60')})};let O={},mac=[],dem=false,ve=3,song=true,quay=0
+ const than=new T.MeshPhysicalMaterial({map:VN.da,roughness:.5,bumpMap:VN.da,bumpScale:.6,color:new T.Color(1.1,1.12,1.17),sheen:.12,sheenRoughness:.45,sheenColor:new T.Color('#ff9f80')}),LONG=m=>new T.MeshStandardMaterial({map:m,color:'#2a211d',transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.9}),VMAT={mat:new T.MeshPhysicalMaterial({map:VN.mat,roughness:.12,clearcoat:1,clearcoatRoughness:.03}),may:LONG(VN.may),mi:LONG(VN.mi),toc:new T.MeshPhysicalMaterial({map:VN.toc,color:nu?'#3d2c24':'#2f2520',alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,roughness:.62,sheen:.3,sheenRoughness:.35,sheenColor:new T.Color('#a07a60')})};let O={},mac=[]
  const goc=k=>d.m[k].p[0],ne=(k,m,o={})=>L(luoi(P[k],d.m[k].f,goc(k),o.van?{...o,uv:d.m[k].u,goc_uv:d.m[k].t}:o),m),V1={van:1}
  const biên=k=>{let a=1e9,b=-1e9;const p=goc(k);for(let i=1;i<p.length;i+=3){a=Math.min(a,p[i]);b=Math.max(b,p[i])}return[a,b]}
  function matDo(ds){mac=ds;while(ng.children.length){const c=ng.children[0];ng.remove(c);if(!bet.includes(c))c.traverse(x=>x.geometry?.dispose())}O={};const co_=i=>ds.includes(i),vay=co_('vay')&&d.m.vtren,q=['quan-kaki','quan-hong'].find(co_),bo=new Set,them=k=>d.che[k]?.forEach(i=>bo.add(i)),gan=(id,...m)=>{const g=new T.Group;g.add(...m);g.name=id;ng.add(g);O[id]=g}
@@ -73,7 +68,21 @@ export async function mo(K,X,{bao=()=>{}}={}){
   /* tóc: phần nằm trong nón thì cắt đi */
   const bt_=new Set;if(yToc){const p=P.toc,ft=d.m.toc.f;for(let i=0;i<ft.length;i+=3){let tr=1;for(let k=0;k<3;k++){const q=V(...p.slice(ft[i+k]*3,ft[i+k]*3+3)).applyMatrix4(MN);if(q.y<A.non[1]+.12+(q.z-A.non[2])*.13)tr=0}if(tr)bt_.add(i/3)}}
   for(const k of['mat','may','mi','toc']){const o=ne(k,VMAT[k],{van:1,bo:k==='toc'?bt_:null});if(k!=='toc')o.castShadow=false;if(k==='may'||k==='mi')o.renderOrder=2;ng.add(o)}ng.add(...bet.map((b,i)=>{b.position.x=(i?1:-1)*(Math.abs(A.chan[0])||1);b.position.y=y0+.02;return b}))
-  const t=ne('than',than,{van:1,bo});ng.add(t);const an=ds.filter(i=>!co(i));bao({cao:Math.round(ca),nang:Math.round(kg),lech:nang&&Math.abs(kg-nang)>4,nen:!vay&&(!co_('ao')||!q),khong:an});ve=3;bong=1}
+  const t=ne('than',than,{van:1,bo});ng.add(t);const an=ds.filter(i=>!co(i));bao({cao:Math.round(ca),nang:Math.round(kg),lech:nang&&Math.abs(kg-nang)>4,nen:!vay&&(!co_('ao')||!q),khong:an});doi()}
+ return{ng,A,ca,y0,kg,matDo,get mac(){return mac},get O(){return O}}}
+/* người đứng sẵn trong phòng 3D: do = {ao:'#…',quan:…,vay:…}, trả về nhóm theo mét */
+const GOI_={ao:'ao',quan:'quan-kaki',vay:'vay',khoac:'khoac',giay:'giay-xanh',non:'non',kinh:'kinh',balo:'balo',tui:'tui','dong-ho':'dong-ho'}
+export async function nguoi(X){let tt={};const d={...X.do};if(d.vay===undefined){d.ao??='#f1f0ec';d.quan??='#6b7480'}d.giay??='#e9e6df';const ds=Object.keys(d).map(k=>GOI_[k]).filter(Boolean),n=await dungNguoi({...X,mon:ds},o=>tt=o,()=>{});n.matDo(ds);for(const k in d){if(!d[k]||['kinh','dong-ho'].includes(k))continue;n.O[GOI_[k]]?.traverse(o=>{if(!o.material||o.material.metalness>.5)return;const m=o.material=o.material.clone();if(['vay','giay','non'].includes(k))m.map=null;m.vertexColors=false;m.color.set(d[k]);m.needsUpdate=true})}
+ n.ng.children.filter(c=>c.material?.isMeshBasicMaterial).forEach(c=>n.ng.remove(c));const g=new T.Group;n.ng.position.y=-n.y0;g.add(n.ng);g.scale.setScalar(.1);return{g,cao:tt.cao,nang:tt.nang}}
+/* ---------- phòng thử đồ ----------
+   K là khung vẽ: {cv, kich(), dpr, song()}. Chạy được cả ở luồng riêng lẫn trên trang. */
+export async function mo(K,X,{bao=()=>{}}={}){
+ let dem=false,ve=3,song=true,bong=1;const N=await dungNguoi(X,bao,()=>{ve=3;bong=1}),{ng,A,ca,matDo}=N
+ const re=new T.WebGLRenderer({canvas:K.cv,antialias:true,alpha:true});const net=Math.min(2,K.dpr);re.setPixelRatio(net);re.shadowMap.autoUpdate=false;re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;re.toneMapping=T.NeutralToneMapping;re.toneMappingExposure=1.05
+ const cv=K.cv;await nhuong()
+ const sc=new T.Scene,pm=new T.PMREMGenerator(re);sc.environment=pm.fromScene(studio(),.03).texture;sc.environmentIntensity=1.02;pm.dispose();await nhuong()
+ const cam=new T.PerspectiveCamera(15,1,1,300),ct=new OrbitControls(cam,K.xoay);Object.assign(ct,{enableDamping:true,enablePan:false,enableZoom:false,minPolarAngle:.9,maxPolarAngle:1.62})
+ const nang_=new T.DirectionalLight('#fffaf5',1.35);nang_.position.set(-7,20,17);nang_.castShadow=true;nang_.shadow.mapSize.set(2048,2048);Object.assign(nang_.shadow.camera,{left:-12,right:12,top:14,bottom:-14,near:1,far:60});nang_.shadow.bias=-.0006;nang_.shadow.normalBias=.03;nang_.shadow.radius=5;const vien=new T.DirectionalLight('#dbe8ff',1.5);vien.position.set(12,10,-12);sc.add(nang_,nang_.target,vien,ng)
  const THU=['ao','quan-kaki','quan-hong','vay','giay-xanh','khoac','non','kinh','balo','dong-ho','tui'];let dich=[...X.mon].sort((a,b)=>THU.indexOf(a)-THU.indexOf(b));matDo(dich);await nhuong()
  const NEO={ao:'nguc',khoac:'nguc',vay:'nguc','giay-xanh':'chan','quan-kaki':'dui','quan-hong':'dui',non:'non',kinh:'mui',balo:'dinhvai','dong-ho':'coL',tui:'tayR'};
  const co2=()=>{const r=K.kich();if(!r.width)return;re.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();nhin(gan_);ve=3};let gan_=0
@@ -85,7 +94,7 @@ export async function mo(K,X,{bao=()=>{}}={}){
  const khung=globalThis.requestAnimationFrame||(f=>setTimeout(f,16));let q0=null,truoc=0,cham=0,nhe=false;const doNet=n=>{nhe=n;re.setPixelRatio(n?Math.max(1,net*.6):net);const r=K.kich();if(r.width)re.setSize(r.width,r.height,false)}
  const vong=()=>{if(!song)return;khung(vong);const t=performance.now();if(!K.song()){truoc=0;return}if(q0!==null){const k=Math.min(1,(t-q0)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ng.rotation.y=e*PI*2;if(k===1){q0=null;ng.rotation.y=0}ve=2;bong=1}ct.update();if(ve>0){if(truoc){cham=t-truoc>30?cham+1:Math.max(0,cham-1);if(cham>5&&!nhe)doNet(true)}truoc=t;ve--;re.shadowMap.needsUpdate=!!bong;bong=0;re.render(sc,cam)}else{truoc=0;if(nhe){doNet(false);cham=0;ve=1}}};khung(vong)
  const v=V()
- return{doiCo:co2,nhin,goc:a=>{ng.rotation.y=a;ve=3;bong=1},xoay:()=>{q0=performance.now()},an:()=>matDo([]),hien(){if(mac.join()!==dich.join())matDo(dich)},
+ return{doiCo:co2,nhin,goc:a=>{ng.rotation.y=a;ve=3;bong=1},xoay:()=>{q0=performance.now()},an:()=>matDo([]),hien(){if(N.mac.join()!==dich.join())matDo(dich)},
   tam(id){const a=A[NEO[id]];if(!a)return null;ng.updateMatrixWorld(true);v.set(...a).applyMatrix4(ng.matrixWorld).project(cam);return[(v.x+1)/2,(1-v.y)/2]},
-  tha(id){if(!mac.includes(id))matDo([...mac,id])},dat(ds){dich=ds.filter(co).sort((a,b)=>THU.indexOf(a)-THU.indexOf(b));if(mac.join()!==dich.join())matDo(dich)},
+  tha(id){if(!N.mac.includes(id))matDo([...N.mac,id])},dat(ds){dich=ds.filter(co).sort((a,b)=>THU.indexOf(a)-THU.indexOf(b));if(N.mac.join()!==dich.join())matDo(dich)},
   huy(){song=false;ct.dispose();sc.traverse(m=>{m.geometry?.dispose?.()});sc.environment?.dispose();re.dispose();re.forceContextLoss()}}}
