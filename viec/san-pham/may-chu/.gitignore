@@ -1,0 +1,4 @@
+llama.log
+node_modules/
+package*.json
+shop/

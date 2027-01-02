@@ -1,0 +1,6 @@
+{
+  "name": "shop",
+  "version": "0.1.0",
+  "description": "Đội agent cho shop Việt Nam: soi web, viết mô tả, soạn trả lời khách, và tự tạo agent riêng cho từng shop",
+  "author": { "name": "Treyorder" }
+}
