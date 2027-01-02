@@ -56,7 +56,7 @@ const vePhong=(p,M,an,S)=>`<figure class="phong"><div class="nut3">${p.url&&!p.h
 /* giữ nguyên khung 3D khi trang vẽ lại */
 let P3=null
 /* ảnh người mẫu hay 3D: có ảnh đủ món thì dùng ảnh, khách vẫn đổi sang 3D được */
-let NA=null;const napAnh=async()=>window.ANHMAU?.nu||window.ANHMAU?.nam?NA??=await import('./nguoianh.js').catch(()=>null):null
+let NA=null;const napAnh=async()=>window.ANHMAU?.nu?.length||window.ANHMAU?.nam?.length?NA??=await import('./nguoianh.js').catch(()=>null):null
 const loaiKhung=p=>p.xem!=='3dthoi'&&!p.anhHong&&NA?.coAnh(p.nguoi)?'anh':'nguoi',duKhung=(p,l)=>P3.api.loai===loaiKhung(p)&&P3.api.macDuoc(l)
 let lanMo=0;async function mo3d(p,ten){const lm=++lanMo,cu_=()=>lm!==lanMo;if(p.nguoi){await napAnh();if(cu_())return P3?.api||null}
  /* cùng dáng người thì giữ người mẫu đang đứng, chỉ thay đồ */
@@ -66,7 +66,7 @@ const $_=i=>document.getElementById(i),dong3d=()=>{const x=P3;P3=null;x?.el.remo
 /* ---------- mặc thử trên người mẫu 3D ---------- */
 const MAC3=['ao','khoac','quan-kaki','quan-hong','vay','giay-xanh','non','kinh','balo','dong-ho','tui']
 function chinhNguoi(S){const x=S.tv||{},mon=S.chon.map(c=>c.id).filter(i=>MAC3.includes(i));return mon.length?{nguoi:{cao:+x.cao||0,nang:+x.nang||0,kieu:x.kieu||'',mon},goc:[...mon],xem:'3d'}:null}
-const chuNg=p=>{const n=p.nguoi,t=p.tt||{},T=l=>l.map(i=>CH.M(i)?.ten.toLowerCase()||i).join(', ');if(t.anh)return`Người mẫu do AI tạo, ảnh minh hoạ cách phối, không phải ảnh chụp hàng thật.${t.thieu.length?` Chưa có trong ảnh: ${T(t.thieu)}.`:''}${t.thua.length?` Có trong ảnh nhưng không nằm trong bộ: ${T(t.thua)}.`:''}`;return`${n.cao?`Dáng theo ${n.cao}cm${n.nang?`, ${n.nang}kg`:''} bạn nhập${t.lech?', lấy dáng gần nhất':''}.`:'Dáng trung bình vì bạn chưa nhập chiều cao.'}${t.nen?' Đồ màu xám là đồ nền, không nằm trong bộ.':''} Đồ 3D dựng theo ảnh để xem cách phối, không thay cho mặc thử thật.`}
+const chuNg=p=>{const n=p.nguoi,t=p.tt||{},T=l=>l.map(i=>CH.M(i)?.ten.toLowerCase()||i).join(', ');if(t.anh)return`Người mẫu do AI vẽ để xem cách phối, không phải ảnh chụp hàng thật.${t.uoc?` Dáng ước theo ${n.cao?n.cao+'cm':''}${n.cao&&n.nang?', ':''}${n.nang?n.nang+'kg':''} bạn nhập.`:' Dáng trung bình vì bạn chưa nhập chiều cao, cân nặng.'}${t.thieu.length?` Chưa có trong ảnh: ${T(t.thieu)}.`:''}${t.san.length?` ${t.san.join(', ').replace(/^./,c=>c.toUpperCase())} là đồ mặc sẵn, không nằm trong bộ.`:''}`;return`${n.cao?`Dáng theo ${n.cao}cm${n.nang?`, ${n.nang}kg`:''} bạn nhập${t.lech?', lấy dáng gần nhất':''}.`:'Dáng trung bình vì bạn chưa nhập chiều cao.'}${t.nen?' Đồ màu xám là đồ nền, không nằm trong bộ.':''} Đồ 3D dựng theo ảnh để xem cách phối, không thay cho mặc thử thật.`}
 const NHOMDO=[['Áo',['ao','khoac']],['Quần, váy',['quan-kaki','quan-hong','vay']],['Giày',['giay-xanh']],['Phụ kiện',['non','kinh','balo','dong-ho','tui']]]
 /* bấm loại đồ: cột hình cuộn tới đúng nhóm và nháy lên */
 function toiNhom(t){const l=[...document.querySelectorAll('.thu3 [data-nhom]')].filter(b=>b.dataset.nhom===t),c=l[0]?.parentElement;if(!c)return;const y=l[0].getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-6;c.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});for(const b of l){b.classList.remove('nhay');void b.offsetWidth;b.classList.add('nhay')}}
